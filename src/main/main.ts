@@ -104,7 +104,7 @@ import {
   IMPORT_FAILED, INVALID_INPUT, REVIEW_STALE, INSUFFICIENT_SPACE, SHARE_CANCELLED, SHARE_FAILED, SHARE_FILE_MISSING, VIDEO_SOURCE,
   appError, hasFreeSpace, mapShareError, planShareCopies, runShare, statSource,
 } from "./shareBundle";
-import { courtSvg, CourtDot, CourtLegendItem } from "../shared/courtSvg";
+import { asMarkerShape, courtSvg, CourtDot, CourtLegendItem } from "../shared/courtSvg";
 import { normalizeReport, scoutingReportHtml } from "../shared/scoutingReport";
 import yazl from "yazl";
 
@@ -2217,10 +2217,12 @@ ipcMain.handle(
       y: Number(d?.y),
       color: String(d?.color ?? ""),
       label: String(d?.label ?? "").slice(0, 300),
+      shape: asMarkerShape(d?.shape),
     }));
     const legend = (Array.isArray(params.legend) ? params.legend : []).slice(0, 100).map(item => ({
       color: String(item?.color ?? ""),
       label: String(item?.label ?? "").slice(0, 200),
+      shape: asMarkerShape(item?.shape),
     }));
     const chart = dots.length
       ? courtSvg(dots, { background: "#ffffff", lines: "#4a4a4a", text: "#1f1f1f", legend })

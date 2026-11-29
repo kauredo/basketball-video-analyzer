@@ -7,13 +7,14 @@ import { faFilm, faClock, faStopwatch, faTags, faImage, faFilePdf } from "@forta
 import styles from "../styles/StatsDashboard.module.css";
 import { Court, COURT_VB_W, COURT_VB_H } from "./Court";
 import { CourtClipDetail } from "./CourtClipDetail";
-import { courtSvg, courtSvgHeight, CourtLegendItem } from "../../shared/courtSvg";
+import { courtSvg, courtSvgHeight, CourtLegendItem, MARKER_SHAPES, markerPath, MarkerShape } from "../../shared/courtSvg";
 import { svgToPng } from "../utils/svgToPng";
 import { withCause } from "../utils/errors";
 import { formatDuration } from "../utils/format";
 import { DEFAULT_CATEGORY_COLOR } from "../utils/constants";
 import {
   dotCategoryId,
+  categoryShapes,
   familyLegendRows,
   legendRows,
   sameCategoryClips,
@@ -227,6 +228,12 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
     [flatCategories]
   );
   const knownIds = useMemo(() => new Set(mapCategories.map(c => c.id)), [mapCategories]);
+  // Shape beside colour: shades of one family sit close, especially at 8px.
+  const shapes = useMemo(() => categoryShapes(mapCategories, MARKER_SHAPES), [mapCategories]);
+  const shapeOf = useCallback(
+    (id: number | null): MarkerShape => (id === null ? "circle" : shapes.get(id) ?? "circle"),
+    [shapes]
+  );
 
   // A dot category's name, colour and parent; null (uncategorised) uses the uncategorised grey.
   const categoryOf = useCallback(
@@ -250,14 +257,14 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
       const dots = located.map(c => {
         const catId = dotCategoryId(c, filter, knownIds);
         const color = categoryOf(catId).color;
-        return { clipId: c.id, catId, x: c.court_x as number, y: c.court_y as number, color, label: c.title };
+        return { clipId: c.id, catId, x: c.court_x as number, y: c.court_y as number, color, label: c.title, shape: shapeOf(catId) };
       });
       const legend: CourtLegendItem[] = legendRows(located, mapCategories, filter)
         .filter(row => row.count > 0)
-        .map(row => ({ color: categoryOf(row.id).color, label: categoryOf(row.id).name }));
+        .map(row => ({ color: categoryOf(row.id).color, label: categoryOf(row.id).name, shape: shapeOf(row.id) }));
       return { dots, legend };
     },
-    [mapCategories, knownIds, categoryOf]
+    [mapCategories, knownIds, categoryOf, shapeOf]
   );
   const chart = useMemo(() => chartOf(chartClips, catFilter), [chartOf, chartClips, catFilter]);
 
@@ -609,10 +616,13 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                         key={row.id ?? "none"}
                         className={`${styles.legendItem} ${row.parentId !== null ? styles.legendSub : ""}`}
                       >
-                        <span
-                          className={`${styles.legendSwatch} ${hollow ? styles.legendSwatchHollow : ""}`}
-                          style={hollow ? undefined : { backgroundColor: cat.color }}
-                        />
+                        <svg className={styles.legendSwatch} viewBox="0 0 12 12" aria-hidden="true">
+                          <path
+                            d={markerPath(shapeOf(row.id), 6, 6, 4.5)}
+                            className={hollow ? styles.legendSwatchHollow : undefined}
+                            fill={hollow ? undefined : cat.color}
+                          />
+                        </svg>
                         {cat.name} <span className={styles.legendCount}>{row.count}</span>
                       </li>
                     );
@@ -657,12 +667,10 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                         >
                           <circle cx={cx} cy={cy} r={14} className={styles.dotHit} />
                           {hollow ? (
-                            <circle cx={cx} cy={cy} r={8} className={styles.dotHollow} />
+                            <path d={markerPath(d.shape, cx, cy, 8)} className={styles.dotHollow} />
                           ) : (
-                            <circle
-                              cx={cx}
-                              cy={cy}
-                              r={8}
+                            <path
+                              d={markerPath(d.shape, cx, cy, 8)}
                               fill={d.color}
                               fillOpacity={0.85}
                               stroke="var(--bg-main)"
@@ -686,10 +694,8 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                           const cy = d.y * COURT_VB_H;
                           return (
                             <g key={d.clipId}>
-                              <circle
-                                cx={cx}
-                                cy={cy}
-                                r={8}
+                              <path
+                                d={markerPath(d.shape, cx, cy, 8)}
                                 fill={d.color}
                                 fillOpacity={0.85}
                                 stroke="var(--bg-main)"
