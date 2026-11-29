@@ -8,8 +8,9 @@ import {
   faTimes,
 } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/Toast.module.css";
+import { dismissDelay, exitDelay, type ToastType } from "../utils/toast";
 
-export type ToastType = "success" | "error" | "info" | "warning";
+export type { ToastType };
 
 export interface ToastAction {
   label: string;
@@ -23,10 +24,6 @@ interface ToastProps {
   action?: ToastAction;
   onClose: () => void;
 }
-
-/** Success, warning and info leave after this; errors stay until closed. */
-const AUTO_DISMISS_MS = 4000;
-const EXIT_MS = 200;
 
 export const Toast: React.FC<ToastProps> = ({
   message,
@@ -44,11 +41,11 @@ export const Toast: React.FC<ToastProps> = ({
   const beginClose = useCallback(() => {
     setClosing(true);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(() => onCloseRef.current(), reduce ? 0 : EXIT_MS);
+    setTimeout(() => onCloseRef.current(), exitDelay(reduce));
   }, []);
 
   useEffect(() => {
-    const ms = duration ?? (type === "error" ? null : AUTO_DISMISS_MS);
+    const ms = dismissDelay(type, duration);
     if (ms === null) return;
     const timer = setTimeout(beginClose, ms);
     return () => clearTimeout(timer);
