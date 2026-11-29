@@ -40,7 +40,11 @@ export const PresentMode: React.FC<PresentModeProps> = ({
   const currentClip = clips[displayIndex];
 
   useEffect(() => {
-    if (currentIndex === displayIndex) return;
+    if (currentIndex === displayIndex) {
+      // Next then Previous inside one fade lands back here with the stage still black.
+      setFading(false);
+      return;
+    }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setDisplayIndex(currentIndex);
       return;
@@ -106,13 +110,15 @@ export const PresentMode: React.FC<PresentModeProps> = ({
   }, [displayIndex]);
 
   const handleEnded = useCallback(() => {
-    if (!autoAdvance) return;
+    // During a fade the clip on screen is not the current one; advancing
+    // from it would skip the clip the fade is heading to.
+    if (!autoAdvance || currentIndex !== displayIndex) return;
     if (currentIndex < clips.length - 1) {
       goToNext();
     } else {
       setIsPlaying(false);
     }
-  }, [autoAdvance, currentIndex, clips.length, goToNext]);
+  }, [autoAdvance, currentIndex, displayIndex, clips.length, goToNext]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
