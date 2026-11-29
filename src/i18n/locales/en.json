@@ -185,7 +185,7 @@
       "noCategoriesInClips": "No categories found in the filtered clips.",
       "noProjectLoaded": "No project loaded",
       "selectVideoToStart": "Select a video file to start creating clips for a project.",
-      "startCuttingClips": "Play the video and press Z at the start of a play, M at the end. Pick a category and the clip saves itself.",
+      "startCuttingClips": "Play the video and press <key>{{markIn}}</key> at the start of a play, <key>{{markOut}}</key> at the end. Pick a category and the clip saves itself.",
       "createClipsInCategory": "Create clips with this category to see them here",
       "exportSectionTitle": "Export clips",
       "exportCategoryClips": "Export all \"{{category}}\" clips into one folder",

@@ -203,7 +203,7 @@
       "noCategoriesInClips": "In den gefilterten Clips wurden keine Kategorien gefunden.",
       "noProjectLoaded": "Kein Projekt geladen",
       "selectVideoToStart": "Wähle eine Videodatei aus, um Clips für ein Projekt zu erstellen.",
-      "startCuttingClips": "Spiele das Video ab und drücke Z am Anfang einer Aktion, M am Ende. Wähle eine Kategorie und der Clip speichert sich von selbst.",
+      "startCuttingClips": "Spiele das Video ab und drücke <key>{{markIn}}</key> am Anfang einer Aktion, <key>{{markOut}}</key> am Ende. Wähle eine Kategorie und der Clip speichert sich von selbst.",
       "createClipsInCategory": "Erstelle Clips mit dieser Kategorie, um sie hier zu sehen",
       "exportSectionTitle": "Clips exportieren",
       "exportCategoryClips": "Alle Clips der Kategorie „{{category}}“ in einen Ordner exportieren",

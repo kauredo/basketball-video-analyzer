@@ -8,30 +8,53 @@
   align-items: center;
   justify-content: center;
   z-index: var(--z-modal);
-  backdrop-filter: blur(4px);
 }
 
 .modal {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color-hover);
   max-width: 480px;
   width: 90%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay {
+    animation: scrimIn var(--t-pop) var(--ease);
+  }
+
+  .modal {
+    animation: dialogIn var(--t-pop) var(--ease);
+  }
+
+  @keyframes scrimIn {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialogIn {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--spacing-lg);
+  min-height: 56px;
+  padding: 0 10px 0 20px;
   border-bottom: 1px solid var(--border-color);
 }
 
 .header h3 {
   margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: var(--font-weight-display);
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -148,20 +171,6 @@
   line-height: var(--line-height-normal);
 }
 
-.progressTrack {
-  width: 100%;
-  height: var(--spacing-sm);
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.progressFill {
-  height: 100%;
-  background: var(--color-primary);
-  transition: width var(--transition-fast) linear;
-}
-
 .progressLabel {
   margin: var(--spacing-xs) 0 0;
   color: var(--text-secondary);
@@ -173,6 +182,8 @@
   display: flex;
   justify-content: flex-end;
   gap: var(--spacing-sm);
+  border-top: 1px solid var(--border-color);
+  padding-top: var(--spacing-md);
 }
 
 .cancelButton,

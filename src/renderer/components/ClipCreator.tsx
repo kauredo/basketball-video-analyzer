@@ -11,6 +11,7 @@ import {
   faUser,
 } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/ClipCreator.module.css";
+import { PlayheadProgress } from "./PlayheadProgress";
 import { useToastContext } from "../contexts/ToastContext";
 import { formatVideoTime } from "../utils/format";
 import { Court } from "./Court";
@@ -700,12 +701,7 @@ export const ClipCreator: React.FC<ClipCreatorProps> = ({
       {/* Progress Bar */}
       {isCreating && (
         <div className={styles.creationProgress}>
-          <div className={styles.progressBar}>
-            <div
-              className={styles.progressFill}
-              style={{ width: `${progress}%` }}
-            />
-          </div>
+          <PlayheadProgress value={progress / 100} label={t("app.clips.creator.creating")} />
           <div className={styles.progressText}>
             {t("app.clips.creator.creating")} {Math.round(progress)}%
           </div>

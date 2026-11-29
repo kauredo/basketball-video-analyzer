@@ -151,6 +151,7 @@ export const ProjectSelector: React.FC<ProjectSelectorProps> = ({
       await confirm({
         message: t("app.projects.confirmDelete", { name: project.name }),
         danger: true,
+        confirmLabel: t("app.projects.deleteProject"),
       })
     ) {
       try {

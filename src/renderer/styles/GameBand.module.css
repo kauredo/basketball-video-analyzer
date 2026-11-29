@@ -30,6 +30,7 @@
   border: none;
   color: var(--text-primary);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-sm);
   padding: 4px 22px 4px 0;
   cursor: pointer;

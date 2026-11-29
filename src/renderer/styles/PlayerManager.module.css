@@ -119,6 +119,7 @@
 
 .playerNumber {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-semibold);
   color: var(--text-primary);
 }

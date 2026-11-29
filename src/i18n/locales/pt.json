@@ -205,7 +205,7 @@
       "noCategoriesInClips": "Nenhuma categoria encontrada nos clips filtrados.",
       "noProjectLoaded": "Nenhum Projeto Carregado",
       "selectVideoToStart": "Seleciona um ficheiro de vídeo para começar a criar clips para um projeto.",
-      "startCuttingClips": "Reproduz o vídeo e prime Z no início de uma jogada e M no fim. Escolhe uma categoria e o clipe fica guardado.",
+      "startCuttingClips": "Reproduz o vídeo e prime <key>{{markIn}}</key> no início de uma jogada e <key>{{markOut}}</key> no fim. Escolhe uma categoria e o clipe fica guardado.",
       "createClipsInCategory": "Cria clips com esta categoria para os ver aqui",
       "exportSectionTitle": "Exportar clips",
       "exportCategoryClips": "Exportar todos os clips de \"{{category}}\" para uma pasta",

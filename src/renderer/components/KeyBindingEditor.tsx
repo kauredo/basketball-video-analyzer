@@ -4,6 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faKeyboard } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/common.module.css";
 import { useToastContext } from "../contexts/ToastContext";
+import { Keycap } from "./Keycap";
 
 interface KeyBindingEditorProps {}
 
@@ -83,7 +84,7 @@ export const KeyBindingEditor: React.FC<KeyBindingEditorProps> = () => {
           >
             {editingKey === "markInKey"
               ? t("app.settings.pressAnyKey")
-              : keyBindings.markInKey}
+              : <Keycap>{keyBindings.markInKey.toUpperCase()}</Keycap>}
           </button>
         </div>
         <div>
@@ -100,7 +101,7 @@ export const KeyBindingEditor: React.FC<KeyBindingEditorProps> = () => {
           >
             {editingKey === "markOutKey"
               ? t("app.settings.pressAnyKey")
-              : keyBindings.markOutKey}
+              : <Keycap>{keyBindings.markOutKey.toUpperCase()}</Keycap>}
           </button>
         </div>
       </div>

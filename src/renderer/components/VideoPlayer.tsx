@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useDismissableMenu } from "../hooks/useDismissableMenu";
+import { usePresence } from "../hooks/usePresence";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faPlay,
@@ -148,6 +149,9 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
     const [showSpeedMenu, setShowSpeedMenu] = useState(false);
   const [showVolumeMenu, setShowVolumeMenu] = useState(false);
   const [showReplayMenu, setShowReplayMenu] = useState(false);
+  const volumeMenu = usePresence(showVolumeMenu, 120);
+  const speedMenu = usePresence(showSpeedMenu, 120);
+  const replayMenu = usePresence(showReplayMenu, 120);
 
   const speedControlRef = useRef<HTMLDivElement>(null);
   const volumeControlRef = useRef<HTMLDivElement>(null);
@@ -961,7 +965,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
             <div className={styles.progressContainer}>
               <div className={styles.progressTrack}>
                 <div
-                  className={styles.progressFill}
+                  className={styles.playedPart}
                   style={{ width: `${pct(currentTime)}%` }}
                 />
                 {region && duration > 0 && (
@@ -1216,8 +1220,8 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                       icon={volume === 0 ? faVolumeXmark : faVolumeHigh}
                     />
                   </button>
-                  {showVolumeMenu && (
-                    <div className={styles.volumeMenu}>
+                  {volumeMenu.mounted && (
+                    <div className={styles.volumeMenu} data-closing={volumeMenu.closing || undefined}>
                       <input
                         type="range"
                         min="0"
@@ -1253,8 +1257,8 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                   >
                     <span className={styles.speedValue}>{playbackRate}x</span>
                   </button>
-                  {showSpeedMenu && (
-                    <div className={styles.speedMenu}>
+                  {speedMenu.mounted && (
+                    <div className={styles.speedMenu} data-closing={speedMenu.closing || undefined}>
                       {[0.5, 0.75, 1, 1.25, 1.5, 2].map(rate => (
                         <button
                           key={rate}
@@ -1295,9 +1299,10 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                     <span className={styles.monoValue}>{replayLabel}</span>
                     <Chevron className={styles.chevron} />
                   </button>
-                  {showReplayMenu && (
+                  {replayMenu.mounted && (
                     <div
                       className={`${styles.speedMenu} ${styles.replayMenu}`}
+                      data-closing={replayMenu.closing || undefined}
                       role="group"
                       aria-labelledby="replay-menu-heading"
                     >

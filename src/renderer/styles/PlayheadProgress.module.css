@@ -1,0 +1,54 @@
+@import "./variables.css";
+
+/* A 4px bar; the 12px playhead's position is the progress, with no second fill. */
+.progress {
+  position: relative;
+  height: 12px;
+  margin: 0 6px;
+}
+
+.progress::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: 4px;
+  height: 4px;
+  background: var(--progress-bar);
+}
+
+.playhead {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  transform: translateX(-50%);
+}
+
+/* Unknown amount: parked at the centre, sweeping when motion is allowed. */
+.indeterminate .playhead {
+  left: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .playhead {
+    transition: left var(--t-pop) var(--ease);
+  }
+
+  .indeterminate .playhead {
+    transition: none;
+    animation: sweep 1.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes sweep {
+    from {
+      left: 0;
+    }
+    to {
+      left: 100%;
+    }
+  }
+}

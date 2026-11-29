@@ -55,9 +55,9 @@
 
 .toggleOn,
 .toggleOn:hover {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--on-primary);
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
 }
 
 .toggle:focus-visible {

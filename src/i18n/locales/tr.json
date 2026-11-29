@@ -204,7 +204,7 @@
       "noCategoriesInClips": "Filtrelenen kliplerde kategori bulunamadı.",
       "noProjectLoaded": "Proje Yüklü Değil",
       "selectVideoToStart": "Bir proje için klip oluşturmaya başlamak üzere bir video dosyası seçin.",
-      "startCuttingClips": "Videoyu oynatın ve bir oyunun başında Z, sonunda M tuşuna basın. Bir kategori seçin, klip kendini kaydeder.",
+      "startCuttingClips": "Videoyu oynatın ve bir oyunun başında <key>{{markIn}}</key>, sonunda <key>{{markOut}}</key> tuşuna basın. Bir kategori seçin, klip kendini kaydeder.",
       "createClipsInCategory": "Bu kategoriyle klip oluşturun, burada görüneceklerdir",
       "exportSectionTitle": "Klipleri Dışa Aktarma",
       "exportCategoryClips": "Tüm \"{{category}}\" kliplerini tek bir klasöre dışa aktarın",

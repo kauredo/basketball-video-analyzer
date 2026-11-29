@@ -38,6 +38,8 @@
 
   /* Progress and scrub tracks, the strong rule. */
   --track: #4a443a;
+  /* The progress device's bar: the rule on ink, ink itself on paper. */
+  --progress-bar: var(--track);
 
   /* Grounds: ink. Surround is the video well, which stays ink in both themes;
      raised holds row hover, popovers and modals; raised-2 the selected row and
@@ -197,6 +199,7 @@
   --on-accent: #ffffff;
 
   --track: #bfb39c;
+  --progress-bar: var(--text-primary);
 
   /* Only the inks flip, because paper moves them the other way. */
   --color-danger-ink: #b3261e;

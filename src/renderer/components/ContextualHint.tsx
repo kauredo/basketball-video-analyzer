@@ -7,11 +7,14 @@ import styles from "../styles/ContextualHint.module.css";
 interface ContextualHintProps {
   hintId: string;
   message: string;
+  /** A text button before the dismiss button, e.g. the donation nudge's "Buy a coffee". */
+  action?: { label: string; onClick: () => void };
 }
 
 export const ContextualHint: React.FC<ContextualHintProps> = ({
   hintId,
   message,
+  action,
 }) => {
   const { t } = useTranslation();
   const storageKey = `hint-dismissed-${hintId}`;
@@ -38,6 +41,11 @@ export const ContextualHint: React.FC<ContextualHintProps> = ({
     <div className={styles.hint} role="status">
       <FontAwesomeIcon icon={faLightbulb} className={styles.icon} />
       <p className={styles.message}>{message}</p>
+      {action && (
+        <button type="button" className={styles.action} onClick={action.onClick}>
+          {action.label}
+        </button>
+      )}
       <button
         type="button"
         className={styles.dismiss}

@@ -83,6 +83,7 @@
 .counter {
   margin: 0;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: clamp(20px, 2.1vw, 30px);
   line-height: 1;
   color: var(--on-black-text-2);
@@ -245,6 +246,19 @@
     transition:
       opacity var(--t-pop) var(--ease),
       background var(--t-quick) var(--ease);
+  }
+
+  /* Clip change: fade to black, swap at black, fade back. */
+  .frame,
+  .captionLine,
+  .clipTitle {
+    transition: opacity 160ms var(--ease);
+  }
+
+  .stage[data-fading] .frame,
+  .stage[data-fading] .captionLine,
+  .stage[data-fading] .clipTitle {
+    opacity: 0;
   }
 }
 

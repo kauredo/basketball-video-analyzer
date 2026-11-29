@@ -28,3 +28,23 @@ export const TRANSPORT_KEYS: Record<
   fwd30s: { mods: ["alt"], key: "→" },
   fwd1m: { mods: ["mod"], key: "→" },
 };
+
+export interface ShortcutKey {
+  mods: Modifier[];
+  key: string;
+}
+
+/** The Keyboard Shortcuts list. "markIn" and "markOut" stand for the keys bound in Settings. */
+export const SHORTCUT_ROWS: Array<{ keys: ShortcutKey[]; labelKey: string }> = [
+  { keys: [{ mods: [], key: "Space" }], labelKey: "app.shortcuts.playPause" },
+  { keys: [{ mods: [], key: "markIn" }], labelKey: "app.shortcuts.markIn" },
+  { keys: [{ mods: [], key: "markOut" }], labelKey: "app.shortcuts.markOut" },
+  { keys: [{ mods: [], key: "Esc" }], labelKey: "app.shortcuts.clearMarks" },
+  { keys: [{ mods: [], key: "←" }, { mods: [], key: "→" }], labelKey: "app.shortcuts.seek5s" },
+  { keys: [{ mods: ["alt"], key: "←" }, { mods: ["alt"], key: "→" }], labelKey: "app.shortcuts.seek30s" },
+  { keys: [{ mods: ["mod"], key: "←" }, { mods: ["mod"], key: "→" }], labelKey: "app.shortcuts.seek1m" },
+  { keys: [{ mods: ["shift"], key: "←" }, { mods: ["shift"], key: "→" }], labelKey: "app.shortcuts.frameStep" },
+  { keys: [{ mods: [], key: "1–9" }], labelKey: "app.shortcuts.quickTag" },
+  { keys: [{ mods: ["mod"], key: "1" }], labelKey: "app.shortcuts.toggleSidePanel" },
+  { keys: [{ mods: ["mod"], key: "2" }], labelKey: "app.shortcuts.toggleBottomPanel" },
+];

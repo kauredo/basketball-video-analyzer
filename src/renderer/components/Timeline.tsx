@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClock, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { useDismissableMenu } from "../hooks/useDismissableMenu";
 import { useMarkZoom } from "../hooks/useMarkZoom";
+import { usePresence } from "../hooks/usePresence";
 import { liveDuration, markedRegion } from "../utils/marking";
 import {
   MAX_ZOOM,
@@ -218,6 +219,21 @@ export const Timeline: React.FC<TimelineProps> = ({
   useEffect(() => {
     if (legendOpen) legendRef.current?.focus();
   }, [legendOpen]);
+  const legend = usePresence(legendOpen, 120);
+
+  // A clip that just appeared flashes from the cut's accent into its colour.
+  // One new id is a clip being created; a project or game switch brings many.
+  const seenClipIds = useRef<Set<number> | null>(null);
+  const [justCreated, setJustCreated] = useState<number | null>(null);
+  useEffect(() => {
+    const previous = seenClipIds.current;
+    seenClipIds.current = new Set(clips.map(clip => clip.id));
+    if (!previous) return;
+    const fresh = clips.filter(clip => !previous.has(clip.id));
+    if (fresh.length !== 1) return;
+    setJustCreated(fresh[0].id);
+    setTimeout(() => setJustCreated(null), 240);
+  }, [clips]);
 
   // Format time for display
   const formatTime = (seconds: number): string => {
@@ -523,10 +539,11 @@ export const Timeline: React.FC<TimelineProps> = ({
             >
               {t("app.timeline.legend")}
             </button>
-            {legendOpen && (
+            {legend.mounted && (
               <div
                 id="tl-legend"
                 ref={legendRef}
+                data-closing={legend.closing || undefined}
                 role="dialog"
                 tabIndex={-1}
                 aria-label={t("app.timeline.legendButton")}
@@ -639,7 +656,9 @@ export const Timeline: React.FC<TimelineProps> = ({
                               key={id}
                               className={`${styles.timelineClip} ${
                                 styles[`markerShape${trackIndex % 3}`]
-                              } ${selectedClip?.id === id ? styles.selectedClip : ""}`}
+                              } ${selectedClip?.id === id ? styles.selectedClip : ""} ${
+                                justCreated === id ? styles.justCreated : ""
+                              }`}
                               style={{
                                 left: `${percentOf(clip.start_time)}%`,
                                 width: `${percentOf(clip.end_time) - percentOf(clip.start_time)}%`,

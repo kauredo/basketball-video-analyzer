@@ -95,6 +95,7 @@
 
 .activeCount {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
 
@@ -198,6 +199,7 @@
 .count {
   flex: none;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-2xs);
   color: var(--text-tertiary);
 }
@@ -221,6 +223,7 @@
   border-radius: var(--radius-md);
   color: var(--text-secondary);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-2xs);
   cursor: pointer;
 }
@@ -291,7 +294,7 @@
 }
 
 .sortItem {
-  height: 30px;
+  min-height: 34px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -307,8 +310,33 @@
 }
 
 .sortItem:hover {
-  background: var(--bg-hover);
+  background: var(--bg-quaternary);
   color: var(--text-primary);
+}
+
+.popover[data-closing],
+.sortMenu[data-closing] {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .popover,
+  .sortMenu {
+    animation: popIn var(--t-pop) var(--ease);
+  }
+
+  .popover[data-closing],
+  .sortMenu[data-closing] {
+    opacity: 0;
+    transition: opacity var(--t-quick) var(--ease);
+  }
+
+  @keyframes popIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
 }
 
 /* Row 2: the removable chips, shown only while a filter is on */

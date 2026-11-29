@@ -9,6 +9,9 @@ import { IDLE_MS, progressSegments, segmentGapPx } from "../utils/presentProgres
 import { chipInk } from "../utils/chipInk";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 
+/** Each half of the fade through black between clips. */
+const FADE_MS = 160;
+
 interface PresentModeProps {
   clips: Clip[];
   categories: CategoryNode[];
@@ -26,12 +29,29 @@ export const PresentMode: React.FC<PresentModeProps> = ({
   const trapRef = useFocusTrap(true);
   const idleTimer = useRef<number>();
   const [currentIndex, setCurrentIndex] = useState(0);
+  // What is on screen. It catches up with currentIndex at black.
+  const [displayIndex, setDisplayIndex] = useState(0);
+  const [fading, setFading] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [autoAdvance, setAutoAdvance] = useState(true);
   const [clipFraction, setClipFraction] = useState(0);
   const [controlsVisible, setControlsVisible] = useState(true);
 
-  const currentClip = clips[currentIndex];
+  const currentClip = clips[displayIndex];
+
+  useEffect(() => {
+    if (currentIndex === displayIndex) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplayIndex(currentIndex);
+      return;
+    }
+    setFading(true);
+    const timer = window.setTimeout(() => {
+      setDisplayIndex(currentIndex);
+      setFading(false);
+    }, FADE_MS);
+    return () => window.clearTimeout(timer);
+  }, [currentIndex, displayIndex]);
 
   // Subcategories live under their parent, so look in both levels.
   const getClipCategories = useCallback(
@@ -83,7 +103,7 @@ export const PresentMode: React.FC<PresentModeProps> = ({
     video.play().catch(() => {
       // Autoplay can be interrupted; ignore
     });
-  }, [currentIndex]);
+  }, [displayIndex]);
 
   const handleEnded = useCallback(() => {
     if (!autoAdvance) return;
@@ -123,7 +143,7 @@ export const PresentMode: React.FC<PresentModeProps> = ({
   }
 
   const counter = t("app.present.clipCounter", {
-    current: currentIndex + 1,
+    current: displayIndex + 1,
     total: clips.length,
   });
   // Split around the number so it can print in paper while the words stay muted.
@@ -165,7 +185,7 @@ export const PresentMode: React.FC<PresentModeProps> = ({
 
       {/* Opening focus lands here, not on Exit: a focused Exit turns
           focus-visible on the first arrow key and would never hide. */}
-      <div className={styles.stage} tabIndex={-1} data-autofocus>
+      <div className={styles.stage} tabIndex={-1} data-autofocus data-fading={fading || undefined}>
         <div className={styles.frame}>
           <video
             ref={videoRef}
@@ -189,9 +209,9 @@ export const PresentMode: React.FC<PresentModeProps> = ({
           aria-label={counter}
           aria-valuemin={1}
           aria-valuemax={clips.length}
-          aria-valuenow={currentIndex + 1}
+          aria-valuenow={displayIndex + 1}
         >
-          {progressSegments(clips.length, currentIndex, clipFraction).map((segment, i) => (
+          {progressSegments(clips.length, displayIndex, clipFraction).map((segment, i) => (
             <span key={i} className={`${styles.segment} ${styles[segment.state]}`}>
               {segment.state === "current" && (
                 <span className={styles.segmentFill} style={{ width: `${segment.fill * 100}%` }} />
@@ -204,7 +224,7 @@ export const PresentMode: React.FC<PresentModeProps> = ({
           <div className={styles.captionLine}>
             <p className={styles.counter}>
               {counterBefore}
-              <span className={styles.counterNumber}>{currentIndex + 1}</span>
+              <span className={styles.counterNumber}>{displayIndex + 1}</span>
               {counterAfter}
             </p>
             {getClipCategories(currentClip).map(category => (

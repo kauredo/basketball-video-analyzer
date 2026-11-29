@@ -90,6 +90,7 @@ export const ConfirmProvider: React.FC<{ children: React.ReactNode }> = ({
                 type="button"
                 className={styles.cancelButton}
                 onClick={handleCancel}
+                data-autofocus
               >
                 {pending.options.cancelLabel || t("app.buttons.cancel")}
               </button>
