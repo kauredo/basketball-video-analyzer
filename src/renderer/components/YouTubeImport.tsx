@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faDownload, faSpinner, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faSpinner, faXmark } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/YouTubeImport.module.css";
 import { errorCode } from "../utils/errors";
 
@@ -57,62 +57,66 @@ export const YouTubeImport: React.FC<YouTubeImportProps> = ({
   };
 
   const headingId = "youtube-import-heading";
+  const disclaimerId = "youtube-import-disclaimer";
 
   return (
     <div className={styles.youtubeSection}>
-      <h4 id={headingId}>{t("app.projects.youtubeImport")}</h4>
-      <div className={styles.inputRow}>
-        <input
-          type="url"
-          value={url}
-          onChange={e => setUrl(e.target.value)}
-          onKeyDown={e => {
-            e.stopPropagation();
-            if (e.key === "Enter") handleDownload();
-          }}
-          placeholder={t("app.projects.youtubeUrlPlaceholder")}
-          className={styles.urlInput}
-          disabled={isDownloading}
-          aria-labelledby={headingId}
-        />
-        <button
-          type="button"
-          onClick={handleDownload}
-          disabled={isDownloading || !url.trim()}
-          className={styles.downloadBtn}
-        >
-          {isDownloading ? (
-            <FontAwesomeIcon icon={faSpinner} spin />
-          ) : (
-            <FontAwesomeIcon icon={faDownload} />
-          )}
-          {isDownloading ? t("app.projects.youtubeDownloading") : t("app.projects.youtubeDownload")}
-        </button>
-      </div>
-      {isDownloading && (
-        <div
-          className={styles.progressSection}
-          role="progressbar"
-          aria-valuenow={Math.round(progress)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div className={styles.progressBar}>
-            <div className={styles.progressFill} style={{ width: `${progress}%` }} />
-          </div>
-          <span className={styles.progressText}>{Math.round(progress)}%</span>
+      <svg className={styles.icon} viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+        <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+      </svg>
+      <div className={styles.body}>
+        <h4 id={headingId}>{t("app.projects.youtubeImport")}</h4>
+        <p id={disclaimerId} className={styles.disclaimer}>{t("app.projects.youtubeDisclaimer")}</p>
+        <div className={styles.inputRow}>
+          <input
+            type="url"
+            value={url}
+            onChange={e => setUrl(e.target.value)}
+            onKeyDown={e => {
+              e.stopPropagation();
+              if (e.key === "Enter") handleDownload();
+            }}
+            placeholder={t("app.projects.youtubeUrlPlaceholder")}
+            className={styles.urlInput}
+            disabled={isDownloading}
+            aria-labelledby={headingId}
+            aria-describedby={disclaimerId}
+          />
           <button
             type="button"
-            onClick={() => window.electronAPI.cancelYoutubeDownload()}
-            className={styles.cancelBtn}
+            onClick={handleDownload}
+            disabled={isDownloading || !url.trim()}
+            className={styles.downloadBtn}
           >
-            <FontAwesomeIcon icon={faXmark} />
-            {t("app.buttons.cancel")}
+            {isDownloading && <FontAwesomeIcon icon={faSpinner} spin />}
+            {isDownloading ? t("app.projects.youtubeDownloading") : t("app.projects.youtubeDownload")}
           </button>
         </div>
-      )}
-      {error && <p className={styles.errorText} role="alert">{error}</p>}
-      <p className={styles.disclaimer}>{t("app.projects.youtubeDisclaimer")}</p>
+        {isDownloading && (
+          <div
+            className={styles.progressSection}
+            role="progressbar"
+            aria-valuenow={Math.round(progress)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div className={styles.progressBar}>
+              <div className={styles.progressFill} style={{ width: `${progress}%` }} />
+            </div>
+            <span className={styles.progressText}>{Math.round(progress)}%</span>
+            <button
+              type="button"
+              onClick={() => window.electronAPI.cancelYoutubeDownload()}
+              className={styles.cancelBtn}
+            >
+              <FontAwesomeIcon icon={faXmark} />
+              {t("app.buttons.cancel")}
+            </button>
+          </div>
+        )}
+        {error && <p className={styles.errorText} role="alert">{error}</p>}
+      </div>
     </div>
   );
 };

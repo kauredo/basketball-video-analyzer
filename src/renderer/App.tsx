@@ -665,30 +665,40 @@ export const App: React.FC = () => {
     }
   };
 
-  const handleSelectProject = async (project: any) => {
+  // `locate` is the selector's Locate video… button: relink the missing video it flagged, no confirm.
+  const handleSelectProject = async (project: any, locate = false) => {
     try {
       setIsLoading(true);
 
-      const videos = await window.electronAPI.getProjectVideos(project.id);
-      const previous = loadPref<number | null>(activeRecordingKey(project.id), null);
-      let videoPathToUse = videos.find(video => video.id === previous)?.video_path ?? project.video_path;
+      let videoPathToUse: string;
       let projectToUse = project;
 
-      const existence = await window.electronAPI.checkPathsExist(
-        [...new Set([videoPathToUse, ...videos.map(video => video.video_path)])],
-      );
-      if (!existence[videoPathToUse]) {
-        const located = await locateRecording(videoPathToUse);
-        if (located) {
-          if (videoPathToUse === project.video_path) {
-            projectToUse = { ...project, video_path: located.path, video_name: located.name };
+      if (locate) {
+        const located = await locateRecording(project.video_path, false);
+        if (!located) return;
+        projectToUse = { ...project, video_path: located.path, video_name: located.name };
+        videoPathToUse = located.path;
+      } else {
+        const videos = await window.electronAPI.getProjectVideos(project.id);
+        const previous = loadPref<number | null>(activeRecordingKey(project.id), null);
+        videoPathToUse = videos.find(video => video.id === previous)?.video_path ?? project.video_path;
+
+        const existence = await window.electronAPI.checkPathsExist(
+          [...new Set([videoPathToUse, ...videos.map(video => video.video_path)])],
+        );
+        if (!existence[videoPathToUse]) {
+          const located = await locateRecording(videoPathToUse);
+          if (located) {
+            if (videoPathToUse === project.video_path) {
+              projectToUse = { ...project, video_path: located.path, video_name: located.name };
+            }
+            videoPathToUse = located.path;
+          } else {
+            // Open another game that is still on disk, so one missing file can't lock the project.
+            const fallback = videos.find(video => existence[video.video_path]);
+            if (!fallback) return;
+            videoPathToUse = fallback.video_path;
           }
-          videoPathToUse = located.path;
-        } else {
-          // Open another game that is still on disk, so one missing file can't lock the project.
-          const fallback = videos.find(video => existence[video.video_path]);
-          if (!fallback) return;
-          videoPathToUse = fallback.video_path;
         }
       }
 
@@ -964,6 +974,7 @@ export const App: React.FC = () => {
                 onClipsUpdated={refreshClips}
                 onLocate={locateActiveRecording}
                 onConvert={convertActiveRecording}
+                onOpenProjects={() => setShowProjectSelector(true)}
                 reloadToken={playerReload}
               />
             </div>
@@ -1256,6 +1267,7 @@ export const App: React.FC = () => {
         isOpen={showProjectSelector}
         onClose={() => setShowProjectSelector(false)}
         onSelectProject={handleSelectProject}
+        onLocateProject={(project) => handleSelectProject(project, true)}
         onRenameProject={(id, name) => {
           setCurrentProject((project: Project | null) => project?.id === id ? { ...project, name } : project);
         }}
