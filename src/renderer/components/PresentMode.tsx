@@ -1,23 +1,16 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faTimes,
-  faPlay,
-  faPause,
-  faForwardStep,
-  faBackwardStep,
-  faRepeat,
-} from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/PresentMode.module.css";
-import { Clip, Category } from "../../types/global";
+import { Clip } from "../../types/global";
 import { formatVideoSrc } from "../utils/paths";
-import { inkOn } from "../utils/contrast";
+import { findCategory, parseIds, type CategoryNode } from "../utils/clipFilters";
+import { IDLE_MS, progressSegments, segmentGapPx } from "../utils/presentProgress";
+import { useFocusTrap } from "../hooks/useFocusTrap";
 
 interface PresentModeProps {
   clips: Clip[];
-  categories: Category[];
+  categories: CategoryNode[];
   onClose: () => void;
 }
 
@@ -28,21 +21,23 @@ export const PresentMode: React.FC<PresentModeProps> = ({
 }) => {
   const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
+  // Hidden controls stay in the tab order, so Tab must not leave the overlay.
+  const trapRef = useFocusTrap(true);
+  const idleTimer = useRef<number>();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [autoAdvance, setAutoAdvance] = useState(true);
+  const [clipFraction, setClipFraction] = useState(0);
+  const [controlsVisible, setControlsVisible] = useState(true);
 
   const currentClip = clips[currentIndex];
 
+  // Subcategories live under their parent, so look in both levels.
   const getClipCategories = useCallback(
-    (clip: Clip): Category[] => {
-      try {
-        const categoryIds = JSON.parse(clip.categories);
-        return categories.filter(cat => categoryIds.includes(cat.id));
-      } catch {
-        return [];
-      }
-    },
+    (clip: Clip): CategoryNode[] =>
+      parseIds(clip.categories)
+        .map(id => findCategory(categories, id))
+        .filter((cat): cat is CategoryNode => cat !== undefined),
     [categories],
   );
 
@@ -64,9 +59,25 @@ export const PresentMode: React.FC<PresentModeProps> = ({
     }
   }, []);
 
+  const wake = useCallback(() => {
+    setControlsVisible(true);
+    window.clearTimeout(idleTimer.current);
+    idleTimer.current = window.setTimeout(() => setControlsVisible(false), IDLE_MS);
+  }, []);
+
+  useEffect(() => {
+    wake();
+    window.addEventListener("keydown", wake);
+    return () => {
+      window.removeEventListener("keydown", wake);
+      window.clearTimeout(idleTimer.current);
+    };
+  }, [wake]);
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
+    setClipFraction(0);
     video.load();
     video.play().catch(() => {
       // Autoplay can be interrupted; ignore
@@ -110,101 +121,166 @@ export const PresentMode: React.FC<PresentModeProps> = ({
     return null;
   }
 
+  const counter = t("app.present.clipCounter", {
+    current: currentIndex + 1,
+    total: clips.length,
+  });
+  // Split around the number so it can print in paper while the words stay muted.
+  const [counterBefore, counterAfter = ""] = t("app.present.clipCounter", {
+    current: "{n}",
+    total: clips.length,
+  }).split("{n}");
+  const playLabel = isPlaying ? t("app.buttons.pause") : t("app.buttons.play");
+
   // The clip library sets container-type: inline-size, which makes it the
   // containing block for fixed descendants. Portal to body so inset: 0
   // resolves against the viewport instead of the side panel.
   return createPortal(
     <div
+      ref={trapRef}
       className={styles.presentMode}
       role="dialog"
       aria-modal="true"
       aria-labelledby="present-clip-title"
+      data-idle={controlsVisible ? undefined : ""}
+      onPointerMove={wake}
+      // A mouse click leaves focus where it was: a clicked button would turn
+      // focus-visible on the next arrow key and pin the controls on screen.
+      onMouseDown={e => {
+        if ((e.target as Element).closest("button")) e.preventDefault();
+      }}
     >
       <button
         type="button"
-        className={styles.closeBtn}
+        className={`${styles.iconBtn} ${styles.exitBtn}`}
         onClick={onClose}
-        aria-label={t("app.buttons.close")}
+        aria-label={t("app.present.exit")}
+        title={t("app.present.exit")}
       >
-        <FontAwesomeIcon icon={faTimes} />
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
       </button>
 
-      <div className={styles.videoWrapper}>
-        <video
-          ref={videoRef}
-          className={styles.video}
-          src={formatVideoSrc(currentClip.output_path)}
-          onPlay={() => setIsPlaying(true)}
-          onPause={() => setIsPlaying(false)}
-          onEnded={handleEnded}
-          autoPlay
-        />
-      </div>
+      {/* Opening focus lands here, not on Exit: a focused Exit turns
+          focus-visible on the first arrow key and would never hide. */}
+      <div className={styles.stage} tabIndex={-1} data-autofocus>
+        <div className={styles.frame}>
+          <video
+            ref={videoRef}
+            className={styles.video}
+            src={formatVideoSrc(currentClip.output_path)}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            onEnded={handleEnded}
+            onTimeUpdate={e => {
+              const video = e.currentTarget;
+              setClipFraction(video.currentTime / video.duration);
+            }}
+            autoPlay
+          />
+        </div>
 
-      <div className={styles.overlay}>
-        <div className={styles.clipInfo}>
-          <span className={styles.counter}>
-            {t("app.present.clipCounter", {
-              current: currentIndex + 1,
-              total: clips.length,
-            })}
-          </span>
-          <h2 id="present-clip-title" className={styles.clipTitle}>{currentClip.title}</h2>
-          <div className={styles.clipCategories}>
+        <div
+          className={styles.progress}
+          style={{ gap: segmentGapPx(clips.length) }}
+          role="progressbar"
+          aria-label={counter}
+          aria-valuemin={1}
+          aria-valuemax={clips.length}
+          aria-valuenow={currentIndex + 1}
+        >
+          {progressSegments(clips.length, currentIndex, clipFraction).map((segment, i) => (
+            <span key={i} className={`${styles.segment} ${styles[segment.state]}`}>
+              {segment.state === "current" && (
+                <span className={styles.segmentFill} style={{ width: `${segment.fill * 100}%` }} />
+              )}
+            </span>
+          ))}
+        </div>
+
+        <div className={styles.caption}>
+          <div className={styles.captionLine}>
+            <p className={styles.counter}>
+              {counterBefore}
+              <span className={styles.counterNumber}>{currentIndex + 1}</span>
+              {counterAfter}
+            </p>
             {getClipCategories(currentClip).map(category => (
               <span
                 key={category.id}
-                className={styles.categoryTag}
-                style={{ backgroundColor: category.color, color: inkOn(category.color) }}
+                className={styles.categoryChip}
+                style={{ backgroundColor: category.color }}
               >
                 {category.name}
               </span>
             ))}
           </div>
-        </div>
+          <h2 id="present-clip-title" className={styles.clipTitle}>{currentClip.title}</h2>
 
-        <div className={styles.controls}>
-          <button
-            type="button"
-            className={styles.controlBtn}
-            onClick={goToPrev}
-            disabled={currentIndex === 0}
-            title={t("app.present.previous")}
-            aria-label={t("app.present.previous")}
-          >
-            <FontAwesomeIcon icon={faBackwardStep} />
-          </button>
-          <button
-            type="button"
-            className={`${styles.controlBtn} ${styles.playBtn}`}
-            onClick={togglePlay}
-            title={isPlaying ? t("app.buttons.pause") : t("app.buttons.play")}
-            aria-label={isPlaying ? t("app.buttons.pause") : t("app.buttons.play")}
-          >
-            <FontAwesomeIcon icon={isPlaying ? faPause : faPlay} />
-          </button>
-          <button
-            type="button"
-            className={styles.controlBtn}
-            onClick={goToNext}
-            disabled={currentIndex === clips.length - 1}
-            title={t("app.present.next")}
-            aria-label={t("app.present.next")}
-          >
-            <FontAwesomeIcon icon={faForwardStep} />
-          </button>
-          <button
-            type="button"
-            className={`${styles.controlBtn} ${styles.toggleBtn} ${
-              autoAdvance ? styles.toggleActive : ""
-            }`}
-            onClick={() => setAutoAdvance(prev => !prev)}
-            title={t("app.present.autoAdvance")}
-            aria-label={t("app.present.autoAdvance")}
-            aria-pressed={autoAdvance}
-          >
-            <FontAwesomeIcon icon={faRepeat} />
-          </button>
+          <div className={styles.controlStack}>
+            <div className={styles.controls}>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={goToPrev}
+                disabled={currentIndex === 0}
+                title={t("app.present.previous")}
+                aria-label={t("app.present.previous")}
+              >
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                  <path d="M6 5v14" stroke="currentColor" strokeWidth="2" />
+                  <path d="M19 5.5v13L9 12z" fill="currentColor" />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={togglePlay}
+                title={playLabel}
+                aria-label={playLabel}
+              >
+                {isPlaying ? (
+                  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" className={styles.pauseIcon}>
+                    <rect x="6" y="4" width="4" height="16" />
+                    <rect x="14" y="4" width="4" height="16" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+                    <path d="M7 4.5v15L19 12z" fill="currentColor" />
+                  </svg>
+                )}
+              </button>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={goToNext}
+                disabled={currentIndex === clips.length - 1}
+                title={t("app.present.next")}
+                aria-label={t("app.present.next")}
+              >
+                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                  <path d="M18 5v14" stroke="currentColor" strokeWidth="2" />
+                  <path d="M5 5.5v13L15 12z" fill="currentColor" />
+                </svg>
+              </button>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoAdvance}
+              className={styles.switch}
+              onClick={() => setAutoAdvance(prev => !prev)}
+            >
+              {t("app.present.autoAdvance")}
+              <span aria-hidden="true" className={styles.switchTrack}>
+                <span className={styles.switchKnob} />
+              </span>
+              <span aria-hidden="true" className={styles.switchState}>
+                {t(autoAdvance ? "app.present.on" : "app.present.off")}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     </div>,

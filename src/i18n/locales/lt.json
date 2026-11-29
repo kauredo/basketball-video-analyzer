@@ -570,7 +570,10 @@
       "clipCounter": "Klipas {{current}} iš {{total}}",
       "previous": "Ankstesnis klipas",
       "next": "Kitas klipas",
-      "autoAdvance": "Automatiškai pereiti prie kito klipo"
+      "autoAdvance": "Automatiškai pereiti prie kito klipo",
+      "exit": "Išeiti iš pristatymo režimo",
+      "on": "Įjungta",
+      "off": "Išjungta"
     },
     "stats": {
       "tabOverview": "Apžvalga",

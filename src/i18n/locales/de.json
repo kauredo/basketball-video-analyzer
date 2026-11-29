@@ -564,7 +564,10 @@
       "clipCounter": "Clip {{current}} von {{total}}",
       "previous": "Vorheriger Clip",
       "next": "Nächster Clip",
-      "autoAdvance": "Automatisch zum nächsten Clip"
+      "autoAdvance": "Automatisch zum nächsten Clip",
+      "exit": "Präsentationsmodus beenden",
+      "on": "Ein",
+      "off": "Aus"
     },
     "stats": {
       "tabOverview": "Übersicht",

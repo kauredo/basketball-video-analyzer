@@ -565,7 +565,10 @@
       "clipCounter": "Klip {{current}} / {{total}}",
       "previous": "Önceki klip",
       "next": "Sonraki klip",
-      "autoAdvance": "Sonraki klibe otomatik geç"
+      "autoAdvance": "Sonraki klibe otomatik geç",
+      "exit": "Sunum modundan çık",
+      "on": "Açık",
+      "off": "Kapalı"
     },
     "stats": {
       "tabOverview": "Genel bakış",
