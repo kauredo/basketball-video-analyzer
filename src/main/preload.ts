@@ -10,6 +10,8 @@ export interface ShareProgress {
 }
 
 export interface ElectronAPI {
+  // The renderer has no `process`, so the preload passes the OS on.
+  platform: string;
   // System operations
   systemCheck: () => Promise<{
     success: boolean;
@@ -219,6 +221,7 @@ export interface ElectronAPI {
 }
 
 const electronAPI: ElectronAPI = {
+  platform: process.platform,
   // System operations
   systemCheck: () => ipcRenderer.invoke("system-check"),
   cancelClipCreation: (processId: string) =>

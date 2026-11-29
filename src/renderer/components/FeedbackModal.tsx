@@ -52,7 +52,9 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ onClose }) => {
           description: description.trim(),
           appVersion: navigator.userAgent.match(/basketball-video-analyzer\/([\d.]+)/)?.[1] || "unknown",
           os: navigator.platform,
-          platform: process.platform || navigator.platform,
+          // Not `process.platform`: `process` is undefined in the renderer, and
+          // reading it threw before the request went out.
+          platform: window.electronAPI.platform,
         }),
       });
 
@@ -91,9 +93,9 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ onClose }) => {
       </div>
 
       <div className={styles.formGroup}>
-        <label htmlFor="feedback-title">{t("app.feedback.titleLabel")}</label>
+        <label htmlFor="feedback-summary">{t("app.feedback.titleLabel")}</label>
         <input
-          id="feedback-title"
+          id="feedback-summary"
           type="text"
           className={styles.titleInput}
           value={title}
