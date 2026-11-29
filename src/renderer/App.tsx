@@ -363,12 +363,14 @@ export const App: React.FC = () => {
         if (draggedHeight !== startHeight) markLayoutEdited();
         document.removeEventListener("mousemove", handleMouseMove);
         document.removeEventListener("mouseup", handleMouseUp);
+        mainRef.current?.removeAttribute("data-resizing");
         document.body.style.cursor = "";
         document.body.style.userSelect = "";
       };
 
       document.addEventListener("mousemove", handleMouseMove);
       document.addEventListener("mouseup", handleMouseUp);
+      mainRef.current?.setAttribute("data-resizing", "");
       document.body.style.cursor = "ns-resize";
       document.body.style.userSelect = "none";
     },
@@ -417,12 +419,14 @@ export const App: React.FC = () => {
         if (draggedWidth !== startWidth) markLayoutEdited();
         document.removeEventListener("mousemove", handleMouseMove);
         document.removeEventListener("mouseup", handleMouseUp);
+        mainRef.current?.removeAttribute("data-resizing");
         document.body.style.cursor = "";
         document.body.style.userSelect = "";
       };
 
       document.addEventListener("mousemove", handleMouseMove);
       document.addEventListener("mouseup", handleMouseUp);
+      mainRef.current?.setAttribute("data-resizing", "");
       document.body.style.cursor = "ew-resize";
       document.body.style.userSelect = "none";
     },
@@ -798,7 +802,7 @@ export const App: React.FC = () => {
   );
 
   const handleResetDatabase = async () => {
-    if (await confirm({ message: t("app.settings.confirmReset"), danger: true })) {
+    if (await confirm({ message: t("app.settings.confirmReset"), danger: true, confirmLabel: t("app.buttons.resetDatabase") })) {
       try {
         await window.electronAPI.resetDatabase();
         setRefreshTrigger((prev) => prev + 1);

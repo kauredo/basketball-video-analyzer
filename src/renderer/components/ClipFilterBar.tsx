@@ -12,6 +12,7 @@ import styles from "../styles/ClipFilterBar.module.css";
 import type { Clip, Category } from "./ClipLibrary";
 import type { Player } from "../../types/global";
 import { useDismissableMenu } from "../hooks/useDismissableMenu";
+import { usePresence } from "../hooks/usePresence";
 import { CLIP_STATUSES, statusLabelKey } from "../utils/constants";
 import { CategoryTag } from "./CategoryTag";
 import Chevron from "./Chevron";
@@ -74,6 +75,8 @@ export const ClipFilterBar: React.FC<ClipFilterBarProps> = ({
   const popoverRef = useRef<HTMLDivElement>(null);
   const sortTriggerRef = useRef<HTMLButtonElement>(null);
   const sortMenuRef = useRef<HTMLDivElement>(null);
+  const filterPopover = usePresence(open, 120);
+  const sortMenu = usePresence(sortOpen, 120);
 
   // Escape leaves focus inside the popover, so it goes back to the button. An
   // outside mousedown has not moved focus yet either, but the click target
@@ -208,11 +211,12 @@ export const ClipFilterBar: React.FC<ClipFilterBarProps> = ({
           {activeCount > 0 && <span className={styles.activeCount}>{activeCount}</span>}
         </button>
 
-        {open && (
+        {filterPopover.mounted && (
           <div
             ref={popoverRef}
             id={popoverId}
             className={styles.popover}
+            data-closing={filterPopover.closing || undefined}
             role="dialog"
             aria-modal="false"
             aria-label={t("app.clips.filter.dialogLabel")}
@@ -315,10 +319,11 @@ export const ClipFilterBar: React.FC<ClipFilterBarProps> = ({
             <Chevron className={styles.chevron} />
           </button>
 
-          {sortOpen && (
+          {sortMenu.mounted && (
             <div
               ref={sortMenuRef}
               className={styles.sortMenu}
+              data-closing={sortMenu.closing || undefined}
               role="menu"
               aria-label={t("app.clips.filter.sortMenuLabel")}
               onKeyDown={onSortMenuKeyDown}

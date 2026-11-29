@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner, faXmark } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/YouTubeImport.module.css";
+import { PlayheadProgress } from "./PlayheadProgress";
 import { errorCode } from "../utils/errors";
 
 interface YouTubeImportProps {
@@ -94,16 +95,8 @@ export const YouTubeImport: React.FC<YouTubeImportProps> = ({
           </button>
         </div>
         {isDownloading && (
-          <div
-            className={styles.progressSection}
-            role="progressbar"
-            aria-valuenow={Math.round(progress)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div className={styles.progressBar}>
-              <div className={styles.progressFill} style={{ width: `${progress}%` }} />
-            </div>
+          <div className={styles.progressSection}>
+            <PlayheadProgress value={progress / 100} label={t("app.projects.youtubeDownloading")} />
             <span className={styles.progressText}>{Math.round(progress)}%</span>
             <button
               type="button"

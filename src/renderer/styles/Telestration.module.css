@@ -103,15 +103,11 @@
   cursor: not-allowed;
 }
 
-.toolBtnActive {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--on-primary);
-}
-
+.toolBtnActive,
 .toolBtnActive:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-  color: var(--on-primary);
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
 }
 
 .colorBtn {
@@ -152,8 +148,7 @@
 }
 
 .widthBtnActive {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
+  background: var(--bg-quaternary);
 }
 
 .widthDot {
@@ -172,7 +167,7 @@
 }
 
 .widthBtnActive .widthDot {
-  background: var(--on-primary);
+  background: var(--text-primary);
 }
 
 .saveBtn {

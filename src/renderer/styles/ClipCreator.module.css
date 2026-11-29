@@ -88,23 +88,10 @@
 }
 
 .creationProgress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
   margin-bottom: var(--spacing-lg);
-}
-
-.progressBar {
-  width: 100%;
-  height: 8px;
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm) inset;
-  margin-bottom: var(--spacing-sm);
-}
-
-.progressFill {
-  height: 100%;
-  background: var(--color-primary);
-  transition: width var(--transition-normal) ease;
 }
 
 .progressText {
@@ -128,7 +115,7 @@
   position: sticky;
   bottom: calc(var(--modal-body-padding-y) * -1);
   z-index: 1;
-  background: var(--bg-secondary);
+  background: var(--bg-tertiary);
   padding: var(--spacing-md) 0;
   margin-top: var(--spacing-md);
   border-top: 1px solid var(--border-color);
@@ -160,13 +147,12 @@
 
 .createClipBtn:hover:not(:disabled) {
   background: var(--color-accent-hover);
-  transform: translateY(-1px);
 }
 
 .createClipBtn:disabled {
-  background: var(--bg-tertiary);
+  background: var(--bg-quaternary);
+  color: var(--text-tertiary);
   cursor: not-allowed;
-  opacity: 0.5;
 }
 
 .cancelBtn {
@@ -179,11 +165,10 @@
 
 .cancelBtn:hover:not(:disabled) {
   background: var(--color-danger-dark);
-  transform: translateY(-1px);
 }
 
 .cancelBtn:disabled {
-  background: var(--bg-tertiary);
+  background: var(--bg-quaternary);
   color: var(--text-secondary);
   cursor: not-allowed;
   opacity: 0.5;
@@ -203,43 +188,42 @@
 .quarterSelector h4 {
   margin: 0 0 var(--spacing-xs) 0;
   color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-normal);
 }
 
 .quarterButtons {
   display: flex;
-  gap: var(--spacing-xs);
+  gap: 2px;
 }
 
 .quarterBtn {
-  height: calc(var(--button-height) - 4px);
-  padding: 0 var(--spacing-md);
-  background: var(--bg-quaternary);
-  border: 1px solid var(--border-color-light);
+  height: 28px;
+  padding: 0 var(--spacing-sm);
+  background: transparent;
+  border: none;
   color: var(--text-secondary);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   cursor: pointer;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  transition: all var(--transition-fast);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .quarterBtn:hover:not(.quarterBtnActive) {
-  border-color: var(--color-primary);
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
-.quarterBtnActive {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--on-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
+.quarterBtnActive,
 .quarterBtnActive:hover {
-  background: var(--color-primary-dark);
-  border-color: var(--color-primary-dark);
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
 }
 
 .quarterBtn:focus-visible {
@@ -269,33 +253,28 @@
 }
 
 .playerBtn {
-  height: calc(var(--button-height) - 4px);
-  padding: 0 var(--spacing-md);
-  background: var(--bg-quaternary);
-  border: 1px solid var(--border-color-light);
+  height: 28px;
+  padding: 0 var(--spacing-sm);
+  background: transparent;
+  border: none;
   color: var(--text-secondary);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   cursor: pointer;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-  transition: all var(--transition-fast);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-normal);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .playerBtn:hover:not(.playerBtnActive) {
-  border-color: var(--color-primary);
+  background: var(--bg-hover);
   color: var(--text-primary);
 }
 
-.playerBtnActive {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--on-primary);
-  font-weight: var(--font-weight-semibold);
-}
-
+.playerBtnActive,
 .playerBtnActive:hover {
-  background: var(--color-primary-dark);
-  border-color: var(--color-primary-dark);
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
 }
 
 .playerBtn:focus-visible {

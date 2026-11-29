@@ -3,7 +3,8 @@
 .title {
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--font-size-lg);
+  font-size: 20px;
+  line-height: 28px;
   font-family: var(--font-display);
   font-weight: var(--font-weight-display);
 }

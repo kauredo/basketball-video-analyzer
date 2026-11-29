@@ -90,7 +90,7 @@ export const PlayerManager: React.FC<PlayerManagerProps> = ({
   };
 
   const handleDelete = async (id: number) => {
-    if (!(await confirm({ message: t("app.players.confirmDelete"), danger: true }))) {
+    if (!(await confirm({ message: t("app.players.confirmDelete"), danger: true, confirmLabel: t("app.players.delete") }))) {
       return;
     }
     try {

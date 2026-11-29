@@ -203,7 +203,7 @@
       "noCategoriesInClips": "Filtruotuose klipuose kategorijų nerasta.",
       "noProjectLoaded": "Projektas neįkeltas",
       "selectVideoToStart": "Pasirinkite vaizdo įrašo failą, kad pradėtumėte kurti projekto klipus.",
-      "startCuttingClips": "Paleiskite vaizdo įrašą ir paspauskite Z epizodo pradžioje, M pabaigoje. Pasirinkite kategoriją ir klipas išsaugomas automatiškai.",
+      "startCuttingClips": "Paleiskite vaizdo įrašą ir paspauskite <key>{{markIn}}</key> epizodo pradžioje, <key>{{markOut}}</key> pabaigoje. Pasirinkite kategoriją ir klipas išsaugomas automatiškai.",
       "createClipsInCategory": "Sukurkite klipų su šia kategorija, kad jie čia atsirastų",
       "exportSectionTitle": "Klipų eksportavimas",
       "exportCategoryClips": "Eksportuokite visus „{{category}}“ klipus į vieną aplanką",

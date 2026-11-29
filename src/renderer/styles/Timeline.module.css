@@ -208,6 +208,7 @@
 .listWidthLabel {
   margin-right: auto;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-2xs);
   color: var(--text-secondary);
 }
@@ -277,6 +278,7 @@
   text-align: left;
   color: var(--text-tertiary);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-normal);
   font-size: var(--font-size-2xs);
 }
@@ -338,6 +340,7 @@
 .col_duration {
   white-space: nowrap;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   width: 1%;
 }
 
@@ -450,6 +453,7 @@
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-2xs);
   cursor: pointer;
   transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
@@ -476,11 +480,15 @@
   background: var(--bg-tertiary);
   border: 1px solid var(--border-color-hover);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-2xs);
   line-height: 18px;
   color: var(--text-tertiary);
   white-space: nowrap;
-  animation: legendIn var(--t-pop) var(--ease);
+}
+
+.legendPopover[data-closing] {
+  pointer-events: none;
 }
 
 .legendPopover:focus-visible {
@@ -488,12 +496,32 @@
   outline-offset: 2px;
 }
 
-@keyframes legendIn {
-  from {
-    opacity: 0;
+@media (prefers-reduced-motion: no-preference) {
+  .legendPopover {
+    animation: popIn var(--t-pop) var(--ease);
   }
-  to {
-    opacity: 1;
+
+  .legendPopover[data-closing] {
+    opacity: 0;
+    transition: opacity var(--t-quick) var(--ease);
+  }
+
+  /* The block's colour is inline; the animation starts it at the cut's accent. */
+  .justCreated {
+    animation: justCreated var(--t-panel) var(--ease);
+  }
+
+  @keyframes popIn {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @keyframes justCreated {
+    from {
+      background-color: var(--color-accent-fill);
+    }
   }
 }
 
@@ -582,6 +610,7 @@
   padding: 2px 0 0 12px;
   background: var(--bg-primary);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-2xs);
   color: var(--text-secondary);
 }
@@ -613,6 +642,7 @@
   font-size: var(--font-size-2xs);
   color: var(--text-tertiary);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -636,6 +666,7 @@
   background: var(--color-accent);
   color: var(--on-accent);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-2xs);
   line-height: 12px;
   pointer-events: none;
@@ -730,6 +761,7 @@
 .trackCount {
   flex: none;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-2xs);
   color: var(--text-tertiary);
 }
@@ -830,6 +862,7 @@
 .overviewLabel {
   flex: none;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-2xs);
   color: var(--text-secondary);
   white-space: nowrap;
@@ -884,6 +917,7 @@
   background: transparent;
   color: var(--text-secondary);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-sm);
   line-height: 1;
   cursor: pointer;
@@ -910,6 +944,7 @@
   min-width: 4ch;
   text-align: center;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-xs);
   color: var(--text-primary);
 }

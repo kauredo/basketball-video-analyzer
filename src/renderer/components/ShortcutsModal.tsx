@@ -4,6 +4,10 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes, faKeyboard } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/ShortcutsModal.module.css";
 import { useFocusTrap } from "../hooks/useFocusTrap";
+import { Keycap } from "./Keycap";
+import { isMacPlatform, keycapLabel, SHORTCUT_ROWS } from "../utils/keycaps";
+
+const mac = isMacPlatform(navigator.platform);
 
 interface ShortcutsModalProps {
   isOpen: boolean;
@@ -30,19 +34,12 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({
 
   if (!isOpen) return null;
 
-  const shortcuts = [
-    { key: "Space", description: t("app.shortcuts.playPause") },
-    { key: keyBindings.markInKey.toUpperCase(), description: t("app.shortcuts.markIn") },
-    { key: keyBindings.markOutKey.toUpperCase(), description: t("app.shortcuts.markOut") },
-    { key: "Esc", description: t("app.shortcuts.clearMarks") },
-    { key: "← / →", description: t("app.shortcuts.seek5s") },
-    { key: "Alt + ← / →", description: t("app.shortcuts.seek30s") },
-    { key: "Cmd/Ctrl + ← / →", description: t("app.shortcuts.seek1m") },
-    { key: "Shift + ← / →", description: t("app.shortcuts.frameStep") },
-    { key: "1-9", description: t("app.shortcuts.quickTag") },
-    { key: "Cmd/Ctrl + 1", description: t("app.shortcuts.toggleSidePanel") },
-    { key: "Cmd/Ctrl + 2", description: t("app.shortcuts.toggleBottomPanel") },
-  ];
+  const boundKey = (key: string) =>
+    key === "markIn"
+      ? keyBindings.markInKey.toUpperCase()
+      : key === "markOut"
+        ? keyBindings.markOutKey.toUpperCase()
+        : key;
 
   return (
     <div
@@ -66,12 +63,17 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({
         <div className={styles.content}>
           <table className={styles.shortcutsTable}>
             <tbody>
-              {shortcuts.map((shortcut, index) => (
-                <tr key={index}>
+              {SHORTCUT_ROWS.map(row => (
+                <tr key={row.labelKey}>
                   <td className={styles.keyCell}>
-                    <kbd>{shortcut.key}</kbd>
+                    {row.keys.map((k, i) => (
+                      <React.Fragment key={i}>
+                        {i > 0 && " "}
+                        <Keycap label={keycapLabel(k.mods, boundKey(k.key), mac)} />
+                      </React.Fragment>
+                    ))}
                   </td>
-                  <td className={styles.descCell}>{shortcut.description}</td>
+                  <td className={styles.descCell}>{t(row.labelKey)}</td>
                 </tr>
               ))}
             </tbody>

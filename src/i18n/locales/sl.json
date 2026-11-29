@@ -203,7 +203,7 @@
       "noCategoriesInClips": "V filtriranih posnetkih ni najdenih kategorij.",
       "noProjectLoaded": "Noben projekt ni naložen",
       "selectVideoToStart": "Izberite video datoteko za začetek ustvarjanja posnetkov za projekt.",
-      "startCuttingClips": "Predvajajte video in pritisnite Z na začetku akcije ter M na koncu. Izberite kategorijo in posnetek se shrani sam.",
+      "startCuttingClips": "Predvajajte video in pritisnite <key>{{markIn}}</key> na začetku akcije ter <key>{{markOut}}</key> na koncu. Izberite kategorijo in posnetek se shrani sam.",
       "createClipsInCategory": "Ustvarite posnetke s to kategorijo, da se prikažejo tukaj",
       "exportSectionTitle": "Izvoz posnetkov",
       "exportCategoryClips": "Izvozi vse posnetke »{{category}}« v eno mapo",

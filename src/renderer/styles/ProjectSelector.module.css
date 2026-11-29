@@ -110,6 +110,7 @@
 
 .projectCount {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-xs);
   color: var(--text-tertiary);
 }
@@ -163,6 +164,7 @@
   padding: 0 6px;
   border: 1px solid var(--border-color-hover);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-2xs);
   line-height: 1;
   color: var(--text-secondary);
@@ -201,6 +203,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-xs);
   line-height: 18px;
   color: var(--text-secondary);
@@ -245,6 +248,7 @@
 
 .mono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .renameBtn,
@@ -493,5 +497,28 @@
       background-color var(--t-quick) var(--ease),
       color var(--t-quick) var(--ease),
       opacity var(--t-quick) var(--ease);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal {
+    animation: scrimIn var(--t-pop) var(--ease);
+  }
+
+  .modalContent {
+    animation: dialogIn var(--t-pop) var(--ease);
+  }
+
+  @keyframes scrimIn {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialogIn {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
   }
 }

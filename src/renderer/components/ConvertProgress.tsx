@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilm } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/ShareProjectModal.module.css";
 import { useFocusTrap } from "../hooks/useFocusTrap";
+import { PlayheadProgress } from "./PlayheadProgress";
 
 type Progress = { name: string; percent: number | null; seconds: number };
 
@@ -40,17 +41,11 @@ export const ConvertProgress: React.FC = () => {
         </div>
         <div className={styles.content}>
           <p className={styles.intro}>{t("app.convert.intro", { name: progress.name })}</p>
-          <div
-            className={styles.progressTrack}
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={known ? progress.percent ?? 0 : undefined}
-            aria-valuetext={known ? undefined : clock(progress.seconds)}
-            aria-label={t("app.convert.title")}
-          >
-            {known && <div className={styles.progressFill} style={{ width: `${progress.percent}%` }} />}
-          </div>
+          <PlayheadProgress
+            value={known ? (progress.percent ?? 0) / 100 : null}
+            label={t("app.convert.title")}
+            valueText={known ? undefined : clock(progress.seconds)}
+          />
           <p className={styles.progressLabel}>
             {known
               ? t("app.convert.percent", { percent: progress.percent })

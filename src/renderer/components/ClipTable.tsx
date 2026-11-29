@@ -194,13 +194,6 @@ export const ClipTable: React.FC<ClipTableProps> = ({
         ? "ascending"
         : "descending";
 
-  const rowClass = (status?: ClipStatus | null) => {
-    if (status === "keep") return styles.rowKeep;
-    if (status === "cut") return styles.rowCut;
-    if (status === "review") return styles.rowReview;
-    return "";
-  };
-
   return (
     <div className={styles.tableWrapper}>
       {selected.size > 0 && (
@@ -316,7 +309,7 @@ export const ClipTable: React.FC<ClipTableProps> = ({
               return (
                 <tr
                   key={clip.id}
-                  className={`${rowClass(clip.status)} ${selected.has(clip.id) ? styles.rowSelected : ""}`}
+                  className={selected.has(clip.id) ? styles.rowSelected : undefined}
                 >
                   <td className={styles.selectCell}>
                     <input

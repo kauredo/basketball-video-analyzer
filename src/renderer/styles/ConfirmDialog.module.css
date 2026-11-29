@@ -11,17 +11,38 @@
   align-items: center;
   justify-content: center;
   z-index: var(--z-modal);
-  backdrop-filter: blur(4px);
 }
 
 .dialog {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color-hover);
   padding: var(--spacing-lg);
-  max-width: 420px;
-  width: 90%;
-  box-shadow: var(--shadow-xl);
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay {
+    animation: scrimIn var(--t-pop) var(--ease);
+  }
+
+  .dialog {
+    animation: dialogIn var(--t-pop) var(--ease);
+  }
+
+  @keyframes scrimIn {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialogIn {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
 }
 
 .header {
@@ -33,7 +54,7 @@
 
 .iconWarning {
   font-size: var(--font-size-xl);
-  color: var(--color-warning-ink);
+  color: var(--text-secondary);
 }
 
 .iconDanger {
@@ -58,7 +79,7 @@
 
 .closeButton:hover {
   color: var(--text-primary);
-  background: var(--bg-hover);
+  background: var(--bg-quaternary);
 }
 
 .closeButton:focus-visible {
@@ -78,31 +99,36 @@
   display: flex;
   gap: var(--spacing-sm);
   justify-content: flex-end;
+  border-top: 1px solid var(--border-color);
+  padding-top: var(--spacing-md);
 }
 
 .cancelButton,
 .confirmButton {
   height: var(--button-height);
-  padding: 0 var(--spacing-lg);
-  border-radius: var(--radius-md);
+  padding: 0 var(--spacing-md);
+  border-radius: 0;
   cursor: pointer;
   font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
   border: 1px solid transparent;
 }
 
+.cancelButton:active,
+.confirmButton:active {
+  padding-top: 1px;
+}
+
 .cancelButton {
-  background: var(--bg-quaternary);
-  border-color: var(--border-color);
-  color: var(--text-secondary);
+  background: transparent;
+  border-color: var(--border-color-hover);
+  color: var(--text-primary);
 }
 
 .cancelButton:hover {
-  background: var(--bg-hover);
-  color: var(--text-primary);
-  border-color: var(--border-color-hover);
+  background: var(--bg-quaternary);
 }
 
 .cancelButton:focus-visible {
@@ -117,12 +143,11 @@
 
 .confirmButton:hover {
   background: var(--color-primary-dark);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
 }
 
 .confirmButton.danger {
   background: var(--color-danger);
+  color: var(--text-white);
 }
 
 .confirmButton.danger:hover {
@@ -138,6 +163,4 @@
   background: var(--bg-quaternary);
   color: var(--text-tertiary);
   cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
 }

@@ -117,13 +117,34 @@
   flex-direction: column;
   height: 100%;
   position: relative;
-  transition: width 0.2s ease;
   min-width: 280px;
   /* 600px was enough for the card grid, which reflows to whatever it gets. The
      clip table does not reflow: below about 700px its play calls truncate to
      "1..." and "2...", which is the column the table exists for. */
   max-width: 900px;
   flex-shrink: 0;
+}
+
+/* Toggling a panel or picking a layout animates; a drag follows the pointer. */
+@media (prefers-reduced-motion: no-preference) {
+  .sidePanel {
+    transition:
+      width var(--t-panel) var(--ease),
+      min-width var(--t-panel) var(--ease),
+      max-width var(--t-panel) var(--ease);
+  }
+
+  .bottomPanel {
+    transition:
+      height var(--t-panel) var(--ease),
+      min-height var(--t-panel) var(--ease),
+      max-height var(--t-panel) var(--ease);
+  }
+
+  [data-resizing] .sidePanel,
+  [data-resizing] .bottomPanel {
+    transition: none;
+  }
 }
 
 .sidePanelCollapsed {
@@ -160,7 +181,6 @@
   flex-direction: column;
   width: 100%;
   position: relative;
-  transition: height 0.2s ease;
   /* The clip list yields before the film does. It used to be flex-shrink: 0
      with a 200px floor, which is why a short window squeezed the video to
      nothing instead of squeezing the panel. */
@@ -380,13 +400,13 @@
   align-items: center;
   justify-content: center;
   z-index: var(--z-modal);
-  backdrop-filter: blur(4px);
 }
 
 .modalContent {
-  background: var(--bg-secondary);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color-hover);
+  border-radius: 0;
+  box-shadow: none;
   width: 90%;
   max-width: var(--container-max-width);
   max-height: 90vh;
@@ -396,18 +416,28 @@
   flex-direction: column;
   overflow: hidden;
   position: relative;
-  animation: modalFadeIn var(--transition-normal) ease;
-  border: 1px solid var(--border-color);
 }
 
-@keyframes modalFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-20px);
+@media (prefers-reduced-motion: no-preference) {
+  .modal {
+    animation: scrimIn var(--t-pop) var(--ease);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .modalContent {
+    animation: dialogIn var(--t-pop) var(--ease);
+  }
+
+  @keyframes scrimIn {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialogIn {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
   }
 }
 
@@ -415,7 +445,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--spacing-md) var(--spacing-xl);
+  min-height: 56px;
+  padding: 0 10px 0 var(--spacing-xl);
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-tertiary);
   position: sticky;
@@ -425,7 +456,8 @@
 
 .modalHeader h2 {
   margin: 0;
-  font-size: var(--font-size-lg);
+  font-size: 20px;
+  line-height: 28px;
   color: var(--text-primary);
   font-family: var(--font-display);
   font-weight: var(--font-weight-display);
@@ -438,21 +470,20 @@
   height: var(--button-height);
   width: var(--button-height);
   background: none;
-  border: 1px solid var(--border-color);
+  border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  padding: var(--spacing-sm);
-  border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  padding: 0;
+  border-radius: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .modalClose:hover {
-  background: var(--bg-hover);
+  background: var(--bg-quaternary);
   color: var(--text-primary);
-  border-color: var(--border-color-hover);
 }
 
 .modalBody {
@@ -523,6 +554,7 @@
 
 .helpBtn {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-md);
 }
 
@@ -539,6 +571,7 @@
 
 .layoutPresetsCaption {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-2xs);
   line-height: 14px;
   color: var(--text-secondary);
@@ -630,15 +663,20 @@
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  animation: pulse 2s ease-in-out infinite;
 }
 
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
+@media (prefers-reduced-motion: no-preference) {
+  .updateProgress {
+    animation: pulse 2s ease-in-out infinite;
   }
-  50% {
-    opacity: 0.8;
+
+  @keyframes pulse {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.8;
+    }
   }
 }
 

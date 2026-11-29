@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faCheckCircle,
@@ -7,8 +8,9 @@ import {
   faTimes,
 } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/Toast.module.css";
+import { dismissDelay, exitDelay, type ToastType } from "../utils/toast";
 
-export type ToastType = "success" | "error" | "info" | "warning";
+export type { ToastType };
 
 export interface ToastAction {
   label: string;
@@ -26,14 +28,28 @@ interface ToastProps {
 export const Toast: React.FC<ToastProps> = ({
   message,
   type,
-  duration = 5000,
+  duration,
   action,
   onClose,
 }) => {
+  const { t } = useTranslation();
+  const [closing, setClosing] = useState(false);
+  // The container passes a new onClose every render; the timers keep the latest.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  const beginClose = useCallback(() => {
+    setClosing(true);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => onCloseRef.current(), exitDelay(reduce));
+  }, []);
+
   useEffect(() => {
-    const timer = setTimeout(onClose, duration);
+    const ms = dismissDelay(type, duration);
+    if (ms === null) return;
+    const timer = setTimeout(beginClose, ms);
     return () => clearTimeout(timer);
-  }, [duration, onClose]);
+  }, [duration, type, beginClose]);
 
   const getIcon = () => {
     switch (type) {
@@ -50,7 +66,11 @@ export const Toast: React.FC<ToastProps> = ({
   };
 
   return (
-    <div className={`${styles.toast} ${styles[type]}`}>
+    <div
+      className={`${styles.toast} ${styles[type]}`}
+      role={type === "error" ? "alert" : "status"}
+      data-closing={closing || undefined}
+    >
       <div className={styles.toastContent}>
         <FontAwesomeIcon icon={getIcon()} className={styles.toastIcon} />
         <span className={styles.toastMessage}>{message}</span>
@@ -60,14 +80,19 @@ export const Toast: React.FC<ToastProps> = ({
             className={styles.toastAction}
             onClick={() => {
               action.onClick();
-              onClose();
+              beginClose();
             }}
           >
             {action.label}
           </button>
         )}
       </div>
-      <button type="button" onClick={onClose} className={styles.toastClose}>
+      <button
+        type="button"
+        onClick={beginClose}
+        className={styles.toastClose}
+        aria-label={t("app.buttons.close")}
+      >
         <FontAwesomeIcon icon={faTimes} />
       </button>
     </div>

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTimes, faShareNodes, faFolderOpen, faSpinner } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/ShareProjectModal.module.css";
+import { PlayheadProgress } from "./PlayheadProgress";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useToastContext } from "../contexts/ToastContext";
 import { errorCode } from "../utils/errors";
@@ -131,16 +132,7 @@ export const ShareProjectModal: React.FC<ShareProjectModalProps> = ({ isOpen, pr
 
           {sharing && progress && (
             <div className={styles.progress}>
-              <div
-                className={styles.progressTrack}
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={percent}
-                aria-label={t("app.share.copying")}
-              >
-                <div className={styles.progressFill} style={{ width: `${percent}%` }} />
-              </div>
+              <PlayheadProgress value={percent / 100} label={t("app.share.copying")} />
               <p className={styles.progressLabel}>
                 {t("app.share.progress", {
                   copied: formatBytes(progress.copiedBytes, i18n.language),

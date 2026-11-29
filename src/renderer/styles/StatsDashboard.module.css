@@ -96,6 +96,7 @@
 
 .barValue {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
   white-space: nowrap;
@@ -136,6 +137,7 @@
 
 .histLabel {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-2xs);
   color: var(--text-tertiary);
 }
@@ -452,6 +454,7 @@
 
 .detailTime {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
 }
@@ -514,6 +517,7 @@
   align-items: center;
   gap: var(--spacing-sm);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
 }
@@ -607,6 +611,7 @@
 
 .detailRowMono {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
 }

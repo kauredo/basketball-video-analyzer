@@ -11,33 +11,56 @@
   align-items: center;
   justify-content: center;
   z-index: var(--z-modal);
-  backdrop-filter: blur(4px);
 }
 
 .modal {
-  background: var(--bg-secondary);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xl);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color-hover);
   max-width: 600px;
   width: 90%;
   max-height: 80vh;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--border-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay {
+    animation: scrimIn var(--t-pop) var(--ease);
+  }
+
+  .modal {
+    animation: dialogIn var(--t-pop) var(--ease);
+  }
+
+  @keyframes scrimIn {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialogIn {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
 }
 
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: var(--spacing-lg);
+  min-height: 56px;
+  padding: 0 10px 0 20px;
   border-bottom: 1px solid var(--border-color);
 }
 
 .header h3 {
   margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: var(--font-weight-display);
   color: var(--text-primary);
   display: flex;
   align-items: center;
@@ -61,7 +84,7 @@
 }
 
 .closeButton:hover {
-  background: var(--bg-hover);
+  background: var(--bg-quaternary);
   color: var(--text-primary);
 }
 
@@ -81,7 +104,7 @@
 }
 
 .shortcutsTable tr {
-  border-bottom: 1px solid var(--border-color-light);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .shortcutsTable tr:last-child {
@@ -89,27 +112,14 @@
 }
 
 .keyCell {
-  padding: var(--spacing-md) var(--spacing-sm);
+  padding: var(--spacing-sm);
   width: 40%;
   text-align: right;
-}
-
-.keyCell kbd {
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-color);
-  box-shadow: 0 2px 0 var(--border-color);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
   white-space: nowrap;
-  display: inline-block;
 }
 
 .descCell {
-  padding: var(--spacing-md) var(--spacing-sm);
-  color: var(--text-secondary);
+  padding: var(--spacing-sm);
+  color: var(--text-primary);
   font-size: var(--font-size-sm);
 }

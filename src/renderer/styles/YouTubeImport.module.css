@@ -131,19 +131,8 @@
   gap: var(--spacing-sm);
 }
 
-.progressBar {
+.progressSection > [role="progressbar"] {
   flex: 1;
-  height: 8px;
-  background: var(--bg-quaternary);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm) inset;
-}
-
-.progressFill {
-  height: 100%;
-  background: var(--color-primary);
-  transition: width var(--transition-normal) ease;
 }
 
 .progressText {

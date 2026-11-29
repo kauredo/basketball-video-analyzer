@@ -2,8 +2,8 @@
 
 .toastContainer {
   position: fixed;
-  bottom: var(--spacing-lg);
-  right: var(--spacing-lg);
+  bottom: 16px;
+  right: 16px;
   z-index: var(--z-toast);
   display: flex;
   /* Anchored at the bottom, plain column puts the newest toast last in the
@@ -17,49 +17,47 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-width: 320px;
-  max-width: 500px;
-  padding: var(--spacing-md);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  backdrop-filter: blur(8px);
+  width: 400px;
+  max-width: calc(100vw - 32px);
+  max-height: 200px;
+  padding: var(--spacing-sm) var(--spacing-sm) var(--spacing-sm) var(--spacing-md);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color-hover);
+  color: var(--text-primary);
   pointer-events: auto;
-  animation: slideIn var(--transition-normal) ease-out;
 }
 
-@keyframes slideIn {
-  from {
-    transform: translateX(100%);
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toastIn var(--t-panel) var(--ease);
+  }
+
+  /* Fade first, then fold, inside the 200ms before the toast is removed. */
+  .toast[data-closing] {
     opacity: 0;
+    max-height: 0;
+    padding-block: 0;
+    overflow: hidden;
+    transition:
+      opacity var(--t-quick) var(--ease),
+      max-height calc(var(--t-pop) - var(--t-quick)) var(--ease) var(--t-quick),
+      padding-block calc(var(--t-pop) - var(--t-quick)) var(--ease) var(--t-quick);
   }
-  to {
-    transform: translateX(0);
-    opacity: 1;
+
+  @keyframes toastIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 
-.toast.success {
-  background: rgba(var(--color-success-rgb), 0.9);
-  color: var(--text-white);
-  border-left: 4px solid var(--color-success-dark);
-}
-
-.toast.error {
-  background: rgba(244, 67, 54, 0.9);
-  color: var(--text-white);
-  border-left: 4px solid var(--color-danger-dark);
-}
-
-.toast.warning {
-  background: rgba(255, 152, 0, 0.9);
-  color: var(--text-white);
-  border-left: 4px solid var(--color-warning);
-}
-
-.toast.info {
-  background: rgba(33, 150, 243, 0.9);
-  color: var(--text-white);
-  border-left: 4px solid var(--color-info);
+.toast.error .toastIcon {
+  color: var(--color-danger-ink);
 }
 
 .toastContent {
@@ -70,8 +68,9 @@
 }
 
 .toastIcon {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-md);
   flex-shrink: 0;
+  color: var(--text-secondary);
 }
 
 .toastMessage {
@@ -83,20 +82,22 @@
 
 .toastAction {
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  color: currentColor;
+  height: 28px;
+  background: transparent;
+  border: 1px solid var(--border-color-hover);
+  color: var(--text-primary);
   cursor: pointer;
-  padding: var(--spacing-xs) var(--spacing-md);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+  padding: 0 var(--spacing-sm);
+  border-radius: 0;
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   transition: background var(--transition-fast);
 }
 
 .toastAction:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--bg-quaternary);
 }
 
 .toastAction:focus-visible {
@@ -105,18 +106,27 @@
 }
 
 .toastClose {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
   background: transparent;
   border: none;
-  color: currentColor;
+  color: var(--text-secondary);
   cursor: pointer;
-  padding: var(--spacing-xs);
-  border-radius: var(--radius-md);
+  border-radius: 0;
   margin-left: var(--spacing-sm);
-  opacity: 0.7;
-  transition: opacity var(--transition-fast);
+  transition: background var(--transition-fast), color var(--transition-fast);
 }
 
 .toastClose:hover {
-  opacity: 1;
-  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  background: var(--bg-quaternary);
+}
+
+.toastClose:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: -2px;
 }

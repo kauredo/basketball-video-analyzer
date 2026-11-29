@@ -1,13 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, useId } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useDismissableMenu } from "../hooks/useDismissableMenu";
+import { usePresence } from "../hooks/usePresence";
 import { useInlineEdit, autoGrow } from "../hooks/useInlineEdit";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faFilm,
   faFolder,
   faFileExport,
-  faSpinner,
   faPlay,
   faTrash,
   faVideo,
@@ -28,10 +28,13 @@ import { ClipTable } from "./ClipTable";
 import { ClipFilterBar } from "./ClipFilterBar";
 import { loadPref, savePref, STORAGE_KEYS } from "../utils/storage";
 import { DONATION_NUDGE_THRESHOLD, DONATION_URL } from "../utils/constants";
+import { nextMenuIndex } from "../utils/menuKeys";
 import { formatVideoSrc } from "../utils/paths";
 import { Player, ClipStatus } from "../../types/global";
 import { ClipCategoryTags } from "./CategoryTag";
 import { StatusControl } from "./StatusControl";
+import { PlayheadProgress } from "./PlayheadProgress";
+import { Keycap } from "./Keycap";
 import Chevron from "./Chevron";
 import { formatDuration } from "../utils/format";
 import { withCause } from "../utils/errors";
@@ -99,28 +102,21 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
   onRequestWidth,
 }) => {
   const { t } = useTranslation();
-  const { showSuccess, showError, showWarning, showInfo } = useToastContext();
+  const { showSuccess, showError, showWarning } = useToastContext();
   const { confirm } = useConfirm();
 
-  // Track total clips exported; nudge once toward supporting the project after
-  // the user has clearly gotten value from it. Never blocks anything.
+  // Track total clips exported; nudge toward supporting the project after the
+  // user has clearly gotten value from it, until they dismiss it. Never blocks anything.
+  const nudgeDue = (total: number) =>
+    total >= DONATION_NUDGE_THRESHOLD && !loadPref(STORAGE_KEYS.DONATION_NUDGE_SHOWN, false);
   const recordExportedClips = (count: number) => {
     const total = loadPref(STORAGE_KEYS.EXPORTED_CLIPS_TOTAL, 0) + count;
     savePref(STORAGE_KEYS.EXPORTED_CLIPS_TOTAL, total);
-    if (
-      total >= DONATION_NUDGE_THRESHOLD &&
-      !loadPref(STORAGE_KEYS.DONATION_NUDGE_SHOWN, false)
-    ) {
-      savePref(STORAGE_KEYS.DONATION_NUDGE_SHOWN, true);
-      showInfo(
-        t("app.donation.nudge", { count: DONATION_NUDGE_THRESHOLD }),
-        20000,
-        {
-          label: t("app.donation.nudgeAction"),
-          onClick: () => window.electronAPI.openExternal(DONATION_URL),
-        }
-      );
-    }
+    if (nudgeDue(total)) setShowDonationNudge(true);
+  };
+  const dismissDonationNudge = () => {
+    savePref(STORAGE_KEYS.DONATION_NUDGE_SHOWN, true);
+    setShowDonationNudge(false);
   };
   const [clips, setClips] = useState<Clip[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -132,10 +128,16 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [showPresent, setShowPresent] = useState(false);
   const [showShare, setShowShare] = useState(false);
+  const [showDonationNudge, setShowDonationNudge] = useState(() =>
+    nudgeDue(loadPref(STORAGE_KEYS.EXPORTED_CLIPS_TOTAL, 0)),
+  );
+  const [markKeys, setMarkKeys] = useState({ markInKey: "z", markOutKey: "m" });
   const [viewMode, setViewMode] = useState<"grid" | "table">(
     () => loadPref(STORAGE_KEYS.CLIP_VIEW_MODE, "grid") as "grid" | "table"
   );
   const exportMenuRef = useRef<HTMLDivElement>(null);
+  const exportButtonRef = useRef<HTMLButtonElement>(null);
+  const exportMenu = usePresence(exportMenuOpen, 120);
 
   const changeViewMode = (mode: "grid" | "table") => {
     setViewMode(mode);
@@ -151,8 +153,44 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
   );
 
   useEffect(() => {
+    if (!exportMenuOpen) return;
+    const frame = requestAnimationFrame(() => {
+      exportMenuRef.current
+        ?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')
+        ?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [exportMenuOpen]);
+
+  // Up and down move, Home and End jump; Escape closes (useDismissableMenu)
+  // and hands focus back to Export Clips.
+  const onExportMenuKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Escape") {
+      exportButtonRef.current?.focus();
+      return;
+    }
+    const items = Array.from(
+      exportMenuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [],
+    );
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    const next = nextMenuIndex(e.key, index, items.length);
+    if (next === null) return;
+    e.preventDefault();
+    items[next]?.focus();
+  };
+
+  useEffect(() => {
     loadData();
   }, [onRefresh, currentProject]);
+
+  // The empty state names the mark keys, which can be rebound in Settings.
+  const noClips = clips.length === 0;
+  useEffect(() => {
+    if (!noClips) return;
+    window.electronAPI.getKeyBindings().then(setMarkKeys).catch(() => {
+      // Keep the defaults
+    });
+  }, [noClips]);
 
   // A category, player or status id from the last project matches nothing here.
   useEffect(() => {
@@ -234,7 +272,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
   };
 
   const handleDeleteClip = async (clipId: number) => {
-    if (!(await confirm({ message: t("app.clips.confirmDeleteClip"), danger: true }))) {
+    if (!(await confirm({ message: t("app.clips.confirmDeleteClip"), danger: true, confirmLabel: t("app.clips.deleteClip") }))) {
       return;
     }
 
@@ -304,6 +342,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
       !(await confirm({
         message: t("app.clips.table.confirmBulkDelete", { count: ids.length }),
         danger: true,
+        confirmLabel: t("app.clips.table.bulkDelete"),
       }))
     ) {
       return;
@@ -559,6 +598,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
         )}
           <div className={styles.exportDropdown} ref={exportMenuRef}>
             <button
+              ref={exportButtonRef}
               type="button"
               onClick={() => setExportMenuOpen(prev => !prev)}
               disabled={isExporting || clips.length === 0}
@@ -567,10 +607,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
               aria-haspopup="true"
             >
               {isExporting ? (
-                <>
-                  <FontAwesomeIcon icon={faSpinner} spin />{" "}
-                  {t("app.clips.exportingClips")}
-                </>
+                t("app.clips.exportingClips")
               ) : (
                 <>
                   {t("app.clips.export")}
@@ -578,8 +615,13 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
                 </>
               )}
             </button>
-            {exportMenuOpen && (
-              <div className={styles.exportMenu} role="menu">
+            {exportMenu.mounted && (
+              <div
+                className={styles.exportMenu}
+                role="menu"
+                data-closing={exportMenu.closing || undefined}
+                onKeyDown={onExportMenuKeyDown}
+              >
                 <button
                   type="button"
                   role="menuitem"
@@ -671,6 +713,11 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
             <FontAwesomeIcon icon={faShareNodes} /> {t("app.share.button")}
           </button>
         </div>
+        {isExporting && (
+          <div className={styles.exportProgress}>
+            <PlayheadProgress value={null} label={t("app.clips.exportingClips")} />
+          </div>
+        )}
       </div>
 
       {/* Scrollable Content */}
@@ -722,8 +769,21 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
               </div>
             </div>
 
+            {/* One hint at a time: the donation nudge takes the band while it shows */}
+            {showDonationNudge && (
+              <ContextualHint
+                hintId="donation-nudge"
+                message={t("app.donation.nudge", { count: DONATION_NUDGE_THRESHOLD })}
+                action={{
+                  label: t("app.donation.nudgeAction"),
+                  onClick: () => window.electronAPI.openExternal(DONATION_URL),
+                }}
+                onDismiss={dismissDonationNudge}
+              />
+            )}
+
             {/* First clip hint */}
-            {clips.length === 1 && (
+            {!showDonationNudge && clips.length === 1 && (
               <ContextualHint
                 hintId="first-clip"
                 message={t("app.hints.firstClip")}
@@ -731,7 +791,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
             )}
 
             {/* Nudge toward exporting once a few clips exist */}
-            {clips.length >= 3 && (
+            {!showDonationNudge && clips.length >= 3 && (
               <ContextualHint
                 hintId="first-export"
                 message={t("app.hints.firstExport")}
@@ -758,18 +818,21 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
                 <div className={styles.emptyState}>
                   {filters.categoryId === null ? (
                     <div>
-                      <h4>
-                        <FontAwesomeIcon icon={faFilm} />{" "}
-                        {t("app.clips.noClipsYet")}
-                      </h4>
+                      <h4>{t("app.clips.noClipsYet")}</h4>
                       <p>
-                        {t("app.clips.startCuttingClips")}
+                        <Trans
+                          i18nKey="app.clips.startCuttingClips"
+                          values={{
+                            markIn: markKeys.markInKey.toUpperCase(),
+                            markOut: markKeys.markOutKey.toUpperCase(),
+                          }}
+                          components={{ key: <Keycap /> }}
+                        />
                       </p>
                     </div>
                   ) : (
                     <div>
                       <h4>
-                        <FontAwesomeIcon icon={faFilm} />{" "}
                         {t("app.clips.noClipsInCategory")}{" "}
                         {getCategoryName(filters.categoryId)}
                       </h4>

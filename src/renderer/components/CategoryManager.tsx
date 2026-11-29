@@ -200,7 +200,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
   }, [editingCategory, loadCategories, onCategoriesChange, t, showSuccess]);
 
   const handleDeleteCategory = async (id: number) => {
-    if (!(await confirm({ message: t("app.categories.confirmDelete"), danger: true }))) {
+    if (!(await confirm({ message: t("app.categories.confirmDelete"), danger: true, confirmLabel: t("app.clips.table.bulkDelete") }))) {
       return;
     }
 
@@ -377,7 +377,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
     const confirmMessage = t("app.categories.presets.confirmDelete", {
       presetName,
     });
-    if (!(await confirm({ message: confirmMessage, danger: true }))) {
+    if (!(await confirm({ message: confirmMessage, danger: true, confirmLabel: t("app.categories.presets.delete") }))) {
       return;
     }
 

@@ -6,15 +6,13 @@
   display: flex;
   flex-direction: column;
   min-height: 0;
-  gap: var(--spacing-sm);
 }
 
 .tableScroll {
   overflow: auto;
   min-height: 0;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-tertiary);
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-primary);
 }
 
 .clipTable {
@@ -32,27 +30,28 @@
   top: 0;
   /* Above the rows it scrolls over, below the toasts and modals. */
   z-index: 1;
-  background: var(--bg-quaternary);
+  height: 28px;
+  background: var(--bg-primary);
   color: var(--text-secondary);
   text-align: left;
-  font-weight: 600;
-  font-size: var(--font-size-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-normal);
+  font-size: var(--font-size-2xs);
+  padding: 0 var(--spacing-sm);
   /* A collapsed border stays with the table and scrolls away under the
      sticky header; the inset shadow travels with the cell. */
-  box-shadow: inset 0 -1px 0 var(--border-color-light);
+  box-shadow: inset 0 -1px 0 var(--border-color);
   white-space: nowrap;
 }
 
 .clipTable tbody tr {
+  height: 32px;
   border-bottom: 1px solid var(--border-color);
-  /* The status rail replaces this on a tinted row, so the two never sum to a
-     different row width. */
-  border-left: 3px solid transparent;
 }
 
 .clipTable tbody tr:hover {
-  background: var(--bg-quaternary);
+  background: var(--bg-tertiary);
 }
 
 .clipTable td {
@@ -61,33 +60,10 @@
   max-width: 0;
 }
 
-/* Status. A rail plus a faint wash, never a fill: variables.css records that
-   --color-warning is border-and-rail only and must not sit behind text. The
-   select in the status cell names the value in words, so the colour is a
-   second signal rather than the only one. */
-.clipTable tbody tr.rowKeep {
-  border-left-color: var(--color-success);
-  background: color-mix(in srgb, var(--color-success) 10%, transparent);
-}
-
-.clipTable tbody tr.rowCut {
-  border-left-color: var(--color-danger);
-  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
-}
-
-.clipTable tbody tr.rowReview {
-  border-left-color: var(--color-warning);
-  background: color-mix(in srgb, var(--color-warning) 10%, transparent);
-}
-
-/* A ticked row. It takes over the wash but leaves a status rail in place, so
-   a selected Keep row still says Keep at its edge. */
+/* A ticked row: the next surface step and a 2px rule at its left edge. */
 .clipTable tbody tr.rowSelected {
-  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
-}
-
-.clipTable tbody tr.rowSelected:not(.rowKeep, .rowCut, .rowReview) {
-  border-left-color: var(--text-primary);
+  background: var(--bg-quaternary);
+  box-shadow: inset 2px 0 0 var(--text-primary);
 }
 
 .selectCell {
@@ -142,6 +118,7 @@
   min-width: 4.5rem;
   max-width: 4.5rem;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--font-size-xs);
   color: var(--text-secondary);
   white-space: nowrap;
@@ -331,15 +308,16 @@
 
 /* Bulk actions. Present only while something is selected, so the table is not
    permanently carrying a row of disabled buttons. */
+/* Above the header while any row is ticked. */
 .bulkBar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--spacing-sm);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  background: color-mix(in srgb, var(--color-primary) 12%, var(--bg-tertiary));
-  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
-  border-radius: var(--radius-md);
+  min-height: 40px;
+  padding: 4px var(--spacing-sm);
+  background: var(--bg-tertiary);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .bulkCount {
@@ -359,31 +337,33 @@
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-xs);
-  border-radius: var(--radius-sm);
+  height: 28px;
+  border-radius: 0;
+  background: none;
+  border: 1px solid var(--border-color-hover);
+  font-family: inherit;
   font-size: var(--font-size-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
+  padding: 0 var(--spacing-sm);
   cursor: pointer;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
+/* Red text for what destroys; the danger fill is the confirm dialog's alone. */
 .bulkDeleteBtn {
-  background: var(--color-danger);
-  border: 1px solid var(--color-danger);
-  color: var(--text-white);
-}
-
-.bulkDeleteBtn:hover {
-  background: var(--color-danger-dark);
+  color: var(--color-danger-ink);
 }
 
 .bulkClearBtn {
-  background: none;
-  border: 1px solid var(--border-color-light);
   color: var(--text-secondary);
+}
+
+.bulkDeleteBtn:hover,
+.bulkClearBtn:hover {
+  background: var(--bg-quaternary);
 }
 
 .bulkClearBtn:hover {
   color: var(--text-primary);
-  border-color: var(--border-color-hover);
 }
 
 .bulkDeleteBtn:focus-visible,
