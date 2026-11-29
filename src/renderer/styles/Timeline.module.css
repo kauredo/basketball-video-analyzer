@@ -615,12 +615,28 @@
   white-space: nowrap;
 }
 
-.rulerRegion {
+/* Two lines when a locale's label is long; the ruler is 30px high. */
+.zoomedLabel {
+  display: block;
+  max-height: 26px;
+  overflow: hidden;
+  padding-right: 8px;
+  line-height: 13px;
+}
+
+/* The clip being cut on the ruler: In to the playhead, then In to Out. */
+.durationTab {
   position: absolute;
-  top: 16px;
-  bottom: 0;
-  background: var(--color-accent-fill);
-  border-left: 2px solid var(--color-accent);
+  top: 17px;
+  bottom: 1px;
+  min-width: max-content;
+  box-sizing: border-box;
+  padding: 0 4px;
+  background: var(--color-accent);
+  color: var(--on-accent);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  line-height: 12px;
   pointer-events: none;
 }
 
@@ -800,48 +816,101 @@
   background: var(--text-tertiary);
 }
 
-/* Zoom Controls */
+/* Whole game: a read-only map of the recording with the visible window boxed. */
+.overview {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-right: 8px;
+}
+
+.overviewLabel {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.overviewStrip {
+  position: relative;
+  flex: 1;
+  min-width: 60px;
+  height: 11px;
+}
+
+.overviewStrip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 5px;
+  height: 1px;
+  background: var(--border-color-hover);
+}
+
+.overviewTick {
+  position: absolute;
+  top: 2px;
+  width: 2px;
+  height: 7px;
+}
+
+.overviewWindow {
+  position: absolute;
+  top: 0;
+  height: 11px;
+  box-sizing: border-box;
+  border: 1px solid var(--text-primary);
+  transform: translateX(-50%);
+}
+
+/* Zoom: "− 40x +" */
 .zoomControls {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  margin-right: auto;
+  gap: 2px;
 }
 
-.zoomIcon {
+.zoomButton {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
   color: var(--text-secondary);
+  font-family: var(--font-mono);
   font-size: var(--font-size-sm);
-}
-
-.zoomSlider {
-  width: 100px;
-  height: 4px;
-  -webkit-appearance: none;
-  background: var(--bg-quaternary);
-  border-radius: 2px;
-  outline: none;
-}
-
-.zoomSlider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--color-primary);
+  line-height: 1;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
 }
 
-.zoomSlider::-webkit-slider-thumb:hover {
-  transform: scale(1.2);
+.zoomButton:hover:not(:disabled) {
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
+}
+
+.zoomButton:disabled {
+  color: var(--text-tertiary);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.zoomButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
 }
 
 .zoomValue {
-  font-size: var(--font-size-xs);
-  color: var(--text-secondary);
-  min-width: 3ch;
-  text-align: right;
+  min-width: 4ch;
+  text-align: center;
   font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-primary);
 }
 
 /* One scroller for both axes. With the lanes scrolling on their own, the
