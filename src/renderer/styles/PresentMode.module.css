@@ -4,168 +4,265 @@
   position: fixed;
   inset: 0;
   z-index: var(--z-present);
+  box-sizing: border-box;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  /* The bottom 5vh keeps the caption inside a TV's title-safe area. */
+  padding: 24px 3vw 5vh;
   background: var(--bg-black);
+  color: var(--on-black-text);
+  font-family: var(--font-body);
 }
 
-.videoWrapper {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.video {
-  max-width: 100%;
-  max-height: 100%;
+/* 178px: the top padding plus the progress and caption under the picture. */
+.stage {
+  width: min(94vw, calc((95vh - 178px) * 16 / 9));
   outline: none;
 }
 
-.closeBtn {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 2;
-  width: 44px;
-  height: 44px;
+.frame {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--bg-black);
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  outline: none;
+}
+
+.progress {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: var(--radius-round);
-  background: rgba(0, 0, 0, 0.5);
-  color: var(--text-white);
-  font-size: var(--font-size-lg);
-  cursor: pointer;
-  transition: background var(--transition-fast);
+  height: 8px;
+  margin-top: 14px;
 }
 
-.closeBtn:hover {
-  background: rgba(0, 0, 0, 0.8);
-}
-
-.closeBtn:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: 2px;
-}
-
-/* Bottom gradient overlay holding clip info + transport controls */
-.overlay {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  padding: 48px 24px 24px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.85),
-    rgba(0, 0, 0, 0)
-  );
-  pointer-events: none;
-}
-
-.overlay > * {
-  pointer-events: auto;
-}
-
-.clipInfo {
+.segment {
+  position: relative;
+  flex: 1;
   min-width: 0;
 }
 
+.played {
+  background: color-mix(in srgb, var(--on-black-text) 60%, transparent);
+}
+
+.upcoming {
+  background: color-mix(in srgb, var(--on-black-text) 18%, transparent);
+}
+
+.current {
+  background: color-mix(in srgb, var(--on-black-accent) 38%, transparent);
+}
+
+.segmentFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--on-black-accent);
+}
+
+.caption {
+  position: relative;
+  margin-top: 26px;
+}
+
+/* As tall as the counter; the taller chip overhangs it instead of pushing the title down. */
+.captionLine {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-width: 0;
+  height: clamp(20px, 2.1vw, 30px);
+}
+
 .counter {
-  display: inline-block;
+  margin: 0;
   font-family: var(--font-mono);
-  font-size: var(--font-size-sm);
+  font-size: clamp(20px, 2.1vw, 30px);
+  line-height: 1;
   color: var(--on-black-text-2);
-  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.counterNumber {
+  color: var(--on-black-text);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Category colour is data; PresentMode sets the text to ink or paper by luminance (chipInk.ts). */
+.categoryChip {
+  padding: 6px 14px;
+  border-radius: 0;
+  font-size: clamp(16px, 1.7vw, 24px);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.categoryChip + .categoryChip {
+  margin-left: -16px;
 }
 
 .clipTitle {
-  margin: 0 0 8px;
-  color: var(--text-white);
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-semibold);
+  margin: 10px 0 0;
   overflow: hidden;
+  color: var(--on-black-text);
+  font-family: var(--font-body);
+  font-size: clamp(32px, 4.2vw, 60px);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.clipCategories {
+.controlStack {
+  position: absolute;
+  right: 0;
+  bottom: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.categoryTag {
-  padding: 2px 10px;
-  border-radius: var(--radius-round);
-  /* The ink is set inline, per category colour, by utils/contrast.inkOn.
-     Category colour is data a coach picks, so no fixed foreground is
-     safe: white measured 2.78:1 on the seeded Transition colour. */
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
 }
 
 .controls {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-shrink: 0;
+  gap: 8px;
 }
 
-.controlBtn {
-  width: 48px;
-  height: 48px;
+.iconBtn {
+  box-sizing: border-box;
+  width: 64px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: none;
-  border-radius: var(--radius-round);
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--text-white);
-  font-size: var(--font-size-md);
+  padding: 0;
+  border: 1px solid var(--on-black-rule);
+  border-radius: 0;
+  background: transparent;
+  color: var(--on-black-text);
   cursor: pointer;
-  transition: background var(--transition-fast);
 }
 
-.controlBtn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.25);
+.iconBtn:hover:not(:disabled),
+.switch:hover {
+  background: var(--on-black-hover);
+  color: var(--on-black-text);
 }
 
-.controlBtn:disabled {
+.iconBtn:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 
-.controlBtn:focus-visible {
+.iconBtn:focus-visible,
+.switch:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: 2px;
 }
 
-.playBtn {
-  width: 60px;
-  height: 60px;
-  background: var(--on-black-text);
-  color: var(--bg-black);
-  font-size: var(--font-size-lg);
+/* Orange marks playback only. */
+.pauseIcon {
+  fill: var(--on-black-accent);
 }
 
-.playBtn:hover:not(:disabled) {
+.exitBtn {
+  position: absolute;
+  top: 32px;
+  right: 40px;
+  z-index: 1;
+  width: 56px;
+  height: 56px;
+  border-color: transparent;
+  color: var(--on-black-text-2);
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--on-black-text-2);
+  font: inherit;
+  font-size: 19px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.switchTrack {
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  width: 46px;
+  height: 26px;
+  border: 1px solid var(--on-black-text-2);
+}
+
+.switchKnob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
   background: var(--on-black-text-2);
 }
 
-.toggleActive {
+.switch[aria-checked="true"] .switchTrack {
+  border-color: var(--on-black-text);
   background: var(--on-black-text);
-  color: var(--bg-black);
 }
 
-.toggleActive:hover:not(:disabled) {
-  background: var(--on-black-text-2);
+.switch[aria-checked="true"] .switchKnob {
+  left: auto;
+  right: 2px;
+  background: var(--bg-black);
+}
+
+.switchState {
+  color: var(--on-black-text);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .iconBtn {
+    transition: background var(--t-quick) var(--ease);
+  }
+
+  .controls,
+  .switch,
+  .exitBtn {
+    transition:
+      opacity var(--t-pop) var(--ease),
+      background var(--t-quick) var(--ease);
+  }
+}
+
+/* Idle: controls, switch, exit and cursor fade; picture, progress and caption stay. */
+.presentMode[data-idle] .controls,
+.presentMode[data-idle] .switch,
+.presentMode[data-idle] .exitBtn {
+  opacity: 0;
+}
+
+/* :focus-visible, not :focus-within, so a mouse click does not pin them. */
+.presentMode[data-idle] .controls:has(:focus-visible),
+.presentMode[data-idle] .switch:focus-visible,
+.presentMode[data-idle] .exitBtn:focus-visible {
+  opacity: 1;
+}
+
+.presentMode[data-idle],
+.presentMode[data-idle] * {
+  cursor: none;
 }

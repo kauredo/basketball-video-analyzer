@@ -576,7 +576,10 @@
       "clipCounter": "Posnetek {{current}} od {{total}}",
       "previous": "Prejšnji posnetek",
       "next": "Naslednji posnetek",
-      "autoAdvance": "Samodejni prehod na naslednji posnetek"
+      "autoAdvance": "Samodejni prehod na naslednji posnetek",
+      "exit": "Zapri način predstavitve",
+      "on": "Vklopljeno",
+      "off": "Izklopljeno"
     },
     "stats": {
       "tabOverview": "Pregled",

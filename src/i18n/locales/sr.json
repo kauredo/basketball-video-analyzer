@@ -570,7 +570,10 @@
       "clipCounter": "Klip {{current}} od {{total}}",
       "previous": "Prethodni klip",
       "next": "Sledeći klip",
-      "autoAdvance": "Automatski pređi na sledeći klip"
+      "autoAdvance": "Automatski pređi na sledeći klip",
+      "exit": "Izađi iz režima prezentacije",
+      "on": "Uključeno",
+      "off": "Isključeno"
     },
     "stats": {
       "tabOverview": "Pregled",
