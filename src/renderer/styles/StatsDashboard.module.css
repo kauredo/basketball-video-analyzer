@@ -518,13 +518,6 @@
   color: var(--text-secondary);
 }
 
-.detailChip {
-  padding: 2px var(--spacing-sm);
-  border-radius: var(--radius-md);
-  font-family: var(--font-body);
-  font-weight: var(--font-weight-semibold);
-}
-
 .detailNotes {
   margin: 0;
   font-size: var(--font-size-sm);

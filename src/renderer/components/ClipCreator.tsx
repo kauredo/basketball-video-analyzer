@@ -570,29 +570,26 @@ export const ClipCreator: React.FC<ClipCreatorProps> = ({
                 <button
                   type="button"
                   onClick={() => handleCategoryToggle(parentCategory.id)}
+                  aria-pressed={selectedCategories.includes(parentCategory.id)}
                   className={`${styles.categoryBtn} ${
                     selectedCategories.includes(parentCategory.id)
                       ? styles.selected
                       : ""
                   }`}
-                  style={{
-                    borderColor: parentCategory.color,
-                    backgroundColor: selectedCategories.includes(
-                      parentCategory.id
-                    )
-                      ? parentCategory.color
-                      : "transparent",
-                    color: selectedCategories.includes(parentCategory.id)
-                      ? "var(--text-white)"
-                      : "var(--text-primary)",
-                  }}
                 >
+                  <span className={styles.checkBox} aria-hidden="true">
+                    {selectedCategories.includes(parentCategory.id) && (
+                      <span className={styles.tick} />
+                    )}
+                  </span>
+                  <span
+                    className={styles.colorSquare}
+                    style={{ background: parentCategory.color }}
+                    aria-hidden="true"
+                  />
                   <span className={styles.categoryName}>
                     {parentCategory.name}
                   </span>
-                  {selectedCategories.includes(parentCategory.id) && (
-                    <span className={styles.selectedIndicator}>✓</span>
-                  )}
                 </button>
 
                 {/* Subcategory Buttons */}
@@ -604,6 +601,7 @@ export const ClipCreator: React.FC<ClipCreatorProps> = ({
                           type="button"
                           key={subcategory.id}
                           onClick={() => handleCategoryToggle(subcategory.id)}
+                          aria-pressed={selectedCategories.includes(subcategory.id)}
                           className={`${styles.categoryBtn} ${
                             styles.subcategoryBtn
                           } ${
@@ -611,24 +609,20 @@ export const ClipCreator: React.FC<ClipCreatorProps> = ({
                               ? styles.selected
                               : ""
                           }`}
-                          style={{
-                            borderColor: subcategory.color,
-                            backgroundColor: selectedCategories.includes(
-                              subcategory.id
-                            )
-                              ? subcategory.color
-                              : "transparent",
-                            color: selectedCategories.includes(subcategory.id)
-                              ? "var(--text-white)"
-                              : "var(--text-primary)",
-                          }}
                         >
+                          <span className={styles.checkBox} aria-hidden="true">
+                            {selectedCategories.includes(subcategory.id) && (
+                              <span className={styles.tick} />
+                            )}
+                          </span>
+                          <span
+                            className={styles.colorSquare}
+                            style={{ background: subcategory.color }}
+                            aria-hidden="true"
+                          />
                           <span className={styles.categoryName}>
                             └ {subcategory.name}
                           </span>
-                          {selectedCategories.includes(subcategory.id) && (
-                            <span className={styles.selectedIndicator}>✓</span>
-                          )}
                         </button>
                       ))}
                     </div>

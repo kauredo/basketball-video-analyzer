@@ -5,8 +5,11 @@ export const GITHUB_URL =
   "https://github.com/kauredo/basketball-video-analyzer";
 export const DONATION_NUDGE_THRESHOLD = 25;
 
-/** The review states a clip can carry, in the order every control lists them. */
-export const CLIP_STATUSES: ClipStatus[] = ["keep", "cut", "review"];
+/**
+ * The review states a clip can carry, in the order every control lists them:
+ * Keep, Review, Discard. Discard is still stored as "cut".
+ */
+export const CLIP_STATUSES: ClipStatus[] = ["keep", "review", "cut"];
 
 /** i18n key for a status label: "keep" becomes app.clips.table.statusKeep. */
 export const statusLabelKey = (status: ClipStatus): string =>

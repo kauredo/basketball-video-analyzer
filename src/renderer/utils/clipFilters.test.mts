@@ -5,6 +5,7 @@ import {
   activeFilterCount,
   categoryCounts,
   categoryFamily,
+  categoryPath,
   clipInCategory,
   filterClips,
   findCategory,
@@ -54,6 +55,22 @@ test("findCategory finds parents and children", () => {
   assert.equal(findCategory(categories, 12)?.name, "Fast break");
   assert.equal(findCategory(categories, 2)?.name, "Turnovers");
   assert.equal(findCategory(categories, 404), undefined);
+});
+
+test("categoryPath of a top-level category has no parent", () => {
+  const path = categoryPath(categories, 2);
+  assert.equal(path?.parent, null);
+  assert.equal(path?.category.name, "Turnovers");
+});
+
+test("categoryPath of a subcategory names its parent", () => {
+  const path = categoryPath(categories, 11);
+  assert.equal(path?.parent?.name, "Offense");
+  assert.equal(path?.category.name, "Pick and roll");
+});
+
+test("categoryPath of an unknown id is undefined", () => {
+  assert.equal(categoryPath(categories, 404), undefined);
 });
 
 test("filterClips ANDs search, category, player and status", () => {

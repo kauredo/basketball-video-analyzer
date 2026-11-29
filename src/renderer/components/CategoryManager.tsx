@@ -23,24 +23,25 @@ import { withCause } from "../utils/errors";
 const DEFAULT_CATEGORY_COLOR = "#7F7F7F";
 
 // Kept in step with the Basketball preset seeded in src/main/database.ts.
-// Every pair is at least CIE76 dE 23.7 apart, clears 3:1 on both theme
-// backgrounds, and sits 25 or more from the action and danger colours.
+// Every pair is at least CIE76 dE 25.3 apart, every colour clears 3:1 on ink
+// #1B1813 and on paper #F6F2EA, and none sits within dE 35 of rust or dE 28 of
+// orange and the greys.
 const colorPresets: Array<{ hex: string; name: string }> = [
-  { hex: "#B15F43", name: "Terracotta" },
-  { hex: "#A94EBC", name: "Violet" },
-  { hex: "#3B7B9B", name: "Steel blue" },
-  { hex: "#5D7E30", name: "Olive" },
-  { hex: "#BC4E85", name: "Raspberry" },
-  { hex: "#4075BF", name: "Blue" },
-  { hex: "#1C9C71", name: "Jade" },
-  { hex: "#826BC7", name: "Periwinkle" },
-  { hex: "#947538", name: "Bronze" },
-  { hex: "#3B9B3B", name: "Green" },
-  { hex: "#A144E4", name: "Purple" },
-  { hex: "#D06125", name: "Burnt orange" },
-  { hex: "#D4355D", name: "Crimson" },
-  { hex: "#D926BB", name: "Magenta" },
-  { hex: "#8F8F14", name: "Citron" },
+  { hex: "#9947A0", name: "Plum" },
+  { hex: "#DF5D9F", name: "Pink" },
+  { hex: "#B477AC", name: "Orchid" },
+  { hex: "#776CD0", name: "Violet" },
+  { hex: "#945665", name: "Mauve" },
+  { hex: "#148EF1", name: "Blue" },
+  { hex: "#3593C9", name: "Steel blue" },
+  { hex: "#656392", name: "Slate" },
+  { hex: "#0B7E8C", name: "Teal" },
+  { hex: "#06954C", name: "Green" },
+  { hex: "#73972B", name: "Leaf" },
+  { hex: "#489A7B", name: "Sea green" },
+  { hex: "#5C6F35", name: "Olive" },
+  { hex: "#E05E6B", name: "Coral" },
+  { hex: "#9D810C", name: "Ochre" },
 ];
 
 interface CategoryManagerProps {
@@ -564,7 +565,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
               <div className={styles.categoryInfo}>
                 <div className={styles.categoryName}>
                   {level > 0 && (
-                    <span className={styles.subcategoryIndicator}>↳ </span>
+                    <span className={styles.subcategoryIndicator}>└ </span>
                   )}
                   {category.name}
                 </div>

@@ -15,7 +15,7 @@ import { stepClip } from "../utils/courtMap";
 import { parseIds } from "../utils/clipFilters";
 import { formatDuration } from "../utils/format";
 import { formatVideoSrc } from "../utils/paths";
-import { inkOn } from "../utils/contrast";
+import { CategoryTag } from "./CategoryTag";
 import { Clip, Player } from "../../types/global";
 
 type Rate = 0.5 | 1;
@@ -36,8 +36,8 @@ const clipMetaParts = (clip: Clip, players: Player[]): string[] => {
 interface CourtClipDetailProps {
   clip: Clip;
   categoryName: string;
-  // Hex, so inkOn() can pick the chip's text colour.
   categoryColor: string;
+  categoryParentName: string | null;
   players: Player[];
   // Clips of the same dot category on the court, in game order; includes clip.
   siblings: Clip[];
@@ -155,6 +155,7 @@ export const CourtClipDetail: React.FC<CourtClipDetailProps> = ({
   clip,
   categoryName,
   categoryColor,
+  categoryParentName,
   players,
   siblings,
   onSelect,
@@ -212,12 +213,7 @@ export const CourtClipDetail: React.FC<CourtClipDetailProps> = ({
 
       <h3 className={styles.detailTitle}>{clip.title}</h3>
       <div className={styles.detailMeta}>
-        <span
-          className={styles.detailChip}
-          style={{ backgroundColor: categoryColor, color: inkOn(categoryColor) }}
-        >
-          {categoryName}
-        </span>
+        <CategoryTag color={categoryColor} name={categoryName} parentName={categoryParentName} />
         <span>{meta}</span>
       </div>
       {clip.notes?.trim() && <p className={styles.detailNotes}>{clip.notes}</p>}

@@ -36,13 +36,14 @@ import { loadPref, savePref, STORAGE_KEYS } from "../utils/storage";
 import { DONATION_NUDGE_THRESHOLD, DONATION_URL } from "../utils/constants";
 import { formatVideoSrc } from "../utils/paths";
 import { Player, ClipStatus } from "../../types/global";
-import { inkOn } from "../utils/contrast";
+import { CategoryTag } from "./CategoryTag";
 import { withCause } from "../utils/errors";
 import { firstSortOrder, sortClips, type SortField } from "../utils/clipList";
 import {
   ClipFilters,
   NO_FILTERS,
   categoryFamily as buildCategoryFamily,
+  categoryPath,
   clipInCategory as clipInCategoryWith,
   filterClips,
   findCategory,
@@ -225,10 +226,10 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
   };
 
   // Subcategories sit under their parent, so a top-level search missed them.
-  const getClipCategories = (clip: Clip): Category[] =>
+  const getClipCategories = (clip: Clip) =>
     parseIds(clip.categories)
-      .map(id => findCategory(categories, id))
-      .filter((category): category is Category => category !== undefined);
+      .map(id => categoryPath(categories, id))
+      .filter(path => path !== undefined);
 
   const handlePlayClip = async (clipPath: string) => {
     try {
@@ -847,14 +848,13 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
 
                         {/* Categories */}
                         <div className={styles.clipCategories}>
-                          {clipCategories.map(category => (
-                            <span
+                          {clipCategories.map(({ parent, category }) => (
+                            <CategoryTag
                               key={category.id}
-                              className={styles.categoryTag}
-                              style={{ backgroundColor: category.color, color: inkOn(category.color) }}
-                            >
-                              {category.name}
-                            </span>
+                              color={category.color}
+                              name={category.name}
+                              parentName={parent?.name}
+                            />
                           ))}
                         </div>
 

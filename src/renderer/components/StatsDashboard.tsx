@@ -228,13 +228,17 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
   );
   const knownIds = useMemo(() => new Set(mapCategories.map(c => c.id)), [mapCategories]);
 
-  // A dot category's name and colour; null (uncategorised) uses the uncategorised grey.
+  // A dot category's name, colour and parent; null (uncategorised) uses the uncategorised grey.
   const categoryOf = useCallback(
     (id: number | null) => {
       const cat = id === null ? undefined : mapCategories.find(c => c.id === id);
       return cat
-        ? { name: cat.name, color: cat.color || UNCATEGORISED }
-        : { name: t("app.categories.noCategory"), color: UNCATEGORISED };
+        ? {
+            name: cat.name,
+            color: cat.color || UNCATEGORISED,
+            parentName: mapCategories.find(c => c.id === cat.parentId)?.name ?? null,
+          }
+        : { name: t("app.categories.noCategory"), color: UNCATEGORISED, parentName: null };
     },
     [mapCategories, t]
   );
@@ -587,6 +591,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                   clip={selected}
                   categoryName={categoryOf(selectedCat ?? null).name}
                   categoryColor={categoryOf(selectedCat ?? null).color}
+                  categoryParentName={categoryOf(selectedCat ?? null).parentName}
                   players={players}
                   siblings={siblings}
                   onSelect={setSelectedId}

@@ -13,11 +13,12 @@ import { Clip, Category } from "../../types/global";
 import {
   CategoryNode,
   categoryFamily,
+  categoryPath,
   clipInCategory,
   parseIds,
 } from "../utils/clipFilters";
 import { formatDuration } from "../utils/format";
-import { inkOn } from "../utils/contrast";
+import { CategoryTag } from "./CategoryTag";
 import { statusLabelKey } from "../utils/constants";
 import {
   LIST_WIDTHS,
@@ -267,38 +268,33 @@ export const Timeline: React.FC<TimelineProps> = ({
     }
   };
 
-  const chip = (key: React.Key, color: string, label: React.ReactNode) => (
-    <span
-      key={key}
-      className={styles.chip}
-      style={{ backgroundColor: color, color: inkOn(color) }}
-    >
-      {label}
-    </span>
-  );
-
-  const categoryChips = (clip: Clip) => {
+  const categoryTags = (clip: Clip) => {
     const ids = parseIds(clip.categories).sort(
       (a, b) =>
         (categoryOrder.get(a) ?? Number.MAX_SAFE_INTEGER) -
         (categoryOrder.get(b) ?? Number.MAX_SAFE_INTEGER)
     );
     if (ids.length === 0) {
-      return chip("none", DEFAULT_CATEGORY_COLOR, t("app.categories.noCategory"));
+      return <CategoryTag color={DEFAULT_CATEGORY_COLOR} name={t("app.categories.noCategory")} />;
     }
     return ids.map((id, index) => {
-      const category = allCategories.find(c => c.id === id);
-      if (!category) {
-        return chip(`${id}-${index}`, DEFAULT_CATEGORY_COLOR, t("app.categories.unknownCategory"));
+      const path = categoryPath(categories as CategoryNode[], id);
+      if (!path) {
+        return (
+          <CategoryTag
+            key={`${id}-${index}`}
+            color={DEFAULT_CATEGORY_COLOR}
+            name={t("app.categories.unknownCategory")}
+          />
+        );
       }
-      return chip(
-        `${id}-${index}`,
-        category.color || DEFAULT_CATEGORY_COLOR,
-        category.parent_id ? (
-          <span className={styles.chipSub}>└ {category.name}</span>
-        ) : (
-          category.name
-        )
+      return (
+        <CategoryTag
+          key={`${id}-${index}`}
+          color={path.category.color || DEFAULT_CATEGORY_COLOR}
+          name={path.category.name}
+          parentName={path.parent?.name}
+        />
       );
     });
   };
@@ -329,7 +325,7 @@ export const Timeline: React.FC<TimelineProps> = ({
       case "time":
         return formatDuration(clip.start_time);
       case "category":
-        return <div className={styles.chips}>{categoryChips(clip)}</div>;
+        return <div className={styles.chips}>{categoryTags(clip)}</div>;
       case "title":
         return (
           <>
