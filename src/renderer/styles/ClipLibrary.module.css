@@ -300,18 +300,11 @@
   color: var(--text-secondary);
 }
 
-/* Jump, play and delete appear on hover and keyboard focus. */
+/* Jump, play and delete stay on screen, so a mouse user can find them without hovering. */
 .clipActions {
   display: inline-flex;
   gap: 2px;
   margin-left: auto;
-  opacity: 0;
-  transition: opacity var(--t-quick) var(--ease);
-}
-
-.clipCard:hover .clipActions,
-.clipCard:focus-within .clipActions {
-  opacity: 1;
 }
 
 .actionBtn {

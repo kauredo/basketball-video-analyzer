@@ -31,6 +31,7 @@
   --color-success: #2e7d32;
   --color-success-rgb: 46, 125, 50;
   --color-success-dark: #1b5e20;
+  --color-success-ink: #81c784;
   --color-warning: #ff9800; /* border and rail only, never behind text */
   --color-warning-ink: #ffb74d;
   --color-info: #2196f3; /* border and rail only, never behind text */
@@ -203,6 +204,7 @@
 
   /* Only the inks flip, because paper moves them the other way. */
   --color-danger-ink: #b3261e;
+  --color-success-ink: #1b5e20;
   --color-warning-ink: #a04100;
   --color-info-ink: #1257a8;
 

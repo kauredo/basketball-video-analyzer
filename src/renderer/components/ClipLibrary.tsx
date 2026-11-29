@@ -957,7 +957,6 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
                             label={t("app.clips.table.columnStatus")}
                             onChange={s => void handleUpdateClip(clip.id, { status: s })}
                           />
-                          {/* Shown on hover and keyboard focus; the app has no card selection */}
                           <span className={styles.clipActions}>
                             <button
                               type="button"

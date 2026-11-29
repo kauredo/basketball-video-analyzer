@@ -56,8 +56,34 @@
   }
 }
 
+/* A 3px rail and the icon carry the kind, so a success toast doesn't pass for an info one. */
+.toast {
+  --rail: var(--border-color-hover);
+  box-shadow: inset 3px 0 0 var(--rail);
+}
+
+.toast.success {
+  --rail: var(--color-success);
+}
+
+.toast.error {
+  --rail: var(--color-danger);
+}
+
+.toast.warning {
+  --rail: var(--color-warning);
+}
+
+.toast.success .toastIcon {
+  color: var(--color-success-ink);
+}
+
 .toast.error .toastIcon {
   color: var(--color-danger-ink);
+}
+
+.toast.warning .toastIcon {
+  color: var(--color-warning-ink);
 }
 
 .toastContent {
