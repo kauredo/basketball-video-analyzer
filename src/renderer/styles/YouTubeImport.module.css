@@ -1,35 +1,49 @@
 @import "./variables.css";
 
+/* The last row of Select Project: icon column, label, the disclaimer, then the link field. */
 .youtubeSection {
-  margin: var(--spacing-md) 0 var(--spacing-lg);
-  padding: var(--spacing-md);
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-color);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px 20px;
+  color: var(--text-primary);
+}
+
+.icon {
+  flex: none;
+  margin-top: 2px;
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
 }
 
 .youtubeSection h4 {
-  margin: 0 0 var(--spacing-sm) 0;
+  margin: 0;
   color: var(--text-primary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
+  line-height: 20px;
   font-weight: var(--font-weight-semibold);
 }
 
 .inputRow {
   display: flex;
   gap: var(--spacing-sm);
+  margin-top: 12px;
 }
 
 .urlInput {
   flex: 1;
-  height: var(--input-height);
-  background: var(--bg-quaternary);
-  border: 1px solid var(--border-color-light);
+  min-width: 0;
+  height: var(--button-height);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
   color: var(--text-primary);
-  padding: 0 var(--spacing-md);
-  border-radius: var(--radius-md);
+  padding: 0 10px;
+  font-family: inherit;
   font-size: var(--font-size-sm);
-  transition: all var(--transition-fast);
+  transition: border-color var(--transition-fast);
 }
 
 .urlInput:hover {
@@ -37,13 +51,13 @@
 }
 
 .urlInput:focus-visible {
-  border-color: var(--color-primary);
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: 2px;
 }
 
 .urlInput::placeholder {
   color: var(--text-tertiary);
+  opacity: 1;
 }
 
 .urlInput:disabled {
@@ -52,25 +66,26 @@
 }
 
 .downloadBtn {
+  flex: none;
   height: var(--button-height);
-  padding: 0 var(--spacing-lg);
-  background: var(--color-primary);
-  border: none;
-  color: var(--on-primary);
-  border-radius: var(--radius-md);
+  padding: 0 14px;
+  background: none;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
   cursor: pointer;
+  font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-xs);
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
   white-space: nowrap;
 }
 
 .downloadBtn:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-  transform: translateY(-1px);
+  background: var(--bg-quaternary);
+  border-color: var(--border-color-hover);
 }
 
 .downloadBtn:disabled {
@@ -146,8 +161,8 @@
 }
 
 .disclaimer {
-  margin: var(--spacing-sm) 0 0;
-  color: var(--text-tertiary);
-  font-size: var(--font-size-xs);
-  line-height: var(--line-height-relaxed);
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
 }

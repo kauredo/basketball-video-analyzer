@@ -2,256 +2,130 @@
 
 .modal {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   background: var(--bg-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: var(--z-modal);
-  backdrop-filter: blur(4px);
 }
 
 .modalContent {
-  background: var(--bg-primary);
-  border-radius: var(--radius-lg);
-  max-width: 800px;
-  width: 90vw;
-  max-height: 80vh;
-  overflow-y: auto;
-  box-shadow: var(--shadow-lg);
-  border: 1px solid var(--border-color);
+  width: min(960px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color-hover);
 }
 
 .modalHeader {
+  flex: none;
+  height: 56px;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: var(--spacing-lg);
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 10px 0 20px;
   border-bottom: 1px solid var(--border-color);
-  background: var(--bg-secondary);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .modalHeader h2 {
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--font-size-lg);
   font-family: var(--font-display);
   font-weight: var(--font-weight-display);
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
+  font-size: 20px;
+  line-height: 28px;
 }
 
 .modalClose {
-  background: none;
-  border: none;
-  color: var(--text-secondary);
-  font-size: var(--font-size-lg);
-  cursor: pointer;
-  padding: var(--spacing-sm);
-  border-radius: var(--radius-md);
-  transition: all var(--transition-fast);
+  width: 32px;
+  height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
 }
 
 .modalClose:hover {
-  background: var(--bg-tertiary);
+  background: var(--bg-quaternary);
   color: var(--text-primary);
 }
 
-.modalClose:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: 2px;
+/* Recent projects on the left, the ways to start something new on the right. */
+.modalBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 374px;
+  grid-template-rows: minmax(0, 1fr);
 }
 
-.modalBody {
-  padding: var(--spacing-lg);
+.recentPane {
+  min-width: 0;
+  overflow-y: auto;
+  padding-top: 16px;
+  border-right: 1px solid var(--border-color);
+}
+
+.newPane {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
 }
 
 .loading {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  gap: var(--spacing-md);
   padding: var(--spacing-xl);
   color: var(--text-secondary);
-  gap: var(--spacing-md);
 }
 
 .loading svg {
   font-size: 2rem;
-  color: var(--text-primary);
-}
-
-.createNewSection {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-lg);
-}
-
-.createNewBtn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-lg);
-  background: var(--bg-secondary);
-  border: 2px dashed var(--color-primary);
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  color: var(--text-primary);
-  font-family: inherit;
-  text-align: left;
-}
-
-.createNewBtn:hover {
-  background: var(--bg-tertiary);
-  border-color: var(--color-primary-dark);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-.createNewBtn svg {
-  font-size: 2rem;
-  color: var(--text-primary);
-}
-
-.createNewBtn h3 {
-  margin: 0 0 var(--spacing-xs) 0;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-}
-
-.createNewBtn p {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-}
-
-.secondaryActionBtn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md) var(--spacing-lg);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-  color: var(--text-primary);
-  font-family: inherit;
-  text-align: left;
-}
-
-.secondaryActionBtn:hover {
-  background: var(--bg-tertiary);
-  border-color: var(--border-color-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
-}
-
-.secondaryActionBtn svg {
-  font-size: var(--font-size-lg);
-  color: var(--text-secondary);
-}
-
-/* The same icon column in both, so their titles start at the same x. */
-.createNewBtn svg,
-.secondaryActionBtn svg {
-  width: 2rem;
-  flex-shrink: 0;
-}
-
-.secondaryActionBtn h3 {
-  margin: 0 0 var(--spacing-xs) 0;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-.secondaryActionBtn p {
-  margin: 0;
-  font-size: var(--font-size-xs);
-  color: var(--text-tertiary);
-}
-
-.secondaryActionBtn:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: 2px;
 }
 
 .sectionHeader {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--spacing-md);
-  padding-bottom: var(--spacing-sm);
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 20px 10px;
   border-bottom: 1px solid var(--border-color);
 }
 
 .sectionHeader h3 {
   margin: 0;
   color: var(--text-primary);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
+  font-size: 16px;
+  line-height: 22px;
 }
 
 .projectCount {
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
-  background: var(--bg-tertiary);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-tertiary);
 }
 
-.projectsList {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-md);
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.projectCard {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--spacing-md);
-  padding: var(--spacing-md);
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-  transition: all var(--transition-fast);
-}
-
-.projectCard:hover {
-  background: var(--bg-tertiary);
-  border-color: var(--color-primary);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-.projectIcon {
-  width: 48px;
-  height: 48px;
-  background: var(--color-primary);
-  border-radius: var(--radius-md);
+.projectRow {
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: var(--on-primary);
-  font-size: var(--font-size-lg);
-  flex-shrink: 0;
+  gap: 12px;
+  padding: 14px 12px 14px 20px;
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+}
+
+.projectRow:hover,
+.current {
+  background: var(--bg-quaternary);
 }
 
 .projectInfo {
@@ -259,126 +133,140 @@
   min-width: 0;
 }
 
-.projectName {
-  margin: 0 0 var(--spacing-xs) 0;
-  color: var(--text-primary);
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-semibold);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .projectNameRow {
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  margin: 0 0 var(--spacing-xs) 0;
-}
-
-.projectNameRow .projectName {
-  margin: 0;
-  flex: 1;
+  gap: 4px;
   min-width: 0;
 }
 
-.missingBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  background: color-mix(in srgb, var(--color-warning) 18%, transparent);
-  color: var(--color-warning-ink);
-  border: 1px solid color-mix(in srgb, var(--color-warning) 40%, transparent);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  flex-shrink: 0;
-}
-
-.projectCardMissing {
-  border-color: color-mix(in srgb, var(--color-warning) 40%, var(--border-color));
-}
-
-.projectCardMissing:hover {
-  border-color: var(--color-warning);
-}
-
-.projectVideo {
-  margin: 0 0 var(--spacing-xs) 0;
-  color: var(--text-secondary);
-  font-size: var(--font-size-sm);
+.projectName {
+  margin: 0;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
+  font-size: 17px;
+  line-height: 22px;
+}
+
+/* Hairline label: "Last project", "Video missing". */
+.tag {
+  flex: none;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 6px;
+  border: 1px solid var(--border-color-hover);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  line-height: 1;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.projectNameRow .tag {
+  margin-left: 4px;
+}
+
+.videoLine .tag {
+  color: var(--text-primary);
 }
 
 .projectDescription {
-  margin: 0 0 var(--spacing-sm) 0;
-  color: var(--text-tertiary);
-  font-size: var(--font-size-sm);
-  line-height: var(--line-height-relaxed);
+  margin: 2px 0 0;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 18px;
+}
+
+.videoLine {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 2px;
+}
+
+.projectVideo {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  line-height: 18px;
+  color: var(--text-secondary);
+}
+
+.locateBtn {
+  flex: none;
+  height: 22px;
+  padding: 0 6px;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  text-decoration: underline;
+  text-decoration-color: var(--border-color-hover);
+  text-underline-offset: 3px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.locateBtn:hover {
+  text-decoration-color: currentColor;
 }
 
 .projectMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-md);
-}
-
-.metaItem {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  color: var(--text-tertiary);
+  column-gap: 12px;
+  margin-top: 6px;
+  color: var(--text-secondary);
   font-size: var(--font-size-xs);
+  line-height: 18px;
+  white-space: nowrap;
 }
 
-.metaItem svg {
-  color: var(--text-primary);
+/* The first column is wide enough that "Created" lines up row to row in English. */
+.projectMeta > :first-child {
+  min-width: 208px;
 }
 
-.projectActions {
-  display: flex;
-  gap: var(--spacing-xs);
-  flex-shrink: 0;
+.mono {
+  font-family: var(--font-mono);
 }
 
 .renameBtn,
 .deleteBtn {
-  width: 36px;
-  height: 36px;
-  background: none;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all var(--transition-fast);
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
 }
 
-.deleteBtn:hover {
-  background: var(--color-danger);
-  border-color: var(--color-danger);
-  color: var(--text-white);
+.renameBtn {
+  width: 26px;
+  height: 26px;
 }
 
-.createNewBtn:focus-visible,
-.projectCard:focus-visible,
-.renameBtn:focus-visible,
-.deleteBtn:focus-visible,
-.renameForm input:focus-visible,
-.renameForm button:focus-visible {
-  outline: var(--focus-ring-width) solid var(--focus-ring-color);
-  outline-offset: 2px;
+.deleteBtn {
+  width: 32px;
+  height: 32px;
 }
 
 .renameBtn:hover {
@@ -386,29 +274,99 @@
   color: var(--text-primary);
 }
 
+.deleteBtn:hover {
+  background: var(--bg-tertiary);
+  color: var(--color-danger-ink);
+}
+
+.renameBtn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Open shows on the last project, and on any other row while it is hovered or focused. */
+.openBtn {
+  flex: none;
+  height: var(--button-height);
+  padding: 0 16px;
+  background: var(--color-primary);
+  border: none;
+  color: var(--on-primary);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.openBtn:hover {
+  background: var(--color-primary-dark);
+}
+
+.deleteBtn {
+  opacity: 0;
+}
+
+.current .openBtn,
+.projectRow:hover .openBtn,
+.projectRow:focus-within .openBtn,
+.openBtn:focus-visible,
+.projectRow:hover .deleteBtn,
+.projectRow:focus-within .deleteBtn {
+  opacity: 1;
+}
+
 .renameForm {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-sm);
-  padding: var(--spacing-sm);
+  padding: 10px 12px 10px 20px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-quaternary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
 }
 
 .renameForm input {
-  min-width: 8rem;
   flex: 1;
-  padding: var(--spacing-xs) var(--spacing-sm);
-  color: var(--text-primary);
-  background: var(--bg-tertiary);
+  min-width: 8rem;
+  height: var(--input-height);
+  padding: 0 10px;
+  background: var(--bg-primary);
   border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
 }
 
 .renameForm button {
-  padding: var(--spacing-xs) var(--spacing-sm);
-  color: var(--text-primary);
-  background: var(--bg-secondary);
+  height: var(--input-height);
+  padding: 0 12px;
+  background: none;
   border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
   cursor: pointer;
+}
+
+.renameForm button:hover:not(:disabled) {
+  background: var(--bg-tertiary);
+  border-color: var(--border-color-hover);
+}
+
+.renameForm .saveBtn {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--on-primary);
+  font-weight: var(--font-weight-semibold);
+}
+
+.renameForm .saveBtn:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
 }
 
 .renameForm button:disabled {
@@ -420,50 +378,120 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   padding: var(--spacing-xl);
   color: var(--text-secondary);
   text-align: center;
 }
 
 .emptyState svg {
-  font-size: 4rem;
+  font-size: 2rem;
   margin-bottom: var(--spacing-md);
   opacity: 0.5;
 }
 
 .emptyState h3 {
-  margin: 0 0 var(--spacing-sm) 0;
+  margin: 0 0 var(--spacing-sm);
   color: var(--text-primary);
-  font-size: var(--font-size-lg);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
+  font-size: 16px;
 }
 
 .emptyState p {
   margin: 0;
-  color: var(--text-secondary);
   font-size: var(--font-size-sm);
   line-height: var(--line-height-relaxed);
 }
 
-/* Scrollbar styles */
-.projectsList::-webkit-scrollbar,
-.modalContent::-webkit-scrollbar {
-  width: 8px;
+/* Right pane: icon column, bold label, one line under it. */
+.actionRow,
+.createNewBtn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  background: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-.projectsList::-webkit-scrollbar-track,
-.modalContent::-webkit-scrollbar-track {
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-sm);
+.actionRow svg,
+.createNewBtn svg {
+  flex: none;
+  margin-top: 2px;
 }
 
-.projectsList::-webkit-scrollbar-thumb,
-.modalContent::-webkit-scrollbar-thumb {
-  background: var(--color-primary);
-  border-radius: var(--radius-sm);
+.actionRow {
+  padding: 18px 20px;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
 }
 
-.projectsList::-webkit-scrollbar-thumb:hover,
-.modalContent::-webkit-scrollbar-thumb:hover {
-  background: var(--color-primary-dark);
+/* The outlined button sits in its row so its icon lines up with the plain rows' icons. */
+.createRow {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.createNewBtn {
+  padding: 8px 11px;
+  border: 1px solid var(--text-secondary);
+}
+
+.actionRow:hover,
+.createNewBtn:hover {
+  background: var(--bg-quaternary);
+}
+
+.actionLabel {
+  display: block;
+  font-size: var(--font-size-md);
+  line-height: 20px;
+  font-weight: var(--font-weight-semibold);
+}
+
+.actionNote {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.modalClose:focus-visible,
+.projectRow:focus-visible,
+.renameBtn:focus-visible,
+.deleteBtn:focus-visible,
+.openBtn:focus-visible,
+.locateBtn:focus-visible,
+.actionRow:focus-visible,
+.createNewBtn:focus-visible,
+.renameForm input:focus-visible,
+.renameForm button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+/* Rows fill the pane edge to edge, so their ring goes inside. */
+.projectRow:focus-visible,
+.actionRow:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .projectRow,
+  .actionRow,
+  .createNewBtn,
+  .modalClose,
+  .renameBtn,
+  .deleteBtn,
+  .openBtn,
+  .locateBtn {
+    transition:
+      background-color var(--t-quick) var(--ease),
+      color var(--t-quick) var(--ease),
+      opacity var(--t-quick) var(--ease);
+  }
 }

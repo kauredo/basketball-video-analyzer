@@ -17,13 +17,14 @@ import {
   faVolumeXmark,
   faFilm,
   faFolderOpen,
-  faKeyboard,
   faSearch,
   faClock,
   faXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/VideoPlayer.module.css";
 import { Keycap } from "./Keycap";
+import { Mark } from "./Mark";
+import { NetKnots } from "./NetKnots";
 import Chevron from "./Chevron";
 import { isMacPlatform, keycapLabel, TRANSPORT_KEYS } from "../utils/keycaps";
 import { liveDuration, markedRegion, markPhase } from "../utils/marking";
@@ -85,6 +86,8 @@ interface VideoPlayerProps {
   onConvert?: () => void;
   /** Bumped after Locate video: a new URL, so Chromium does not reuse the refused response for the same path. */
   reloadToken?: number;
+  /** The empty well's Select Project button. */
+  onOpenProjects?: () => void;
 }
 
 interface VideoPlayerRef {
@@ -115,6 +118,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
       onLocate,
       onConvert,
       reloadToken = 0,
+      onOpenProjects,
     },
     ref
   ) => {
@@ -828,18 +832,21 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
 
     if (!videoPath) {
       return (
-        <div className={styles.videoPlaceholder}>
-          <div className={styles.placeholderContent}>
-            <h3>
-              <FontAwesomeIcon icon={faFilm} /> {t("app.video.loadVideoTitle")}
-            </h3>
-            <p>
-              {t("app.video.loadVideoDescription")}
-            </p>
+        <div className={styles.emptyWell}>
+          <div className={styles.emptyMark}>
+            <Mark size={88} />
+            <NetKnots className={styles.netKnots} />
+          </div>
+          <div className={styles.emptyText}>
+            <h3>{t("app.video.loadVideoTitle")}</h3>
+            <p>{t("app.video.loadVideoDescription")}</p>
+            {onOpenProjects && (
+              <button type="button" className={styles.openProjectsButton} onClick={onOpenProjects}>
+                {t("app.projects.selectProject")}
+              </button>
+            )}
             <div className={styles.placeholderTips}>
-              <h4>
-                <FontAwesomeIcon icon={faKeyboard} /> {t("app.video.keyboardShortcuts")}:
-              </h4>
+              <h4>{t("app.video.keyboardShortcuts")}:</h4>
               <ul>
                 <li>
                   <span className={styles.tipKeys}><Keycap label="Space" /></span>

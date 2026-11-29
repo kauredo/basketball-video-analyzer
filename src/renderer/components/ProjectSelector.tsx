@@ -1,18 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faVideo,
-  faPlus,
-  faClock,
-  faCalendar,
-  faTrash,
-  faPen,
-  faFilm,
-  faTimes,
-  faFolderOpen,
-  faTriangleExclamation,
-} from "@fortawesome/free-solid-svg-icons";
+import { faVideo, faFilm } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/ProjectSelector.module.css";
 import { YouTubeImport } from "./YouTubeImport";
 import { OpenSharedProjectModal } from "./OpenSharedProjectModal";
@@ -25,7 +14,6 @@ import { useConfirm } from "../contexts/ConfirmContext";
 import { withCause } from "../utils/errors";
 import { removePref } from "../utils/storage";
 import { projectPrefKeys } from "../utils/projectPlayback";
-import { formatDateTime } from "../utils/format";
 
 export interface Project {
   id: number;
@@ -43,14 +31,23 @@ interface ProjectSelectorProps {
   onClose: () => void;
   onRenameProject: (id: number, name: string) => void;
   onSelectProject: (project: Project) => void;
+  /** Relinks the project's missing video, then opens it. */
+  onLocateProject: (project: Project) => void;
   onCreateNew: () => void;
   onLoadVideoByPath?: (filePath: string) => void;
 }
+
+const Icon: React.FC<{ paths: string[]; size?: number; strokeWidth?: number }> = ({ paths, size = 16, strokeWidth = 1.6 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth={strokeWidth} aria-hidden="true">
+    {paths.map(d => <path key={d} d={d} />)}
+  </svg>
+);
 
 export const ProjectSelector: React.FC<ProjectSelectorProps> = ({
   isOpen,
   onClose,
   onSelectProject,
+  onLocateProject,
   onRenameProject,
   onCreateNew,
   onLoadVideoByPath,
@@ -140,7 +137,9 @@ export const ProjectSelector: React.FC<ProjectSelectorProps> = ({
     }
   };
 
-  const formatDate = (dateString: string) => formatDateTime(dateString, i18n.language);
+  // Date only, as the board draws it: the time would push "Created" onto a second line.
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString(i18n.language, { day: "numeric", month: "short", year: "numeric" });
 
   const handleDeleteProject = async (
     project: Project,
@@ -205,137 +204,52 @@ export const ProjectSelector: React.FC<ProjectSelectorProps> = ({
     >
       <div className={styles.modalContent}>
         <div className={styles.modalHeader}>
-          <h2 id="project-selector-title">
-            <FontAwesomeIcon icon={faFilm} /> {t("app.projects.selectProject")}
-          </h2>
+          <h2 id="project-selector-title">{t("app.projects.selectProjectTitle")}</h2>
           <button
             type="button"
             className={styles.modalClose}
             onClick={onClose}
             aria-label={t("app.buttons.close")}
           >
-            <FontAwesomeIcon icon={faTimes} />
+            <Icon paths={["M6 6l12 12M18 6L6 18"]} size={14} strokeWidth={2} />
           </button>
         </div>
 
         <div className={styles.modalBody}>
-          {isLoading ? (
-            <div className={styles.loading}>
-              <FontAwesomeIcon icon={faFilm} spin />
-              <p>{t("app.projects.loading")}</p>
-            </div>
-          ) : (
-            <>
-              <div className={styles.createNewSection}>
-                <button type="button" className={styles.createNewBtn} onClick={onCreateNew}>
-                  <FontAwesomeIcon icon={faPlus} />
-                  <div>
-                    <h3>{t("app.projects.createNew")}</h3>
-                    <p>{t("app.projects.createNewDescription")}</p>
-                  </div>
-                </button>
-                <button type="button" className={styles.secondaryActionBtn} onClick={handleOpenShared}>
-                  <FontAwesomeIcon icon={faFolderOpen} />
-                  <div>
-                    <h3>{t("app.openShared.title")}</h3>
-                    <p>{t("app.openShared.description")}</p>
-                  </div>
-                </button>
+          <section className={styles.recentPane} aria-labelledby="recent-projects-heading">
+            {isLoading ? (
+              <div className={styles.loading}>
+                <FontAwesomeIcon icon={faFilm} spin />
+                <p>{t("app.projects.loading")}</p>
               </div>
-              {sharedChoice && (
-                <OpenSharedProjectModal
-                  {...sharedChoice}
-                  onImported={onSelectProject}
-                  onClose={() => setSharedChoice(null)}
-                />
-              )}
-              {sharedReview && (
-                <ShareReviewModal
-                  name={sharedReview.name}
-                  review={sharedReview.review}
-                  onMerged={onSelectProject}
-                  onChoose={(choice, selections) => {
-                    setSharedReview(null);
-                    setSharedChoice({
-                      choice,
-                      finish: copyVideos => window.electronAPI.applySharedReview(selections, copyVideos),
-                      failure: "app.review.failed",
-                    });
-                  }}
-                  onClose={() => setSharedReview(null)}
-                />
-              )}
+            ) : projects.length > 0 ? (
+              <>
+                <div className={styles.sectionHeader}>
+                  <h3 id="recent-projects-heading">{t("app.projects.recentProjects")}</h3>
+                  <span className={styles.projectCount}>{projects.length}</span>
+                </div>
 
-              {onLoadVideoByPath && (
-                <YouTubeImport onVideoDownloaded={onLoadVideoByPath} />
-              )}
-
-              {projects.length > 0 && (
-                <>
-                  <div className={styles.sectionHeader}>
-                    <h3>{t("app.projects.recentProjects")}</h3>
-                    <span className={styles.projectCount}>
-                      {t("app.projects.projectCount", { count: projects.length })}
-                    </span>
-                  </div>
-
-                  <div className={styles.projectsList}>
-                    {projects.map((project) => {
-                      const isMissing = !!missingPaths[project.video_path];
-                      return (
-                      <React.Fragment key={project.id}>
-                      <div
-                        className={`${styles.projectCard} ${
-                          isMissing ? styles.projectCardMissing : ""
-                        }`}
-                        onClick={() => onSelectProject(project)}
-                        role="button"
-                        tabIndex={0}
-                        onKeyDown={(e) => {
-                          if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
-                            e.preventDefault();
-                            onSelectProject(project);
-                          }
-                        }}
-                      >
-                        <div className={styles.projectIcon}>
-                          <FontAwesomeIcon icon={faVideo} />
-                        </div>
-                        <div className={styles.projectInfo}>
-                          <div className={styles.projectNameRow}>
-                            <h4 className={styles.projectName}>{project.name}</h4>
-                            {isMissing && (
-                              <span
-                                className={styles.missingBadge}
-                                title={t("app.projects.videoMissingTitle")}
-                              >
-                                <FontAwesomeIcon icon={faTriangleExclamation} />
-                                {t("app.projects.videoMissingBadge")}
-                              </span>
-                            )}
-                          </div>
-                          <p className={styles.projectVideo}>
-                            {project.video_name}
-                          </p>
-                          {project.description && (
-                            <p className={styles.projectDescription}>
-                              {project.description}
-                            </p>
-                          )}
-                          <div className={styles.projectMeta}>
-                            <span className={styles.metaItem}>
-                              <FontAwesomeIcon icon={faClock} />
-                              {t(project.id === projects[0].id
-                                ? "app.projects.lastProjectOpened"
-                                : "app.projects.lastOpened")}: {formatDate(project.last_opened)}
-                            </span>
-                            <span className={styles.metaItem}>
-                              <FontAwesomeIcon icon={faCalendar} />
-                              {t("app.projects.created")}: {formatDate(project.created_at)}
-                            </span>
-                          </div>
-                        </div>
-                        <div className={styles.projectActions}>
+                <div className={styles.projectsList}>
+                  {projects.map((project, index) => {
+                    const isMissing = !!missingPaths[project.video_path];
+                    const nameId = `project-name-${project.id}`;
+                    return (
+                    <React.Fragment key={project.id}>
+                    <div
+                      className={`${styles.projectRow} ${index === 0 ? styles.current : ""}`}
+                      onClick={() => onSelectProject(project)}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                          e.preventDefault();
+                          onSelectProject(project);
+                        }
+                      }}
+                    >
+                      <div className={styles.projectInfo}>
+                        <div className={styles.projectNameRow}>
+                          <h4 id={nameId} className={styles.projectName}>{project.name}</h4>
                           <button
                             type="button"
                             className={styles.renameBtn}
@@ -349,54 +263,148 @@ export const ProjectSelector: React.FC<ProjectSelectorProps> = ({
                             aria-label={t("app.projects.renameProject")}
                             aria-expanded={renaming?.id === project.id}
                           >
-                            <FontAwesomeIcon icon={faPen} />
+                            <Icon paths={["M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"]} size={14} />
                           </button>
-                          <button
-                            type="button"
-                            className={styles.deleteBtn}
-                            onClick={(e) => handleDeleteProject(project, e)}
-                            title={t("app.projects.deleteProject")}
-                            aria-label={t("app.projects.deleteProject")}
-                          >
-                            <FontAwesomeIcon icon={faTrash} />
-                          </button>
+                          {index === 0 && (
+                            <span className={styles.tag}>{t("app.projects.lastProjectTag")}</span>
+                          )}
+                        </div>
+                        {project.description && (
+                          <p className={styles.projectDescription}>
+                            {project.description}
+                          </p>
+                        )}
+                        <div className={styles.videoLine}>
+                          <span className={styles.projectVideo}>{project.video_name}</span>
+                          {isMissing && (
+                            <>
+                              <span className={styles.tag} title={t("app.projects.videoMissingTitle")}>
+                                <Icon paths={["M12 4l9 16H3z", "M12 10v4M12 17v.5"]} size={11} strokeWidth={2} />
+                                {t("app.projects.videoMissingBadge")}
+                              </span>
+                              <button
+                                type="button"
+                                className={styles.locateBtn}
+                                aria-describedby={nameId}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  onLocateProject(project);
+                                }}
+                              >
+                                {t("app.projects.locateVideoAction")}
+                              </button>
+                            </>
+                          )}
+                        </div>
+                        <div className={styles.projectMeta}>
+                          <span>
+                            {t("app.projects.lastOpened")}: <span className={styles.mono}>{formatDate(project.last_opened)}</span>
+                          </span>
+                          <span>
+                            {t("app.projects.created")}: <span className={styles.mono}>{formatDate(project.created_at)}</span>
+                          </span>
                         </div>
                       </div>
-                      {renaming?.id === project.id && (
-                        <form className={styles.renameForm} onSubmit={submitRename}>
-                          <label htmlFor="rename-project">{t("app.projects.chooserNameLabel")}</label>
-                          <input
-                            id="rename-project"
-                            value={renaming.name}
-                            maxLength={200}
-                            autoFocus
-                            onFocus={(event) => event.currentTarget.select()}
-                            onChange={(event) => setRenaming({ id: project.id, name: event.target.value })}
-                            disabled={isRenaming}
-                          />
-                          <button type="submit" disabled={isRenaming || !renaming.name.trim()}>
-                            {t("app.buttons.save")}
-                          </button>
-                          <button type="button" disabled={isRenaming} onClick={() => setRenaming(null)}>
-                            {t("app.buttons.cancel")}
-                          </button>
-                        </form>
-                      )}
-                      </React.Fragment>
-                      );
-                    })}
-                  </div>
-                </>
-              )}
-
-              {projects.length === 0 && !isLoading && (
-                <div className={styles.emptyState}>
-                  <FontAwesomeIcon icon={faVideo} />
-                  <h3>{t("app.projects.noProjectsYet")}</h3>
-                  <p>{t("app.projects.noProjectsDescription")}</p>
+                      <button
+                        type="button"
+                        className={styles.openBtn}
+                        aria-describedby={nameId}
+                        data-autofocus={index === 0 ? "" : undefined}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onSelectProject(project);
+                        }}
+                      >
+                        {t("app.projects.open")}
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.deleteBtn}
+                        onClick={(e) => handleDeleteProject(project, e)}
+                        title={t("app.projects.deleteProject")}
+                        aria-label={t("app.projects.deleteProject")}
+                      >
+                        <Icon paths={["M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"]} size={15} />
+                      </button>
+                    </div>
+                    {renaming?.id === project.id && (
+                      <form className={styles.renameForm} onSubmit={submitRename}>
+                        <label htmlFor="rename-project">{t("app.projects.chooserNameLabel")}</label>
+                        <input
+                          id="rename-project"
+                          value={renaming.name}
+                          maxLength={200}
+                          autoFocus
+                          onFocus={(event) => event.currentTarget.select()}
+                          onChange={(event) => setRenaming({ id: project.id, name: event.target.value })}
+                          disabled={isRenaming}
+                        />
+                        <button type="submit" className={styles.saveBtn} disabled={isRenaming || !renaming.name.trim()}>
+                          {t("app.buttons.save")}
+                        </button>
+                        <button type="button" disabled={isRenaming} onClick={() => setRenaming(null)}>
+                          {t("app.buttons.cancel")}
+                        </button>
+                      </form>
+                    )}
+                    </React.Fragment>
+                    );
+                  })}
                 </div>
-              )}
-            </>
+              </>
+            ) : (
+              <div className={styles.emptyState}>
+                <FontAwesomeIcon icon={faVideo} />
+                <h3 id="recent-projects-heading">{t("app.projects.noProjectsYet")}</h3>
+                <p>{t("app.projects.noProjectsDescription")}</p>
+              </div>
+            )}
+          </section>
+
+          <div className={styles.newPane}>
+            <div className={styles.createRow}>
+              <button type="button" className={styles.createNewBtn} onClick={onCreateNew}>
+                <Icon paths={["M12 5v14M5 12h14"]} />
+                <span>
+                  <span className={styles.actionLabel}>{t("app.projects.createNew")}</span>
+                  <span className={styles.actionNote}>{t("app.projects.createNewDescription")}</span>
+                </span>
+              </button>
+            </div>
+            <button type="button" className={styles.actionRow} onClick={handleOpenShared}>
+              <Icon paths={["M3 6.5h6l2 2h10v10H3z"]} />
+              <span>
+                <span className={styles.actionLabel}>{t("app.openShared.title")}</span>
+                <span className={styles.actionNote}>{t("app.openShared.description")}</span>
+              </span>
+            </button>
+            {onLoadVideoByPath && (
+              <YouTubeImport onVideoDownloaded={onLoadVideoByPath} />
+            )}
+          </div>
+
+          {sharedChoice && (
+            <OpenSharedProjectModal
+              {...sharedChoice}
+              onImported={onSelectProject}
+              onClose={() => setSharedChoice(null)}
+            />
+          )}
+          {sharedReview && (
+            <ShareReviewModal
+              name={sharedReview.name}
+              review={sharedReview.review}
+              onMerged={onSelectProject}
+              onChoose={(choice, selections) => {
+                setSharedReview(null);
+                setSharedChoice({
+                  choice,
+                  finish: copyVideos => window.electronAPI.applySharedReview(selections, copyVideos),
+                  failure: "app.review.failed",
+                });
+              }}
+              onClose={() => setSharedReview(null)}
+            />
           )}
         </div>
       </div>

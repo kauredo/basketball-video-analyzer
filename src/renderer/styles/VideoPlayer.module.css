@@ -721,6 +721,90 @@
   min-width: 88px;
 }
 
+/* No video: the mark with its net near the top of the well, so it shows above
+   the Select Project modal; the text and shortcuts sit under the modal. */
+.emptyWell {
+  --focus-ring-color: var(--on-black-text);
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px var(--spacing-md) var(--spacing-xl);
+  background: var(--bg-surround);
+  color: var(--on-black-text);
+  text-align: center;
+}
+
+.emptyMark {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--on-black-text-2);
+}
+
+.netKnots {
+  display: block;
+  margin-top: -8px;
+  color: var(--on-black-knot);
+}
+
+.emptyText {
+  flex: none;
+  margin-top: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 600px;
+}
+
+.emptyText h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
+  font-size: var(--font-size-lg);
+  line-height: 24px;
+}
+
+.emptyText p {
+  margin: 6px 0 16px;
+  color: var(--on-black-text-2);
+  font-size: var(--font-size-sm);
+}
+
+/* The well is ink in both themes, so its primary button is paper in both. */
+.openProjectsButton {
+  height: var(--button-height);
+  padding: 0 16px;
+  background: var(--on-black-text);
+  border: none;
+  color: var(--bg-surround);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.openProjectsButton:hover {
+  background: color-mix(in srgb, var(--on-black-text) 88%, var(--bg-surround));
+}
+
+.openProjectsButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+.emptyText .placeholderTips {
+  margin-top: var(--spacing-lg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .openProjectsButton {
+    transition: background-color var(--t-quick) var(--ease);
+  }
+}
+
 /* Time Search Styles */
 .timeSearchContainer {
   display: flex;
