@@ -13,7 +13,7 @@ import type { Clip, Category } from "./ClipLibrary";
 import type { Player } from "../../types/global";
 import { useDismissableMenu } from "../hooks/useDismissableMenu";
 import { CLIP_STATUSES, statusLabelKey } from "../utils/constants";
-import { inkOn } from "../utils/contrast";
+import { CategoryTag } from "./CategoryTag";
 import { formatDuration } from "../utils/format";
 import {
   ClipFilters,
@@ -357,19 +357,13 @@ export const ClipFilterBar: React.FC<ClipFilterBarProps> = ({
       <div className={styles.activeRow}>
         <div className={styles.chips}>
           {chipCategory && (
-            <span
-              className={`${styles.chip} ${styles.categoryChip}`}
-              style={{ background: chipCategory.color, color: inkOn(chipCategory.color) }}
-            >
-              <span className={styles.chipName}>{chipCategory.name}</span>
-              <button
-                type="button"
-                className={styles.chipRemove}
-                aria-label={t("app.clips.filter.removeChip", { name: chipCategory.name })}
-                onClick={() => removeFilter({ categoryId: null })}
-              >
-                <FontAwesomeIcon icon={faXmark} aria-hidden="true" />
-              </button>
+            <span className={styles.chip}>
+              <CategoryTag
+                color={chipCategory.color}
+                name={chipCategory.name}
+                onRemove={() => removeFilter({ categoryId: null })}
+                removeLabel={t("app.clips.filter.removeChip", { name: chipCategory.name })}
+              />
             </span>
           )}
           {chipPlayer && (

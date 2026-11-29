@@ -397,21 +397,21 @@
   margin-left: var(--spacing-lg);
 }
 
+/* A row is checkbox, category square, name: the colour stays in the square. */
 .categoryBtn {
-  height: var(--button-height);
-  background: var(--bg-quaternary);
-  border: 2px solid var(--border-color-light);
+  height: 28px;
+  background: none;
+  border: none;
   color: var(--text-primary);
-  padding: 0 var(--spacing-md);
+  padding: 0 6px;
   border-radius: var(--radius-md);
   cursor: pointer;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--spacing-sm);
+  gap: 8px;
   white-space: nowrap;
   overflow: hidden;
   width: 200px;
@@ -419,13 +419,11 @@
 
 .subcategoryBtn {
   font-size: var(--font-size-xs);
-  height: calc(var(--button-height) - 4px);
   width: 100%;
 }
 
 .categoryBtn:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-sm);
+  background: var(--bg-hover);
 }
 
 .categoryBtn:focus-visible {
@@ -435,7 +433,36 @@
 
 .categoryBtn.selected {
   font-weight: var(--font-weight-semibold);
-  box-shadow: var(--shadow-md);
+}
+
+.checkBox {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border-color-hover);
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.selected .checkBox {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+}
+
+.tick {
+  width: 4px;
+  height: 8px;
+  border: solid var(--on-primary);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.colorSquare {
+  flex: none;
+  width: 8px;
+  height: 8px;
 }
 
 .categoryName {

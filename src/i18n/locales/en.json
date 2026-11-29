@@ -305,7 +305,7 @@
         "saveError": "Could not save the change",
         "statusNone": "None",
         "statusKeep": "Keep",
-        "statusCut": "Cut",
+        "statusCut": "Discard",
         "statusReview": "Review",
         "filterByStatus": "Filter by status",
         "confirmBulkDelete_one": "Delete {{count}} clip and its video file. This cannot be undone.",

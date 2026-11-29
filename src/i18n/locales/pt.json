@@ -325,7 +325,7 @@
         "saveError": "Não foi possível guardar a alteração",
         "statusNone": "Nenhum",
         "statusKeep": "Manter",
-        "statusCut": "Cortar",
+        "statusCut": "Descartar",
         "statusReview": "Rever",
         "filterByStatus": "Filtrar por estado",
         "confirmBulkDelete_one": "Eliminar {{count}} clipe e o respetivo ficheiro de vídeo. Isto não pode ser anulado.",

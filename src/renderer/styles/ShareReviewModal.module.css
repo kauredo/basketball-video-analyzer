@@ -131,18 +131,7 @@
 .tags {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--spacing-xs);
-}
-
-/* The ClipTable category tag. */
-.tag {
-  display: inline-block;
-  padding: 1px var(--spacing-xs);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-2xs);
-  white-space: nowrap;
-  background: var(--bg-quaternary);
-  color: var(--text-primary);
+  gap: 2px 16px;
 }
 
 .swatch {

@@ -9,8 +9,8 @@ import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useToastContext } from "../contexts/ToastContext";
 import { errorCode } from "../utils/errors";
 import { formatVideoTime } from "../utils/format";
-import { inkOn } from "../utils/contrast";
-import { statusLabelKey } from "../utils/constants";
+import { CategoryTag } from "./CategoryTag";
+import { DEFAULT_CATEGORY_COLOR, statusLabelKey } from "../utils/constants";
 import { mergedMessage, openSharedError } from "../utils/shareMessages";
 import {
   appliedCount, hasRowCheckbox, initialChoices, initialSelected, pickAll,
@@ -33,13 +33,7 @@ interface ShareReviewModalProps {
 const Tags: React.FC<{ tags: Array<{ name: string; color: string | null }> }> = ({ tags }) => (
   <>
     {tags.map(tag => (
-      <span
-        key={tag.name}
-        className={styles.tag}
-        style={tag.color ? { backgroundColor: tag.color, color: inkOn(tag.color) } : undefined}
-      >
-        {tag.name}
-      </span>
+      <CategoryTag key={tag.name} color={tag.color || DEFAULT_CATEGORY_COLOR} name={tag.name} />
     ))}
   </>
 );
@@ -95,7 +89,7 @@ export const ShareReviewModal: React.FC<ShareReviewModalProps> = ({ name, review
         if (value.seconds === null) return t("app.review.defaultSeconds");
         return field === "timestamp" ? formatVideoTime(value.seconds) : t("app.review.seconds", { seconds: value.seconds });
       case "tags":
-        return value.tags.length ? <Tags tags={value.tags} /> : none;
+        return value.tags.length ? <span className={styles.tags}><Tags tags={value.tags} /></span> : none;
       case "color":
         return <span className={styles.swatch} style={{ backgroundColor: value.color }} title={value.color} />;
       case "flag":

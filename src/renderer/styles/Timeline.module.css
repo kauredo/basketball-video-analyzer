@@ -314,19 +314,7 @@
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-xs);
-}
-
-.chip {
-  padding: 1px var(--spacing-xs);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-}
-
-.chipSub {
-  font-size: var(--font-size-xs);
-  font-style: italic;
+  gap: 2px 16px;
 }
 
 .clipTitle {

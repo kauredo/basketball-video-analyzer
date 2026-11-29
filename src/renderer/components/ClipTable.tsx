@@ -19,7 +19,7 @@ import styles from "../styles/ClipTable.module.css";
 import { useDismissableMenu } from "../hooks/useDismissableMenu";
 import { useInlineEdit, autoGrow } from "../hooks/useInlineEdit";
 import { formatVideoTime } from "../utils/format";
-import { inkOn } from "../utils/contrast";
+import { ClipCategoryTags } from "./CategoryTag";
 import { ClipStatus } from "../../types/global";
 import { CLIP_STATUSES, statusLabelKey } from "../utils/constants";
 import { parseIds } from "../utils/clipFilters";
@@ -97,12 +97,6 @@ export const ClipTable: React.FC<ClipTableProps> = ({
     walk(categories, 0);
     return out;
   }, [categories]);
-
-  const categoryById = useMemo(() => {
-    const map = new Map<number, Category>();
-    for (const { category } of flatCategories) map.set(category.id, category);
-    return map;
-  }, [flatCategories]);
 
   // A filter change or a delete can leave ids selected that are no longer on
   // screen. Acting on those would hit clips the coach cannot see.
@@ -315,10 +309,6 @@ export const ClipTable: React.FC<ClipTableProps> = ({
           </thead>
           <tbody>
             {clips.map((clip, index) => {
-              const ids = parseIds(clip.categories);
-              const clipCategories = ids
-                .map(id => categoryById.get(id))
-                .filter((c): c is Category => Boolean(c));
               const isEditingTitle = edit.isEditing(clip.id, "title");
               const isEditingNotes = edit.isEditing(clip.id, "notes");
 
@@ -380,24 +370,15 @@ export const ClipTable: React.FC<ClipTableProps> = ({
                       aria-expanded={categoryEditFor === clip.id}
                       aria-haspopup="true"
                     >
-                      {clipCategories.length === 0 ? (
-                        <span className={styles.muted}>
-                          {t("app.clips.table.noCategories")}
-                        </span>
-                      ) : (
-                        clipCategories.map(category => (
-                          <span
-                            key={category.id}
-                            className={styles.categoryTag}
-                            style={{
-                              backgroundColor: category.color,
-                              color: inkOn(category.color),
-                            }}
-                          >
-                            {category.name}
+                      <ClipCategoryTags
+                        clip={clip}
+                        categories={categories}
+                        empty={
+                          <span className={styles.muted}>
+                            {t("app.clips.table.noCategories")}
                           </span>
-                        ))
-                      )}
+                        }
+                      />
                     </button>
 
                     {categoryEditFor === clip.id && (

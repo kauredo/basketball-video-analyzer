@@ -126,6 +126,12 @@
   cursor: pointer;
 }
 
+.cellButton.pickerButton {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+
 .notesCell {
   width: 26%;
   min-width: 8rem;
@@ -219,15 +225,6 @@
 
 .muted {
   color: var(--text-muted);
-}
-
-.categoryTag {
-  display: inline-block;
-  padding: 1px var(--spacing-xs);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-2xs);
-  margin-right: var(--spacing-xs);
-  white-space: nowrap;
 }
 
 .categoryPopover {

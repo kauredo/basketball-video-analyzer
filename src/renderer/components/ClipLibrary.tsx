@@ -36,7 +36,7 @@ import { loadPref, savePref, STORAGE_KEYS } from "../utils/storage";
 import { DONATION_NUDGE_THRESHOLD, DONATION_URL } from "../utils/constants";
 import { formatVideoSrc } from "../utils/paths";
 import { Player, ClipStatus } from "../../types/global";
-import { inkOn } from "../utils/contrast";
+import { ClipCategoryTags } from "./CategoryTag";
 import { withCause } from "../utils/errors";
 import { firstSortOrder, sortClips, type SortField } from "../utils/clipList";
 import {
@@ -223,12 +223,6 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
     const seconds = Math.floor(time % 60);
     return `${minutes}:${seconds.toString().padStart(2, "0")}`;
   };
-
-  // Subcategories sit under their parent, so a top-level search missed them.
-  const getClipCategories = (clip: Clip): Category[] =>
-    parseIds(clip.categories)
-      .map(id => findCategory(categories, id))
-      .filter((category): category is Category => category !== undefined);
 
   const handlePlayClip = async (clipPath: string) => {
     try {
@@ -783,7 +777,6 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
                 </div>
               ) : (
                 sortedClips.map(clip => {
-                  const clipCategories = getClipCategories(clip);
                   const createdDate = new Date(
                     clip.created_at
                   ).toLocaleDateString();
@@ -847,15 +840,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
 
                         {/* Categories */}
                         <div className={styles.clipCategories}>
-                          {clipCategories.map(category => (
-                            <span
-                              key={category.id}
-                              className={styles.categoryTag}
-                              style={{ backgroundColor: category.color, color: inkOn(category.color) }}
-                            >
-                              {category.name}
-                            </span>
-                          ))}
+                          <ClipCategoryTags clip={clip} categories={categories} empty={null} />
                         </div>
 
                         {/* Notes */}

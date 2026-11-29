@@ -68,6 +68,19 @@ export function findCategory(categories: CategoryNode[], id: number): CategoryNo
   return undefined;
 }
 
+/** A category and, for a subcategory, its parent: what a one-line path prints. */
+export function categoryPath(
+  categories: CategoryNode[],
+  id: number,
+): { parent: CategoryNode | null; category: CategoryNode } | undefined {
+  for (const parent of categories) {
+    if (parent.id === id) return { parent: null, category: parent };
+    const child = parent.children?.find(c => c.id === id);
+    if (child) return { parent, category: child };
+  }
+  return undefined;
+}
+
 /**
  * Drops a category or player filter whose id is no longer in the project, so a
  * deletion cannot leave an active filter with no chip and an empty list.

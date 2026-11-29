@@ -11,6 +11,7 @@ import { courtSvg, courtSvgHeight, CourtLegendItem } from "../../shared/courtSvg
 import { svgToPng } from "../utils/svgToPng";
 import { withCause } from "../utils/errors";
 import { formatDuration } from "../utils/format";
+import { DEFAULT_CATEGORY_COLOR } from "../utils/constants";
 import {
   dotCategoryId,
   familyLegendRows,
@@ -36,7 +37,6 @@ interface StatsDashboardProps {
 }
 
 const NUM_BUCKETS = 8;
-const UNCATEGORISED = "#7F7F7F";
 // The exported chart is printed or pasted into slides, so it uses fixed
 // light colours whatever theme the app is in.
 const EXPORT_COLORS = { background: "#ffffff", lines: "#4a4a4a", text: "#1f1f1f" };
@@ -228,13 +228,17 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
   );
   const knownIds = useMemo(() => new Set(mapCategories.map(c => c.id)), [mapCategories]);
 
-  // A dot category's name and colour; null (uncategorised) uses the uncategorised grey.
+  // A dot category's name, colour and parent; null (uncategorised) uses the uncategorised grey.
   const categoryOf = useCallback(
     (id: number | null) => {
       const cat = id === null ? undefined : mapCategories.find(c => c.id === id);
       return cat
-        ? { name: cat.name, color: cat.color || UNCATEGORISED }
-        : { name: t("app.categories.noCategory"), color: UNCATEGORISED };
+        ? {
+            name: cat.name,
+            color: cat.color || DEFAULT_CATEGORY_COLOR,
+            parentName: mapCategories.find(c => c.id === cat.parentId)?.name ?? null,
+          }
+        : { name: t("app.categories.noCategory"), color: DEFAULT_CATEGORY_COLOR, parentName: null };
     },
     [mapCategories, t]
   );
@@ -587,6 +591,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
                   clip={selected}
                   categoryName={categoryOf(selectedCat ?? null).name}
                   categoryColor={categoryOf(selectedCat ?? null).color}
+                  categoryParentName={categoryOf(selectedCat ?? null).parentName}
                   players={players}
                   siblings={siblings}
                   onSelect={setSelectedId}

@@ -329,10 +329,6 @@
   font-size: var(--font-size-2xs);
 }
 
-.categoryChip {
-  border-color: transparent;
-}
-
 .chipName {
   min-width: 0;
   overflow: hidden;
