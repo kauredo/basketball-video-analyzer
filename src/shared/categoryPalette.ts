@@ -19,7 +19,7 @@ export const DEFAULT_BASKETBALL_PRESET: DefaultCategory[] = [
   { name: "Zone Defense", color: "#656392", description: "Zone defense", parent: "Defense", order: 7 },
   { name: "Press", color: "#0B7E8C", description: "Full or half court press", parent: "Defense", order: 8 },
 
-  { name: "Transition", color: "#06954C", description: "Transition plays", parent: null, order: 9 },
+  { name: "Transition", color: "#1E5CF5", description: "Transition plays", parent: null, order: 9 },
 
   { name: "Rebounding", color: "#73972B", description: "Rebounding situations", parent: null, order: 10 },
   { name: "Offensive Rebound", color: "#489A7B", description: "Offensive rebounds", parent: "Rebounding", order: 11 },
@@ -43,7 +43,7 @@ export const CATEGORY_SWATCHES: Array<{ hex: string; name: string }> = [
   { hex: "#3593C9", name: "Steel blue" },
   { hex: "#656392", name: "Slate" },
   { hex: "#0B7E8C", name: "Teal" },
-  { hex: "#06954C", name: "Green" },
+  { hex: "#1E5CF5", name: "Royal blue" },
   { hex: "#73972B", name: "Leaf" },
   { hex: "#489A7B", name: "Sea green" },
   { hex: "#5C6F35", name: "Olive" },
@@ -65,7 +65,7 @@ export const REPALETTE: Array<{ name: string; from: string[]; to: string }> = [
   { name: "Man-to-Man", from: ["#42A5F5", "#1C9C71"], to: "#3593C9" },
   { name: "Zone Defense", from: ["#64B5F6", "#826BC7"], to: "#656392" },
   { name: "Press", from: ["#90CAF9", "#947538"], to: "#0B7E8C" },
-  { name: "Transition", from: ["#4CAF50", "#3B9B3B"], to: "#06954C" },
+  { name: "Transition", from: ["#4CAF50", "#3B9B3B"], to: "#1E5CF5" },
   { name: "Rebounding", from: ["#9C27B0", "#A144E4"], to: "#73972B" },
   { name: "Offensive Rebound", from: ["#AB47BC", "#D06125"], to: "#489A7B" },
   { name: "Defensive Rebound", from: ["#BA68C8", "#D4355D"], to: "#5C6F35" },

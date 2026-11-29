@@ -63,3 +63,44 @@ test("the swatches are the preset colours in preset order", () => {
     DEFAULT_BASKETBALL_PRESET.map(category => category.color),
   );
 });
+
+const linear = (hex: string) =>
+  [1, 3, 5].map(i => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+const luminance = (hex: string) => {
+  const [r, g, b] = linear(hex);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+const lab = (hex: string) => {
+  const [r, g, b] = linear(hex);
+  const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+  const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047);
+  const y = f(0.2126 * r + 0.7152 * g + 0.0722 * b);
+  const z = f((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+};
+const deltaE = (a: string, b: string) => Math.hypot(...lab(a).map((v, i) => v - lab(b)[i]));
+
+test("every swatch clears 3:1 on ink and paper and keeps clear of the accents", () => {
+  for (const { hex, name } of CATEGORY_SWATCHES) {
+    assert.ok(contrast(hex, "#1B1813") >= 3, `${name} on ink`);
+    assert.ok(contrast(hex, "#F6F2EA") >= 3, `${name} on paper`);
+    assert.ok(deltaE(hex, "#AD430D") >= 35, `${name} near rust`);
+    assert.ok(deltaE(hex, "#FF964F") >= 28, `${name} near orange`);
+    assert.ok(deltaE(hex, "#7F7F7F") >= 28, `${name} near grey`);
+  }
+});
+
+test("no two swatches sit closer than CIE76 dE 25.3", () => {
+  for (const [i, a] of CATEGORY_SWATCHES.entries()) {
+    for (const b of CATEGORY_SWATCHES.slice(i + 1)) {
+      assert.ok(Math.round(deltaE(a.hex, b.hex) * 10) / 10 >= 25.3, `${a.name} / ${b.name}`);
+    }
+  }
+});
