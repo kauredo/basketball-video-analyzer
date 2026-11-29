@@ -10,18 +10,12 @@ import {
   faSpinner,
   faPlay,
   faTrash,
-  faCalendar,
-  faClock,
   faVideo,
-  faChevronDown,
   faTable,
   faVideo as faVideoFile,
   faFloppyDisk,
   faFileCode,
   faFileZipper,
-  faPlayCircle,
-  faTableCells,
-  faList,
   faShareNodes,
 } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/ClipLibrary.module.css";
@@ -37,6 +31,9 @@ import { DONATION_NUDGE_THRESHOLD, DONATION_URL } from "../utils/constants";
 import { formatVideoSrc } from "../utils/paths";
 import { Player, ClipStatus } from "../../types/global";
 import { ClipCategoryTags } from "./CategoryTag";
+import { StatusControl } from "./StatusControl";
+import Chevron from "./Chevron";
+import { formatDuration } from "../utils/format";
 import { withCause } from "../utils/errors";
 import { firstSortOrder, sortClips, type SortField } from "../utils/clipList";
 import {
@@ -48,6 +45,7 @@ import {
   findCategory,
   parseIds,
   pruneStaleFilters,
+  summarize,
 } from "../utils/clipFilters";
 
 export interface Category {
@@ -203,6 +201,8 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
     () => sortClips(filteredClips, sortBy, sortOrder),
     [filteredClips, sortBy, sortOrder],
   );
+
+  const summary = summarize(filteredClips, clips.length);
 
   const toggleSort = (field: SortField) => {
     if (sortBy === field) {
@@ -546,64 +546,17 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
     <div className={styles.clipLibrary}>
       {/* Fixed Header */}
       <div className={styles.clipLibraryHeader}>
-        <h3>
-          <FontAwesomeIcon icon={faFilm} /> {t("app.clips.library")}
-        </h3>
+        <div className={styles.headerTop}>
+        <h3>{t("app.clips.library")}</h3>
         {currentProject && (
-          <div className={styles.projectInfo}>
-            <span className={styles.projectName}>{currentProject.name}</span>
-            <span className={styles.projectDetails}>
-              {t("app.clips.clipsSummary", { count: clips.length })}
-            </span>
-          </div>
+          <span className={styles.summary}>
+            {t("app.clips.filter.summary", {
+              shown: summary.shown,
+              total: summary.total,
+              duration: formatDuration(summary.seconds),
+            })}
+          </span>
         )}
-        <div className={styles.libraryActions}>
-          <div className={styles.viewToggle} role="group" aria-label={t("app.clips.library")}>
-            <button
-              type="button"
-              onClick={() => changeViewMode("grid")}
-              aria-pressed={viewMode === "grid"}
-              className={`${styles.viewToggleBtn} ${
-                viewMode === "grid" ? styles.viewToggleActive : ""
-              }`}
-            >
-              <FontAwesomeIcon icon={faTableCells} />{" "}
-              {t("app.clips.table.viewGrid")}
-            </button>
-            <button
-              type="button"
-              onClick={() => changeViewMode("table")}
-              aria-pressed={viewMode === "table"}
-              className={`${styles.viewToggleBtn} ${
-                viewMode === "table" ? styles.viewToggleActive : ""
-              }`}
-            >
-              <FontAwesomeIcon icon={faList} /> {t("app.clips.table.viewTable")}
-            </button>
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowPresent(true)}
-            disabled={sortedClips.length === 0}
-            className={styles.presentBtn}
-          >
-            <FontAwesomeIcon icon={faPlayCircle} /> {t("app.present.present")}
-          </button>
-          <button
-            type="button"
-            onClick={openClipFolder}
-            className={styles.folderBtn}
-          >
-            <FontAwesomeIcon icon={faFolder} /> {t("app.clips.openFolder")}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowShare(true)}
-            disabled={!currentProject}
-            className={styles.presentBtn}
-          >
-            <FontAwesomeIcon icon={faShareNodes} /> {t("app.share.button")}
-          </button>
           <div className={styles.exportDropdown} ref={exportMenuRef}>
             <button
               type="button"
@@ -620,8 +573,8 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
                 </>
               ) : (
                 <>
-                  <FontAwesomeIcon icon={faFileExport} /> {t("app.clips.export")}{" "}
-                  <FontAwesomeIcon icon={faChevronDown} className={styles.exportChevron} />
+                  {t("app.clips.export")}
+                  <Chevron className={styles.exportChevron} />
                 </>
               )}
             </button>
@@ -693,6 +646,31 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
             )}
           </div>
         </div>
+        <div className={styles.libraryActions}>
+          <button
+            type="button"
+            onClick={() => setShowPresent(true)}
+            disabled={sortedClips.length === 0}
+            className={`${styles.textBtn} ${styles.textBtnStrong}`}
+          >
+            <FontAwesomeIcon icon={faPlay} /> {t("app.present.present")}
+          </button>
+          <button
+            type="button"
+            onClick={openClipFolder}
+            className={styles.textBtn}
+          >
+            <FontAwesomeIcon icon={faFolder} /> {t("app.clips.openFolder")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowShare(true)}
+            disabled={!currentProject}
+            className={styles.textBtn}
+          >
+            <FontAwesomeIcon icon={faShareNodes} /> {t("app.share.button")}
+          </button>
+        </div>
       </div>
 
       {/* Scrollable Content */}
@@ -710,7 +688,6 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
           <>
             <ClipFilterBar
               clips={clips}
-              shownClips={filteredClips}
               categories={categories}
               players={players}
               filters={filters}
@@ -719,6 +696,31 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
               sortOrder={sortOrder}
               onToggleSort={toggleSort}
             />
+
+            <div className={styles.viewRow}>
+              <div className={styles.viewToggle} role="group" aria-label={t("app.clips.library")}>
+                <button
+                  type="button"
+                  onClick={() => changeViewMode("grid")}
+                  aria-pressed={viewMode === "grid"}
+                  className={`${styles.viewToggleBtn} ${
+                    viewMode === "grid" ? styles.viewToggleActive : ""
+                  }`}
+                >
+                  {t("app.clips.table.viewGrid")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => changeViewMode("table")}
+                  aria-pressed={viewMode === "table"}
+                  className={`${styles.viewToggleBtn} ${
+                    viewMode === "table" ? styles.viewToggleActive : ""
+                  }`}
+                >
+                  {t("app.clips.table.viewTable")}
+                </button>
+              </div>
+            </div>
 
             {/* First clip hint */}
             {clips.length === 1 && (
@@ -777,10 +779,6 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
                 </div>
               ) : (
                 sortedClips.map(clip => {
-                  const createdDate = new Date(
-                    clip.created_at
-                  ).toLocaleDateString();
-
                   return (
                     <div key={clip.id} className={styles.clipCard}>
                       {/* Clip Thumbnail */}
@@ -889,46 +887,44 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
 
                         {/* Metadata */}
                         <div className={styles.clipMetadata}>
-                          <span>
-                            <FontAwesomeIcon icon={faCalendar} /> {createdDate}
-                          </span>
-                          <span>
-                            <FontAwesomeIcon icon={faClock} />{" "}
-                            {formatTime(clip.start_time)} -{" "}
-                            {formatTime(clip.end_time)}
+                          {clip.quarter && <span className={styles.metaText}>{clip.quarter}</span>}
+                          <span className={styles.metaText}>{formatTime(clip.start_time)}</span>
+                          <StatusControl
+                            status={clip.status ?? null}
+                            label={t("app.clips.table.columnStatus")}
+                            onChange={s => void handleUpdateClip(clip.id, { status: s })}
+                          />
+                          {/* Shown on hover and keyboard focus; the app has no card selection */}
+                          <span className={styles.clipActions}>
+                            <button
+                              type="button"
+                              onClick={() => onJumpToSource(clip)}
+                              className={styles.actionBtn}
+                              title={t("app.projects.jumpToSource")}
+                              aria-label={t("app.projects.jumpToSource")}
+                            >
+                              <FontAwesomeIcon icon={faFilm} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handlePlayClip(clip.output_path)}
+                              className={styles.actionBtn}
+                              title={t("app.clips.playClip")}
+                              aria-label={t("app.clips.playClip")}
+                            >
+                              <FontAwesomeIcon icon={faPlay} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteClip(clip.id)}
+                              className={`${styles.actionBtn} ${styles.deleteBtn}`}
+                              title={t("app.clips.deleteClipTooltip")}
+                              aria-label={t("app.clips.deleteClipTooltip")}
+                            >
+                              <FontAwesomeIcon icon={faTrash} />
+                            </button>
                           </span>
                         </div>
-                      </div>
-
-                      {/* Actions */}
-                      <div className={styles.clipActions}>
-                        <button
-                          type="button"
-                          onClick={() => onJumpToSource(clip)}
-                          className={styles.playBtn}
-                          title={t("app.projects.jumpToSource")}
-                          aria-label={t("app.projects.jumpToSource")}
-                        >
-                          <FontAwesomeIcon icon={faFilm} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handlePlayClip(clip.output_path)}
-                          className={styles.playBtn}
-                          title={t("app.clips.playClip")}
-                        >
-                          <FontAwesomeIcon icon={faPlay} /> {t("app.clips.play")}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteClip(clip.id)}
-                          className={styles.deleteBtn}
-                          title={t("app.clips.deleteClipTooltip")}
-                          aria-label={t("app.clips.deleteClipTooltip")}
-                        >
-                          <FontAwesomeIcon icon={faTrash} />
-                        </button>
                       </div>
                     </div>
                   );

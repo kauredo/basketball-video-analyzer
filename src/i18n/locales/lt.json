@@ -184,7 +184,6 @@
       "confirmDelete": "Ar tikrai norite ištrinti šį klipą?",
       "exportSuccess": "Eksportuota {{count}} klipų į {{dir}}",
       "exportError": "Klaida eksportuojant klipus",
-      "clipsSummary": "{{count}} klipų",
       "noClipsYet": "Klipų dar nėra",
       "noClipsInCategory": "Nėra klipų kategorijoje",
       "search": "Ieškoti klipų...",
@@ -343,6 +342,8 @@
     "telestration": {
       "title": "Piešimo įrankiai",
       "draw": "Piešti ant vaizdo įrašo",
+      "onScreen": "Piešiniai ekrane:",
+      "drawShort": "Piešti",
       "replayToggle": "Rodyti išsaugotus piešinius atkūrimo metu",
       "replayOff": "Išjungta",
       "replayDuration": "Kiek laiko išsaugoti piešiniai rodomi ekrane",
@@ -397,6 +398,7 @@
       "loadingError": "Klaida įkeliant vaizdo įrašo failą",
       "markIn": "Žymėti pradžią",
       "markOut": "Žymėti pabaigą",
+      "inTick": "Pradžia",
       "previousFrame": "Ankstesnis kadras (Shift + ←)",
       "nextFrame": "Kitas kadras (Shift + →)",
       "skip5sBack": "Atgal 5 sekundes (←)",
@@ -450,7 +452,7 @@
       "toggleBottomPanel": "Rodyti arba slėpti klipų sąrašą"
     },
     "library": {
-      "searchPlaceholder": "Ieškoti klipų..."
+      "searchPlaceholder": "Ieškoti bibliotekoje"
     },
     "projects": {
       "selectProject": "Pasirinkti projektą",
@@ -512,13 +514,14 @@
       "expand": "Išskleisti laiko juostą",
       "collapse": "Sutraukti laiko juostą",
       "clipsList": "Klipų sąrašas",
-      "search": "Ieškoti klipų...",
+      "search": "Filtruoti šį sąrašą",
       "allCategories": "Visos kategorijos",
       "noClips": "Klipų nerasta",
       "visualTimeline": "Vizuali laiko juosta",
-      "duration": "Trukmė",
-      "currentTime": "Dabartinis laikas",
       "legend": "Legenda",
+      "legendButton": "Laiko juostos legenda",
+      "legendChildClip": "Subkategorijos klipas, pagrindinės kategorijos juostoje",
+      "legendMarked": "Klipas, kurį karpote",
       "selectedClip": "Pasirinktas klipas",
       "currentPosition": "Dabartinė padėtis",
       "noClipsGuidance": "Grojant vaizdo įrašui paspauskite Z, kad pažymėtumėte klipo pradžią, tada M, kad jį užbaigtumėte.",
@@ -529,10 +532,10 @@
       "clipNumber": "Klipo numeris"
     },
     "hints": {
-      "markKeys": "Paspauskite {{markIn}}, kad pažymėtumėte klipo pradžią, ir {{markOut}}, kad pažymėtumėte pabaigą.",
+      "markKeys": "Paspauskite <key>{{markIn}}</key>, kad pažymėtumėte klipo pradžią, ir {{markOut}}, kad pažymėtumėte pabaigą.",
       "firstClip": "Jūsų klipai rodomi čia. Naudokite kategorijas jiems tvarkyti.",
       "dismiss": "Atmesti patarimą",
-      "markOutNext": "Pradžia pažymėta. Dabar paspauskite {{markOut}} ten, kur baigiasi epizodas, kad sukurtumėte klipą.",
+      "markOutNext": "Paspauskite <key>{{markOut}}</key> ten, kur baigiasi epizodas.",
       "firstExport": "Dabar turite keletą klipų. Naudokite mygtuką Eksportuoti viršuje, kad išsaugotumėte juos kategorijų aplankuose."
     },
     "feedback": {

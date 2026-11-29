@@ -271,7 +271,6 @@
   flex-shrink: 0;
 }
 
-.statusSelect,
 .bulkSelect {
   width: 100%;
   background: var(--bg-primary);
@@ -283,7 +282,6 @@
   cursor: pointer;
 }
 
-.statusSelect:focus-visible,
 .bulkSelect:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: 1px;

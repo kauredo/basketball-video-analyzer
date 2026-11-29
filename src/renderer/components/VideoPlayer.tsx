@@ -7,32 +7,26 @@ import React, {
   forwardRef,
   useImperativeHandle,
 } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useDismissableMenu } from "../hooks/useDismissableMenu";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faPlay,
   faPause,
-  faForwardStep,
-  faBackwardStep,
   faVolumeHigh,
   faVolumeXmark,
-  faLocationPin,
-  faTrash,
   faFilm,
   faFolderOpen,
   faKeyboard,
-  faAnglesLeft,
-  faAnglesRight,
   faSearch,
   faClock,
-  faGaugeHigh,
-  faPen,
   faXmark,
-  faClapperboard,
 } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/VideoPlayer.module.css";
-import { ContextualHint } from "./ContextualHint";
+import { Keycap } from "./Keycap";
+import Chevron from "./Chevron";
+import { isMacPlatform, keycapLabel, TRANSPORT_KEYS } from "../utils/keycaps";
+import { liveDuration, markedRegion, markPhase } from "../utils/marking";
 import { AnnotationReplayLayer } from "./AnnotationReplayLayer";
 import { AnnotationTimingPopover } from "./AnnotationTimingControl";
 import { formatVideoSrc } from "../utils/paths";
@@ -56,6 +50,17 @@ import { errorCode, withCause } from "../utils/errors";
 import { savedDrawingsKey, selectSavedDrawings } from "../../shared/clipDrawings";
 import { projectPlaybackKey, resumePosition } from "../utils/projectPlayback";
 import { useClipDrawingSync } from "../hooks/useClipDrawingSync";
+
+const mac = isMacPlatform(navigator.platform);
+const transportKey = (name: keyof typeof TRANSPORT_KEYS) =>
+  keycapLabel(TRANSPORT_KEYS[name].mods, TRANSPORT_KEYS[name].key, mac);
+
+interface Skip {
+  key: keyof typeof TRANSPORT_KEYS;
+  text: string;
+  title: string;
+  run: () => void;
+}
 
 interface VideoPlayerProps {
   videoPath: string | null;
@@ -278,7 +283,6 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
     };
     const [timeSearchValue, setTimeSearchValue] = useState("");
     const [timeSearchError, setTimeSearchError] = useState<string | null>(null);
-    const [showFirstVideoHint, setShowFirstVideoHint] = useState(false);
 
     // Expose methods to parent component
     useImperativeHandle(ref, () => ({
@@ -636,8 +640,6 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
         setMetadataVideo(videoPath);
         onDurationChange(dur);
         setVideoError(null);
-        // Show first-video hint 2s after video loads
-        setTimeout(() => setShowFirstVideoHint(true), 2000);
       }
     };
 
@@ -807,12 +809,22 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
       }
     };
 
-    const getMarkedDuration = (): string => {
-      if (markInTime !== null && markOutTime !== null) {
-        return formatTime(markOutTime - markInTime);
-      }
-      return "--:--";
-    };
+    const phase = markPhase(markInTime, markOutTime);
+    const region = markedRegion(markInTime, markOutTime, currentTime);
+    const pct = (time: number) => (duration > 0 ? (time / duration) * 100 : 0);
+
+    const SKIPS_BACK: Skip[] = [
+      { key: "back1m", text: "−1m", title: "app.video.skip1minBack", run: () => skipTime(-60) },
+      { key: "back30s", text: "−30s", title: "app.video.skip30sBack", run: () => skipTime(-30) },
+      { key: "back5s", text: "−5s", title: "app.video.skip5sBack", run: () => skipTime(-5) },
+      { key: "backFrame", text: "−1f", title: "app.video.previousFrame", run: () => stepFrame(-1) },
+    ];
+    const SKIPS_FORWARD: Skip[] = [
+      { key: "fwdFrame", text: "+1f", title: "app.video.nextFrame", run: () => stepFrame(1) },
+      { key: "fwd5s", text: "+5s", title: "app.video.skip5sForward", run: () => skipTime(5) },
+      { key: "fwd30s", text: "+30s", title: "app.video.skip30sForward", run: () => skipTime(30) },
+      { key: "fwd1m", text: "+1m", title: "app.video.skip1minForward", run: () => skipTime(60) },
+    ];
 
     if (!videoPath) {
       return (
@@ -830,19 +842,27 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
               </h4>
               <ul>
                 <li>
-                  <kbd>Space</kbd> - {t("app.video.playPause")}
+                  <span className={styles.tipKeys}><Keycap label="Space" /></span>
+                  {t("app.video.playPause")}
                 </li>
                 <li>
-                  <kbd>{keyBindings.markInKey.toUpperCase()}</kbd> - {t("app.video.markInPoint")}
+                  <span className={styles.tipKeys}><Keycap label={keyBindings.markInKey.toUpperCase()} /></span>
+                  {t("app.video.markInPoint")}
                 </li>
                 <li>
-                  <kbd>{keyBindings.markOutKey.toUpperCase()}</kbd> - {t("app.video.markOutPoint")}
+                  <span className={styles.tipKeys}><Keycap label={keyBindings.markOutKey.toUpperCase()} /></span>
+                  {t("app.video.markOutPoint")}
                 </li>
                 <li>
-                  <kbd>Escape</kbd> - {t("app.buttons.clearMarks")}
+                  <span className={styles.tipKeys}><Keycap label="Esc" /></span>
+                  {t("app.buttons.clearMarks")}
                 </li>
                 <li>
-                  <kbd>←</kbd> / <kbd>→</kbd> - {t("app.video.previousNextFrame")}
+                  <span className={styles.tipKeys}><Keycap label="←" /> <Keycap label="→" /></span>
+                  {t("app.shortcuts.seek5s")}
+                </li>
+                <li>
+                  <span className={styles.tipKeys}><Keycap label={keycapLabel(["shift"], "←", mac)} /> <Keycap label={keycapLabel(["shift"], "→", mac)} /></span>{t("app.video.previousNextFrame")}
                 </li>
               </ul>
             </div>
@@ -935,25 +955,17 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
               <div className={styles.progressTrack}>
                 <div
                   className={styles.progressFill}
-                  style={{
-                    width: `${
-                      duration > 0 ? (currentTime / duration) * 100 : 0
-                    }%`,
-                  }}
+                  style={{ width: `${pct(currentTime)}%` }}
                 />
-                {markInTime !== null &&
-                  markOutTime !== null &&
-                  duration > 0 && (
-                    <div
-                      className={styles.markedRegion}
-                      style={{
-                        left: `${(markInTime / duration) * 100}%`,
-                        width: `${
-                          ((markOutTime - markInTime) / duration) * 100
-                        }%`,
-                      }}
-                    />
-                  )}
+                {region && duration > 0 && (
+                  <div
+                    className={styles.markedRegion}
+                    style={{
+                      left: `${pct(region.start)}%`,
+                      width: `${pct(region.end) - pct(region.start)}%`,
+                    }}
+                  />
+                )}
                 <input
                   type="range"
                   min="0"
@@ -963,20 +975,36 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                   className={styles.progressSlider}
                   aria-label={t("app.video.playPause")}
                 />
-                {markInTime !== null && duration > 0 && (
+                {duration > 0 && (
                   <div
-                    className={`${styles.markIndicator} ${styles.markIn}`}
-                    style={{ left: `${(markInTime / duration) * 100}%` }}
-                    onClick={() => jumpToMark(markInTime)}
-                    title={`${t("app.video.markIn")}: ${formatTime(
-                      markInTime
-                    )}`}
+                    className={styles.playhead}
+                    style={{ left: `${pct(currentTime)}%` }}
+                    aria-hidden="true"
                   />
+                )}
+                {markInTime !== null && duration > 0 && (
+                  <>
+                    <span
+                      className={styles.inTick}
+                      style={{ left: `${pct(markInTime)}%` }}
+                      aria-hidden="true"
+                    >
+                      {t("app.video.inTick")}
+                    </span>
+                    <div
+                      className={`${styles.markIndicator} ${styles.markIn}`}
+                      style={{ left: `${pct(markInTime)}%` }}
+                      onClick={() => jumpToMark(markInTime)}
+                      title={`${t("app.video.markIn")}: ${formatTime(
+                        markInTime
+                      )}`}
+                    />
+                  </>
                 )}
                 {markOutTime !== null && duration > 0 && (
                   <div
                     className={`${styles.markIndicator} ${styles.markOut}`}
-                    style={{ left: `${(markOutTime / duration) * 100}%` }}
+                    style={{ left: `${pct(markOutTime)}%` }}
                     onClick={() => jumpToMark(markOutTime)}
                     title={`${t("app.video.markOut")}: ${formatTime(
                       markOutTime
@@ -1006,7 +1034,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                         annotation.timestamp
                       )}`}
                     >
-                      <FontAwesomeIcon icon={faPen} />
+                      <span className={styles.diamond} aria-hidden="true" />
                       <button
                         type="button"
                         ref={
@@ -1074,111 +1102,59 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
 
             <div className={styles.controlsSection}>
               <div className={styles.controlsRow}>
-                <button
-                  type="button"
-                  onClick={togglePlay}
-                  className={styles.playButton}
-                  aria-label={isPlaying ? t("app.buttons.pause") : t("app.buttons.play")}
-                >
-                  <FontAwesomeIcon icon={isPlaying ? faPause : faPlay} />
-                </button>
+                <div className={styles.ctl}>
+                  <button
+                    type="button"
+                    onClick={togglePlay}
+                    className={styles.playButton}
+                    aria-label={isPlaying ? t("app.buttons.pause") : t("app.buttons.play")}
+                  >
+                    <FontAwesomeIcon icon={isPlaying ? faPause : faPlay} />
+                  </button>
+                  <Keycap label={transportKey("play")} />
+                </div>
 
-                {/* 1 minute backward */}
-                <button
-                  type="button"
-                  onClick={() => skipTime(-60)}
-                  className={`${styles.skipButton} ${styles.skipButtonLarge}`}
-                  title={t("app.video.skip1minBack")}
-                >
-                  <FontAwesomeIcon icon={faBackwardStep} />
-                  <span className={styles.skipText}>1m</span>
-                </button>
+                <div className={styles.skipGroup}>
+                  {SKIPS_BACK.map(skip => (
+                    <div key={skip.key} className={styles.ctl}>
+                      <button
+                        type="button"
+                        onClick={skip.run}
+                        className={styles.skipButton}
+                        title={t(skip.title)}
+                        aria-label={t(skip.title)}
+                      >
+                        {skip.text}
+                      </button>
+                      <Keycap label={transportKey(skip.key)} />
+                    </div>
+                  ))}
+                </div>
 
-                {/* 30 seconds backward */}
-                <button
-                  type="button"
-                  onClick={() => skipTime(-30)}
-                  className={`${styles.skipButton} ${styles.skipButtonMedium}`}
-                  title={t("app.video.skip30sBack")}
-                >
-                  <FontAwesomeIcon icon={faBackwardStep} />
-                  <span className={styles.skipText}>30s</span>
-                </button>
-
-                {/* 5 seconds backward */}
-                <button
-                  type="button"
-                  onClick={() => skipTime(-5)}
-                  className={styles.skipButton}
-                  title={t("app.video.skip5sBack")}
-                >
-                  <FontAwesomeIcon icon={faBackwardStep} />
-                  <span className={styles.skipText}>5s</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => stepFrame(-1)}
-                  className={styles.frameButton}
-                  title={t("app.video.previousFrame")}
-                  aria-label={t("app.video.previousFrame")}
-                >
-                  <FontAwesomeIcon icon={faAnglesLeft} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => stepFrame(1)}
-                  className={styles.frameButton}
-                  title={t("app.video.nextFrame")}
-                  aria-label={t("app.video.nextFrame")}
-                >
-                  <FontAwesomeIcon icon={faAnglesRight} />
-                </button>
-
-                {/* 5 seconds forward */}
-                <button
-                  type="button"
-                  onClick={() => skipTime(5)}
-                  className={styles.skipButton}
-                  title={t("app.video.skip5sForward")}
-                >
-                  <span className={styles.skipText}>5s</span>
-                  <FontAwesomeIcon icon={faForwardStep} />
-                </button>
-
-                {/* 30 seconds forward */}
-                <button
-                  type="button"
-                  onClick={() => skipTime(30)}
-                  className={`${styles.skipButton} ${styles.skipButtonMedium}`}
-                  title={t("app.video.skip30sForward")}
-                >
-                  <span className={styles.skipText}>30s</span>
-                  <FontAwesomeIcon icon={faForwardStep} />
-                </button>
-
-                {/* 1 minute forward */}
-                <button
-                  type="button"
-                  onClick={() => skipTime(60)}
-                  className={`${styles.skipButton} ${styles.skipButtonLarge}`}
-                  title={t("app.video.skip1minForward")}
-                >
-                  <span className={styles.skipText}>1m</span>
-                  <FontAwesomeIcon icon={faForwardStep} />
-                </button>
+                <div className={styles.skipGroup}>
+                  {SKIPS_FORWARD.map(skip => (
+                    <div key={skip.key} className={styles.ctl}>
+                      <button
+                        type="button"
+                        onClick={skip.run}
+                        className={styles.skipButton}
+                        title={t(skip.title)}
+                        aria-label={t(skip.title)}
+                      >
+                        {skip.text}
+                      </button>
+                      <Keycap label={transportKey(skip.key)} />
+                    </div>
+                  ))}
+                </div>
 
                 <div className={styles.timeDisplay}>
-                  {formatTime(currentTime)} / {formatTime(duration)}
+                  <span className={styles.timeCurrent}>{formatTime(currentTime)}</span>
+                  <span className={styles.timeTotal}>&nbsp;/ {formatTime(duration)}</span>
                 </div>
 
                 <div className={styles.timeSearchContainer}>
                   <div className={styles.timeSearchInput}>
-                    <FontAwesomeIcon
-                      icon={faClock}
-                      className={styles.timeSearchIcon}
-                    />
                     <input
                       ref={timeSearchInputRef}
                       type="text"
@@ -1196,6 +1172,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                         timeSearchError ? styles.timeSearchError : ""
                       }`}
                       title={t("app.video.timeSearch.tooltip")}
+                      aria-label={t("app.video.timeSearch.jumpToTime")}
                     />
                     <button
                       type="button"
@@ -1218,7 +1195,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                 <div className={styles.volumeControl} ref={volumeControlRef}>
                   <button
                     type="button"
-                    className={styles.speedButton}
+                    className={styles.iconButton}
                     onClick={() => {
                       setShowSpeedMenu(false);
                       setShowReplayMenu(false);
@@ -1265,8 +1242,8 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                       setShowSpeedMenu(!showSpeedMenu);
                     }}
                     title={t("app.video.playbackSpeed")}
+                    aria-expanded={showSpeedMenu}
                   >
-                    <FontAwesomeIcon icon={faGaugeHigh} />
                     <span className={styles.speedValue}>{playbackRate}x</span>
                   </button>
                   {showSpeedMenu && (
@@ -1297,20 +1274,19 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                 <div className={styles.speedControl} ref={replayControlRef}>
                   <button
                     type="button"
-                    className={`${styles.speedButton} ${
-                      replayEnabled ? styles.drawButtonActive : ""
-                    }`}
+                    className={styles.replayButton}
                     onClick={() => {
                       setShowSpeedMenu(false);
                       setShowVolumeMenu(false);
                       setShowReplayMenu(!showReplayMenu);
                     }}
                     title={t("app.telestration.replayToggle")}
-                    aria-label={`${t("app.telestration.replayToggle")}: ${replayLabel}`}
+                    aria-label={`${t("app.telestration.onScreen")} ${replayLabel}`}
                     aria-expanded={showReplayMenu}
                   >
-                    <FontAwesomeIcon icon={faClapperboard} />
-                    <span className={styles.speedValue}>{replayLabel}</span>
+                    {t("app.telestration.onScreen")}
+                    <span className={styles.monoValue}>{replayLabel}</span>
+                    <Chevron className={styles.chevron} />
                   </button>
                   {showReplayMenu && (
                     <div
@@ -1357,7 +1333,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
 
                 <button
                   type="button"
-                  className={`${styles.speedButton} ${
+                  className={`${styles.drawButton} ${
                     drawMode ? styles.drawButtonActive : ""
                   }`}
                   onClick={toggleDrawMode}
@@ -1365,28 +1341,13 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                   aria-label={t("app.telestration.draw")}
                   aria-pressed={drawMode}
                 >
-                  <FontAwesomeIcon icon={faPen} />
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 13l2.5-.5 7-7-2-2-7 7z" />
+                    <path d="M2 15h6" />
+                  </svg>
+                  {t("app.telestration.drawShort")}
                 </button>
               </div>
-
-              {showFirstVideoHint && markInTime === null && (
-                <ContextualHint
-                  hintId="first-video"
-                  message={t("app.hints.markKeys", {
-                    markIn: keyBindings.markInKey.toUpperCase(),
-                    markOut: keyBindings.markOutKey.toUpperCase(),
-                  })}
-                />
-              )}
-
-              {markInTime !== null && markOutTime === null && (
-                <ContextualHint
-                  hintId="first-mark-out"
-                  message={t("app.hints.markOutNext", {
-                    markOut: keyBindings.markOutKey.toUpperCase(),
-                  })}
-                />
-              )}
 
               <div className={styles.markControls}>
                 <button
@@ -1395,22 +1356,50 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                   className={`${styles.markBtn} ${styles.markInBtn}`}
                   disabled={!videoPath || !!videoError}
                 >
-                  <FontAwesomeIcon icon={faLocationPin} /> {t("app.video.markIn")} (
-                  {keyBindings.markInKey.toUpperCase()})
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                    <path d="M14 4H8v16h6" />
+                  </svg>
+                  {t("app.video.markIn")} ({keyBindings.markInKey.toUpperCase()})
                 </button>
 
                 <div className={styles.markInfo}>
-                  <div className={styles.markTimes}>
-                    <span>
-                      {t("app.video.markIn")}:{" "}
-                      {markInTime !== null ? formatTime(markInTime) : "--:--"}
+                  {phase === "idle" && (
+                    <p className={styles.markHint}>
+                      <Trans
+                        i18nKey="app.hints.markKeys"
+                        values={{
+                          markIn: keyBindings.markInKey.toUpperCase(),
+                          markOut: keyBindings.markOutKey.toUpperCase(),
+                        }}
+                        components={{ key: <Keycap /> }}
+                      />
+                    </p>
+                  )}
+                  {phase !== "idle" && (
+                    <span role="status" className={styles.markReadout}>
+                      <span className={styles.readoutLabel}>{t("app.video.markIn")}:</span>{" "}
+                      <span className={styles.readoutValue}>{formatTime(markInTime as number)}</span>
+                      {phase === "marked" && (
+                        <>
+                          <span className={styles.readoutLabel}>{t("app.video.markOut")}:</span>{" "}
+                          <span className={styles.readoutValue}>{formatTime(markOutTime as number)}</span>
+                        </>
+                      )}
+                      <span className={styles.readoutLabel}>{t("app.clips.creator.duration")}:</span>{" "}
+                      <span className={styles.readoutValue}>
+                        {formatTime(liveDuration(markInTime, markOutTime, currentTime) ?? 0)}
+                      </span>
                     </span>
-                    <span>
-                      {t("app.video.markOut")}:{" "}
-                      {markOutTime !== null ? formatTime(markOutTime) : "--:--"}
-                    </span>
-                    <span>{t("app.clips.creator.duration")}: {getMarkedDuration()}</span>
-                  </div>
+                  )}
+                  {phase === "marking" && (
+                    <p className={styles.markHint}>
+                      <Trans
+                        i18nKey="app.hints.markOutNext"
+                        values={{ markOut: keyBindings.markOutKey.toUpperCase() }}
+                        components={{ key: <Keycap /> }}
+                      />
+                    </p>
+                  )}
                 </div>
 
                 <button
@@ -1422,17 +1411,19 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                   className={`${styles.markBtn} ${styles.markOutBtn}`}
                   disabled={!videoPath || !!videoError}
                 >
-                  <FontAwesomeIcon icon={faLocationPin} /> {t("app.video.markOut")} (
-                  {keyBindings.markOutKey.toUpperCase()})
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                    <path d="M10 4h6v16h-6" />
+                  </svg>
+                  {t("app.video.markOut")} ({keyBindings.markOutKey.toUpperCase()})
                 </button>
 
                 <button
                   type="button"
                   onClick={onClearMarks}
-                  className={`${styles.markBtn} ${styles.clearMarksBtn}`}
+                  className={styles.clearMarksBtn}
                   disabled={markInTime === null && markOutTime === null}
                 >
-                  <FontAwesomeIcon icon={faTrash} /> {t("app.buttons.clearMarks")} (Esc)
+                  {t("app.buttons.clearMarks")} (Esc)
                 </button>
               </div>
             </div>

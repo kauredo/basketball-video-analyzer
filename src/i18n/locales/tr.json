@@ -185,7 +185,6 @@
       "confirmDelete": "Bu klibi silmek istediğinizden emin misiniz?",
       "exportSuccess": "{{count}} klip {{dir}} konumuna aktarıldı",
       "exportError": "Klipler dışa aktarılırken hata oluştu",
-      "clipsSummary": "{{count}} klip",
       "noClipsYet": "Henüz klip yok",
       "noClipsInCategory": "Klip yok:",
       "search": "Klip ara...",
@@ -340,6 +339,8 @@
     "telestration": {
       "title": "Çizim araçları",
       "draw": "Video üzerine çiz",
+      "onScreen": "Ekrandaki çizimler:",
+      "drawShort": "Çiz",
       "replayToggle": "Oynatma sırasında kaydedilmiş çizimleri göster",
       "replayOff": "Kapalı",
       "replayDuration": "Kaydedilmiş çizimlerin ekranda kalma süresi",
@@ -392,6 +393,7 @@
       "loadingError": "Video dosyası yüklenirken hata oluştu",
       "markIn": "Başlangıç İşaretle",
       "markOut": "Bitiş İşaretle",
+      "inTick": "Başlangıç",
       "previousFrame": "Önceki kare (Shift + ←)",
       "nextFrame": "Sonraki kare (Shift + →)",
       "skip5sBack": "5 saniye geri (←)",
@@ -445,7 +447,7 @@
       "toggleBottomPanel": "Klip listesini göster veya gizle"
     },
     "library": {
-      "searchPlaceholder": "Klip ara..."
+      "searchPlaceholder": "Kütüphanede ara"
     },
     "projects": {
       "selectProject": "Proje Seç",
@@ -506,13 +508,14 @@
       "expand": "Zaman çizelgesini genişlet",
       "collapse": "Zaman çizelgesini daralt",
       "clipsList": "Klip Listesi",
-      "search": "Klip ara...",
+      "search": "Bu listeyi filtrele",
       "allCategories": "Tüm Kategoriler",
       "noClips": "Klip bulunamadı",
       "visualTimeline": "Görsel Zaman Çizelgesi",
-      "duration": "Süre",
-      "currentTime": "Geçerli Zaman",
       "legend": "Açıklama",
+      "legendButton": "Zaman çizelgesi açıklaması",
+      "legendChildClip": "Alt kategori klibi, üst kategorinin şeridinde",
+      "legendMarked": "Kesilmekte olan klip",
       "selectedClip": "Seçili Klip",
       "currentPosition": "Geçerli Konum",
       "noClipsGuidance": "Klibin başlangıcını işaretlemek için video oynarken Z tuşuna, ardından bitirmek için M tuşuna basın.",
@@ -523,10 +526,10 @@
       "clipNumber": "Klip numarası"
     },
     "hints": {
-      "markKeys": "Klibin başını işaretlemek için {{markIn}}, sonunu işaretlemek için {{markOut}} tuşuna basın.",
+      "markKeys": "Klibin başını işaretlemek için <key>{{markIn}}</key>, sonunu işaretlemek için {{markOut}} tuşuna basın.",
       "firstClip": "Klipleriniz burada görünür. Onları düzenlemek için kategorileri kullanın.",
       "dismiss": "İpucunu kapat",
-      "markOutNext": "Başlangıç işaretlendi. Şimdi klibi oluşturmak için oyunun bittiği yerde {{markOut}} tuşuna basın.",
+      "markOutNext": "Oyunun bittiği yerde <key>{{markOut}}</key> tuşuna basın.",
       "firstExport": "Artık birkaç klibiniz var. Bunları kategori klasörlerine kaydetmek için yukarıdaki Dışa Aktar düğmesini kullanın."
     },
     "feedback": {

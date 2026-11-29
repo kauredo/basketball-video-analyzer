@@ -185,7 +185,6 @@
       "confirmDelete": "Êtes-vous sûr de vouloir supprimer ce clip ?",
       "exportSuccess": "{{count}} clip(s) exporté(s) vers {{dir}}",
       "exportError": "Erreur lors de l'exportation des clips",
-      "clipsSummary": "{{count}} clips",
       "noClipsYet": "Aucun clip pour le moment",
       "noClipsInCategory": "Aucun clip dans",
       "search": "Rechercher des clips...",
@@ -340,6 +339,8 @@
     "telestration": {
       "title": "Outils de dessin",
       "draw": "Dessiner sur la vidéo",
+      "onScreen": "Dessins à l'écran :",
+      "drawShort": "Dessiner",
       "replayToggle": "Afficher les dessins enregistrés pendant la lecture",
       "replayOff": "Désactivé",
       "replayDuration": "Durée d'affichage des dessins enregistrés",
@@ -392,6 +393,7 @@
       "loadingError": "Erreur lors du chargement du fichier vidéo",
       "markIn": "Point d'entrée",
       "markOut": "Point de sortie",
+      "inTick": "Entrée",
       "previousFrame": "Image précédente (Maj + ←)",
       "nextFrame": "Image suivante (Maj + →)",
       "skip5sBack": "Reculer de 5 secondes (←)",
@@ -445,7 +447,7 @@
       "toggleBottomPanel": "Afficher ou masquer la liste des clips"
     },
     "library": {
-      "searchPlaceholder": "Rechercher des clips..."
+      "searchPlaceholder": "Rechercher dans la bibliothèque"
     },
     "projects": {
       "selectProject": "Sélectionner un projet",
@@ -506,13 +508,14 @@
       "expand": "Développer la timeline",
       "collapse": "Réduire la timeline",
       "clipsList": "Liste des clips",
-      "search": "Rechercher des clips...",
+      "search": "Filtrer cette liste",
       "allCategories": "Toutes les catégories",
       "noClips": "Aucun clip trouvé",
       "visualTimeline": "Timeline visuelle",
-      "duration": "Durée",
-      "currentTime": "Instant actuel",
       "legend": "Légende",
+      "legendButton": "Légende de la timeline",
+      "legendChildClip": "Clip d'une sous-catégorie, sur la piste de sa catégorie parente",
+      "legendMarked": "Le clip en cours de découpe",
       "selectedClip": "Clip sélectionné",
       "currentPosition": "Position actuelle",
       "noClipsGuidance": "Appuyez sur Z pendant la lecture de la vidéo pour marquer le début d'un clip, puis M pour le terminer.",
@@ -523,10 +526,10 @@
       "clipNumber": "Numéro du clip"
     },
     "hints": {
-      "markKeys": "Appuyez sur {{markIn}} pour marquer le début d'un clip, {{markOut}} pour marquer la fin.",
+      "markKeys": "Appuyez sur <key>{{markIn}}</key> pour marquer le début d'un clip, {{markOut}} pour marquer la fin.",
       "firstClip": "Vos clips apparaissent ici. Utilisez les catégories pour les organiser.",
       "dismiss": "Ignorer l'astuce",
-      "markOutNext": "Début marqué. Appuyez maintenant sur {{markOut}} à la fin de l'action pour créer le clip.",
+      "markOutNext": "Appuyez sur <key>{{markOut}}</key> à la fin de l'action.",
       "firstExport": "Vous avez maintenant quelques clips. Utilisez le bouton Exporter ci-dessus pour les enregistrer dans des dossiers par catégorie."
     },
     "feedback": {

@@ -7,7 +7,6 @@ import { Mark } from "./components/Mark";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
   faVideo,
-  faFolderOpen,
   faSpinner,
   faFilm,
   faRocket,
@@ -45,6 +44,7 @@ import { FeedbackModal } from "./components/FeedbackModal";
 import { StatsDashboard } from "./components/StatsDashboard";
 import { PlayerManager } from "./components/PlayerManager";
 import { ConvertProgress } from "./components/ConvertProgress";
+import Chevron from "./components/Chevron";
 import { Clip, Category } from "../types/global";
 import { useFocusTrap } from "./hooks/useFocusTrap";
 import { useToastContext } from "./contexts/ToastContext";
@@ -65,32 +65,7 @@ import {
   type LayoutPresetId,
 } from "./utils/layoutPresets";
 
-// The header's preset diagrams: each fills the region its preset favours.
-const PresetDiagram: React.FC<{ id: LayoutPresetId }> = ({ id }) => (
-  <svg width="22" height="16" viewBox="0 0 22 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-    {id === "tag" && (
-      <>
-        <rect className={styles.presetRegion} x="12" y=".75" width="9.25" height="14.5" fill="currentColor" fillOpacity=".45" stroke="none" />
-        <rect x=".75" y=".75" width="20.5" height="14.5" />
-        <path d="M12 .75v14.5" />
-      </>
-    )}
-    {id === "study" && (
-      <>
-        <rect className={styles.presetRegion} x=".75" y="6.25" width="20.5" height="9" fill="currentColor" fillOpacity=".45" stroke="none" />
-        <rect x=".75" y=".75" width="20.5" height="14.5" />
-        <path d="M.75 6.25h20.5" />
-      </>
-    )}
-    {id === "scout" && (
-      <>
-        <rect className={styles.presetRegion} x=".75" y=".75" width="17" height="11.5" fill="currentColor" fillOpacity=".45" stroke="none" />
-        <rect x=".75" y=".75" width="20.5" height="14.5" />
-        <path d="M17.75 .75v14.5M.75 12.25h17" />
-      </>
-    )}
-  </svg>
-);
+const RESIZE_STEP = 16;
 
 export const App: React.FC = () => {
   const { t } = useTranslation();
@@ -453,6 +428,31 @@ export const App: React.FC = () => {
     },
     [sidePanelWidth, markLayoutEdited],
   );
+
+  // Arrow keys on a focused resize grip move it like a drag, within the same limits.
+  const keyResizeBottom = (e: React.KeyboardEvent) => {
+    const delta = e.key === "ArrowUp" ? RESIZE_STEP : e.key === "ArrowDown" ? -RESIZE_STEP : 0;
+    if (!delta) return;
+    e.preventDefault();
+    e.stopPropagation(); // the arrows would also seek the video
+    const next = Math.min(Math.max(BOTTOM_MIN, bottomPanelHeight + delta), BOTTOM_MAX);
+    if (next === bottomPanelHeight) return;
+    setBottomPanelHeight(next);
+    savePref(STORAGE_KEYS.BOTTOM_PANEL_HEIGHT, next);
+    markLayoutEdited();
+  };
+
+  const keyResizeSide = (e: React.KeyboardEvent) => {
+    const delta = e.key === "ArrowLeft" ? RESIZE_STEP : e.key === "ArrowRight" ? -RESIZE_STEP : 0;
+    if (!delta) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const next = Math.min(Math.max(SIDE_MIN, sidePanelWidth + delta), SIDE_MAX);
+    if (next === sidePanelWidth) return;
+    setSidePanelWidth(next);
+    savePref(STORAGE_KEYS.SIDE_PANEL_WIDTH, next);
+    markLayoutEdited();
+  };
 
   const projectNameFor = (videoName: string) => videoName.replace(/\.[^/.]+$/, "");
 
@@ -826,11 +826,13 @@ export const App: React.FC = () => {
         </div>
       )}
       <header className={styles.appHeader}>
-        <h1 className={styles.title}>
-          <Mark /> {t("app.title")}
+        <h1 className={styles.title} title={currentProject ? currentProject.name : undefined}>
+          <Mark />
+          <span className={styles.titleText}>{currentProject ? currentProject.name : t("app.title")}</span>
         </h1>
         <div className={styles.layoutPresets} role="group" aria-label={t("app.layout.label")}>
           <span className={styles.layoutPresetsCaption} aria-hidden="true">{t("app.layout.label")}</span>
+          <span className={styles.layoutRule} aria-hidden="true" />
           {LAYOUT_PRESET_IDS.map(id => {
             const active = presetState.selected === id;
             const edited = active && presetState.edited;
@@ -845,7 +847,6 @@ export const App: React.FC = () => {
                 title={edited ? t("app.layout.restoreHint", { name }) : t(`app.layout.${id}Hint`)}
                 onClick={() => applyPreset(id)}
               >
-                <PresetDiagram id={id} />
                 <span className={styles.presetName}>{name}</span>
                 {edited && <span className={styles.presetEditedMark} aria-hidden="true" />}
               </button>
@@ -855,17 +856,20 @@ export const App: React.FC = () => {
         <div className={styles.headerActions}>
           <button
             type="button"
-            className={styles.btn}
+            className={styles.headerBtn}
             onClick={() => setShowProjectSelector(true)}
             title={t("app.projects.selectProject")}
           >
-            <FontAwesomeIcon icon={faFolderOpen} />{" "}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              <path d="M3 6.5h6l2 2h10v10H3z" />
+            </svg>
             {t("app.projects.selectProject")}
           </button>
+          <span className={styles.headerDivider} aria-hidden="true" />
           <div className={styles.panelToggles}>
             <button
               type="button"
-              className={`${styles.btn} ${styles.iconBtn}`}
+              className={`${styles.headerBtn} ${styles.iconBtn}`}
               aria-pressed={!isSidePanelCollapsed}
               aria-label={t("app.buttons.sidePanel")}
               title={isSidePanelCollapsed ? t("app.buttons.showSidePanel") : t("app.buttons.hideSidePanel")}
@@ -882,7 +886,7 @@ export const App: React.FC = () => {
             </button>
             <button
               type="button"
-              className={`${styles.btn} ${styles.iconBtn}`}
+              className={`${styles.headerBtn} ${styles.iconBtn}`}
               aria-pressed={!isBottomPanelCollapsed}
               aria-label={t("app.buttons.bottomPanel")}
               title={isBottomPanelCollapsed ? t("app.buttons.showBottomPanel") : t("app.buttons.hideBottomPanel")}
@@ -898,30 +902,31 @@ export const App: React.FC = () => {
               </svg>
             </button>
           </div>
+          <span className={styles.headerDivider} aria-hidden="true" />
           {currentProject && (
             <button
               type="button"
-              className={styles.btn}
+              className={styles.headerBtn}
               onClick={() => { setStatsGame(null); setShowStats(true); }}
             >
-              <FontAwesomeIcon icon={faChartColumn} /> {t("app.stats.stats")}
+              {t("app.stats.stats")}
             </button>
           )}
           <button
             type="button"
-            className={styles.settingsButton}
+            className={styles.headerBtn}
             onClick={() => setShowSettings(true)}
           >
-            <FontAwesomeIcon icon={faCog} /> {t("app.buttons.settings")}
+            {t("app.buttons.settings")}
           </button>
           <button
             type="button"
-            className={styles.btn}
+            className={`${styles.headerBtn} ${styles.iconBtn} ${styles.helpBtn}`}
             onClick={() => setShowShortcuts(true)}
             title={t("app.shortcuts.title")}
             aria-label={t("app.shortcuts.title")}
           >
-            <FontAwesomeIcon icon={faQuestionCircle} />
+            <span aria-hidden="true">?</span>
           </button>
         </div>
       </header>
@@ -931,20 +936,26 @@ export const App: React.FC = () => {
           <div className={styles.videoContainer}>
             <div className={styles.videoSection}>
               {currentProject && (
-                <div className={styles.gamePicker}>
+                <div className={styles.gameBand}>
                   <label htmlFor="project-game">{t("app.projects.gameRecording")}</label>
-                  <select
-                    id="project-game"
-                    disabled={isLoading}
-                    value={activeRecording?.id ?? ""}
-                    onChange={(event) => {
-                      const recording = recordings.find(video => video.id === Number(event.target.value));
-                      if (recording) void switchRecording(recording);
-                    }}
-                  >
-                    {recordings.map(video => <option key={video.id} value={video.id}>{video.video_name}</option>)}
-                  </select>
-                  <button type="button" className={styles.btn} onClick={handleAddRecording} disabled={isLoading}>
+                  <span className={styles.gameSelect}>
+                    <select
+                      id="project-game"
+                      disabled={isLoading}
+                      value={activeRecording?.id ?? ""}
+                      onChange={(event) => {
+                        const recording = recordings.find(video => video.id === Number(event.target.value));
+                        if (recording) void switchRecording(recording);
+                      }}
+                    >
+                      {recordings.map(video => <option key={video.id} value={video.id}>{video.video_name}</option>)}
+                    </select>
+                    <Chevron className={styles.gameChevron} />
+                  </span>
+                  <button type="button" className={styles.addGameBtn} onClick={handleAddRecording} disabled={isLoading}>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
                     {t("app.projects.addGame")}
                   </button>
                 </div>
@@ -990,8 +1001,20 @@ export const App: React.FC = () => {
                 <div
                   className={styles.resizeHandle}
                   onMouseDown={startBottomResize}
+                  onKeyDown={keyResizeBottom}
                   title={t("app.buttons.resizeTimeline")}
-                />
+                  role="separator"
+                  aria-orientation="horizontal"
+                  tabIndex={0}
+                  aria-label={t("app.buttons.resizeTimeline")}
+                  aria-valuenow={bottomPanelHeight}
+                  aria-valuemin={BOTTOM_MIN}
+                  aria-valuemax={BOTTOM_MAX}
+                >
+                  <span className={styles.grip} aria-hidden="true">
+                    <span /><span /><span />
+                  </span>
+                </div>
               )}
               <div className={styles.timelineContent}>
                 {currentProject && (
@@ -1000,6 +1023,8 @@ export const App: React.FC = () => {
                     categories={categories}
                     currentTime={currentTime}
                     videoDuration={duration}
+                    markInTime={markInTime}
+                    markOutTime={markOutTime}
                     onTimeSeek={handleTimeSeek}
                     onClipSelect={handleClipSelect}
                     listWidth={bottomListWidth}
@@ -1026,8 +1051,20 @@ export const App: React.FC = () => {
               <div
                 className={styles.sideResizeHandle}
                 onMouseDown={startSideResize}
+                onKeyDown={keyResizeSide}
                 title={t("app.buttons.resizeClips")}
-              />
+                role="separator"
+                aria-orientation="vertical"
+                tabIndex={0}
+                aria-label={t("app.buttons.resizeClips")}
+                aria-valuenow={sidePanelWidth}
+                aria-valuemin={SIDE_MIN}
+                aria-valuemax={SIDE_MAX}
+              >
+                <span className={styles.grip} aria-hidden="true">
+                  <span /><span /><span />
+                </span>
+              </div>
             )}
             <div className={styles.clipLibraryPanel}>
               <ClipLibrary

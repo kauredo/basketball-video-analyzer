@@ -14,14 +14,13 @@ import type { Player } from "../../types/global";
 import { useDismissableMenu } from "../hooks/useDismissableMenu";
 import { CLIP_STATUSES, statusLabelKey } from "../utils/constants";
 import { CategoryTag } from "./CategoryTag";
-import { formatDuration } from "../utils/format";
+import Chevron from "./Chevron";
 import {
   ClipFilters,
   activeFilterCount,
   categoryCounts,
   findCategory,
   playerCounts,
-  summarize,
 } from "../utils/clipFilters";
 
 export type SortKey = "date" | "duration" | "title";
@@ -29,8 +28,6 @@ export type SortKey = "date" | "duration" | "title";
 interface ClipFilterBarProps {
   /** Every clip in the project; counts and "of N" come from this. */
   clips: Clip[];
-  /** ClipLibrary's filteredClips; the summary's shown count and seconds. */
-  shownClips: Clip[];
   categories: Category[];
   players: Player[];
   filters: ClipFilters;
@@ -61,7 +58,6 @@ const focusLeaves = (
 
 export const ClipFilterBar: React.FC<ClipFilterBarProps> = ({
   clips,
-  shownClips,
   categories,
   players,
   filters,
@@ -121,7 +117,6 @@ export const ClipFilterBar: React.FC<ClipFilterBarProps> = ({
   const perPlayer = useMemo(() => playerCounts(clips), [clips]);
   const activeCount = activeFilterCount(filters);
   const hasStatuses = clips.some(clip => clip.status);
-  const summary = summarize(shownClips, clips.length);
 
   const set = (patch: Partial<ClipFilters>) => onFiltersChange({ ...filters, ...patch });
 
@@ -316,7 +311,8 @@ export const ClipFilterBar: React.FC<ClipFilterBarProps> = ({
             onClick={() => setSortOpen(prev => !prev)}
           >
             <span>{sortLabel}</span>
-            <FontAwesomeIcon icon={sortIcon} aria-hidden="true" />
+            <FontAwesomeIcon icon={sortIcon} aria-hidden="true" className={styles.sortDirection} />
+            <Chevron className={styles.chevron} />
           </button>
 
           {sortOpen && (
@@ -354,6 +350,7 @@ export const ClipFilterBar: React.FC<ClipFilterBarProps> = ({
         </div>
       </div>
 
+      {(chipCategory || chipPlayer || filters.status) && (
       <div className={styles.activeRow}>
         <div className={styles.chips}>
           {chipCategory && (
@@ -397,15 +394,8 @@ export const ClipFilterBar: React.FC<ClipFilterBarProps> = ({
             </span>
           )}
         </div>
-        <span className={styles.spacer} />
-        <span className={styles.summary}>
-          {t("app.clips.filter.summary", {
-            shown: summary.shown,
-            total: summary.total,
-            duration: formatDuration(summary.seconds),
-          })}
-        </span>
       </div>
+      )}
     </div>
   );
 };

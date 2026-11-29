@@ -45,7 +45,7 @@
 
 .videoControls {
   background: var(--bg-primary);
-  padding: var(--spacing-md);
+  padding: 0;
   width: 100%;
   z-index: var(--z-dropdown);
   border-top: 1px solid var(--border-color);
@@ -54,25 +54,18 @@
 .controlsSection {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-md);
 }
 
+/* Room above the track for the "In" tick and below it for the drawing diamonds. */
 .progressContainer {
-  margin-bottom: var(--spacing-md);
+  padding: 22px 16px 14px;
 }
 
 .progressTrack {
-  height: 8px;
+  height: 2px;
   background: var(--track);
-  border-radius: var(--radius-md);
   position: relative;
   cursor: pointer;
-  transition: all var(--transition-fast);
-  box-shadow: var(--shadow-sm) inset;
-}
-
-.progressTrack:hover {
-  height: 12px;
 }
 
 .progressFill {
@@ -81,63 +74,99 @@
   left: 0;
   height: 100%;
   background: var(--text-tertiary);
-  border-radius: inherit;
   pointer-events: none;
 }
 
 .markedRegion {
   position: absolute;
-  top: 0;
-  height: 100%;
+  top: -6px;
+  height: 14px;
   background: var(--color-accent-fill);
+  border-left: 2px solid var(--color-accent);
   pointer-events: none;
 }
 
+/* The invisible range input keeps a 16px hit area over the 2px track. */
 .progressSlider {
   position: absolute;
-  top: 0;
+  top: -7px;
   left: 0;
   width: 100%;
-  height: 100%;
+  height: 16px;
+  margin: 0;
   opacity: 0;
   cursor: pointer;
 }
 
-.markIndicator {
+.playhead {
   position: absolute;
-  top: -4px;
-  width: 4px;
-  height: calc(100% + 8px);
-  cursor: pointer;
-  transition: all var(--transition-fast);
+  top: -5px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: var(--radius-round);
+  background: var(--text-primary);
+  pointer-events: none;
+  z-index: 2;
 }
 
-.markIn,
+/* Mark In draws as "[" and Mark Out as "]", 8 by 12 in the accent. */
+.markIndicator {
+  position: absolute;
+  top: -5px;
+  width: 8px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid var(--color-accent);
+  cursor: pointer;
+  z-index: 1;
+}
+
+.markIn {
+  border-right: none;
+}
+
 .markOut {
-  background: var(--color-accent);
+  border-left: none;
+  margin-left: -8px;
+}
+
+.inTick {
+  position: absolute;
+  top: -20px;
+  transform: translateX(calc(-50% + 4px));
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  line-height: 14px;
+  color: var(--color-accent);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .annotationMarker {
   position: absolute;
-  top: -22px;
+  top: 6px;
   transform: translateX(-50%);
-  width: 18px;
-  height: 18px;
+  width: 12px;
+  height: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--color-primary);
-  color: var(--on-primary);
-  border-radius: var(--radius-round);
-  font-size: 9px;
   cursor: pointer;
   z-index: 3;
-  box-shadow: var(--shadow-sm);
-  transition: transform var(--transition-fast);
 }
 
-.annotationMarker:hover {
-  transform: translateX(-50%) scale(1.15);
+.diamond {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  background: var(--text-secondary);
+  outline: 1px solid var(--bg-primary);
+  transition: background-color var(--t-quick) var(--ease);
+}
+
+.annotationMarker:hover .diamond {
+  background: var(--text-primary);
 }
 
 .annotationDelete,
@@ -185,118 +214,120 @@
   outline-offset: 2px;
 }
 
-.markIndicator:hover {
-  transform: scaleX(2);
-}
-
 .controlsRow {
   display: flex;
-  align-items: center;
-  /* Measured at 1440x691 with the side panel open: 931px of controls in 1048px
-     of row. At spacing-sm the fourteen gaps come to 112px, so the line needed
-     1043 of 1048 and broke on five pixels of slack. spacing-xs is 4px, which
-     takes the gaps to 56 and the line to 988, leaving 60px. At 1280 with the
-     panel open there are only 888px and it still wraps, which is correct: the
-     controls do not fit there and wrapping beats clipping. */
-  gap: var(--spacing-xs);
-  /* wrap is kept so nothing is ever clipped at a small window. The row fits on
-     one line at the common widths because the controls below are sized to fit,
-     not because wrapping is disabled: a flex line break is decided from each
-     item's hypothetical size before any shrinking, so flex-shrink alone cannot
-     prevent a second row. */
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 62px;
+  padding: 2px 12px 8px;
+  box-sizing: border-box;
+  color: var(--text-secondary);
+  /* Wrapping beats clipping at a small window or in a long locale. */
   flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+/* A transport control and its keycap 4px below. */
+.ctl {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.skipGroup {
+  display: flex;
+  gap: 2px;
+  margin-left: 14px;
 }
 
 .playButton,
 .skipButton,
-.frameButton {
-  height: var(--button-height);
-  width: var(--button-height);
-  background: transparent;
-  border: none;
-  color: var(--text-primary);
-  padding: var(--spacing-sm);
-  border-radius: var(--radius-round);
-  cursor: pointer;
-  transition: all var(--transition-fast);
+.iconButton,
+.speedButton {
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
+}
+
+.playButton {
+  width: 34px;
+  color: var(--text-primary);
+  font-size: 16px;
 }
 
 .skipButton {
-  min-width: 60px;
-  width: auto;
-  padding: var(--spacing-sm) var(--spacing-xs);
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
+  min-width: 38px;
+  padding: 0 4px;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
 }
 
-.skipButtonMedium {
-  background: var(--bg-quaternary);
-  border-color: var(--color-warning);
-  color: var(--color-warning-ink);
+.iconButton {
+  width: 32px;
 }
 
-.skipButtonLarge {
-  background: var(--bg-quaternary);
-  border-color: var(--color-info);
-  color: var(--color-info-ink);
-  font-weight: var(--font-weight-medium);
+.speedButton {
+  padding: 0 8px;
 }
 
 .playButton:hover,
 .skipButton:hover,
-.frameButton:hover {
-  background: var(--bg-hover);
-  transform: scale(1.1);
+.iconButton:hover,
+.speedButton:hover {
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
 }
 
 .playButton:active,
 .skipButton:active,
-.frameButton:active {
-  transform: scale(0.95);
+.iconButton:active,
+.speedButton:active {
+  padding-top: 1px;
 }
 
 .playButton:focus-visible,
 .skipButton:focus-visible,
-.frameButton:focus-visible {
+.iconButton:focus-visible,
+.speedButton:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: 2px;
-}
-
-.skipText {
-  font-size: var(--font-size-sm);
-  color: var(--text-secondary);
-  margin: var(--spacing-xs);
 }
 
 .markControls {
   display: flex;
   align-items: center;
-  gap: var(--spacing-lg);
-  justify-content: space-between;
-  padding-top: var(--spacing-sm);
+  min-height: 48px;
+  padding: 8px 16px;
+  box-sizing: border-box;
   border-top: 1px solid var(--border-color);
   flex-wrap: wrap;
+  row-gap: 8px;
 }
 
 .markBtn {
   height: var(--button-height);
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  padding: 0 var(--spacing-md);
-  border-radius: var(--radius-md);
+  gap: 6px;
+  padding: 0 12px 0 9px;
+  border-radius: 0;
   border: none;
-  color: var(--text-primary);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  font: inherit;
   font-size: var(--font-size-sm);
-  box-shadow: var(--shadow-sm);
-  white-space: nowrap;
   font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  transition: background-color var(--t-quick) var(--ease);
 }
 
 .markInBtn {
@@ -310,52 +341,110 @@
 }
 
 .markOutBtn {
+  margin-left: 24px;
   background: var(--color-accent);
   color: var(--on-accent);
+  font-weight: var(--font-weight-semibold);
 }
 
 .markOutBtn:hover:not(:disabled) {
   background: var(--color-accent-hover);
 }
 
-.clearMarksBtn {
-  background: var(--bg-quaternary);
-}
-
 .markBtn:active:not(:disabled) {
-  transform: translateY(1px);
+  padding-top: 1px;
 }
 
-.markBtn:disabled {
+.markBtn:disabled,
+.clearMarksBtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
-  box-shadow: none;
 }
 
-.markBtn:focus-visible {
+.markBtn:focus-visible,
+.clearMarksBtn:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: 2px;
 }
 
-.markInfo {
-  text-align: center;
-  font-family: var(--font-mono);
+/* Never red: clearing marks destroys nothing. */
+.clearMarksBtn {
+  margin-left: 4px;
+  height: var(--button-height);
+  padding: 0 9px;
+  background: transparent;
+  border: none;
   color: var(--text-secondary);
+  font: inherit;
   font-size: var(--font-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
 }
 
-.markTimes {
+.clearMarksBtn:hover:not(:disabled) {
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
+}
+
+.markInfo {
   display: flex;
-  gap: var(--spacing-lg);
+  align-items: center;
   flex-wrap: wrap;
-  justify-content: center;
+  gap: 4px 24px;
+  margin-left: 16px;
+  min-width: 0;
+}
+
+.markReadout {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.readoutLabel {
+  color: var(--text-tertiary);
+}
+
+.readoutLabel:not(:first-child) {
+  margin-left: 14px;
+}
+
+.readoutValue {
+  color: var(--color-accent);
+  font-weight: var(--font-weight-medium);
+}
+
+.markHint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: 17px;
+  color: var(--text-secondary);
+}
+
+.markHint kbd {
+  margin: 0 1px;
 }
 
 .timeDisplay {
+  margin-left: 16px;
+  height: 30px;
+  display: flex;
+  align-items: center;
   font-family: var(--font-mono);
-  color: var(--text-primary);
-  font-size: var(--font-size-sm);
   white-space: nowrap;
+}
+
+.timeCurrent {
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+}
+
+.timeTotal {
+  font-size: var(--font-size-sm);
+  color: var(--text-tertiary);
 }
 
 .volumeControl {
@@ -411,48 +500,70 @@
 
 .speedControl {
   position: relative;
-  margin-left: var(--spacing-sm);
 }
 
-.speedButton {
-  background: transparent;
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--radius-md);
-  cursor: pointer;
+.replayButton,
+.drawButton {
+  height: 30px;
+  margin-left: 6px;
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  font-size: var(--font-size-sm);
-  transition: all var(--transition-fast);
-  height: 32px;
+  box-sizing: border-box;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 0;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
 }
 
-.speedButton:hover {
-  background: var(--bg-hover);
-  border-color: var(--border-color-hover);
+.replayButton {
+  gap: 5px;
+  padding: 0 7px 0 9px;
+  color: var(--text-secondary);
 }
 
-.speedButton:focus-visible {
+.drawButton {
+  gap: 6px;
+  padding: 0 10px 0 8px;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.replayButton:hover,
+.drawButton:hover {
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
+}
+
+.replayButton:focus-visible,
+.drawButton:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: 2px;
 }
 
 .drawButtonActive {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
-  color: var(--on-primary);
+  background: var(--bg-quaternary);
+  border-color: var(--border-color-hover);
+  color: var(--text-primary);
 }
 
-.drawButtonActive:hover {
-  background: var(--color-primary-dark);
-  color: var(--on-primary);
+.monoValue {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.chevron {
+  display: inline-flex;
+  color: var(--text-secondary);
+  margin-left: 2px;
 }
 
 .speedValue {
   font-family: var(--font-mono);
-  min-width: 3ch;
+  font-size: var(--font-size-xs);
 }
 
 .speedMenu {
@@ -571,10 +682,19 @@
   outline-offset: 2px;
 }
 
+/* The well is ink in both themes, so the keycaps take the on-black colours. */
 .placeholderTips {
+  --text-secondary: var(--on-black-text-2);
+  --border-color-hover: var(--on-black-rule);
   padding: var(--spacing-md);
-  border-radius: var(--radius-lg);
   border: 1px solid var(--on-black-rule);
+  text-align: left;
+}
+
+.placeholderTips h4 {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--on-black-text);
 }
 
 .placeholderTips ul {
@@ -594,24 +714,20 @@
   font-size: var(--font-size-sm);
 }
 
-.placeholderTips kbd {
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-xs);
-  color: var(--on-black-text);
-  border: 1px solid var(--on-black-rule);
-  box-shadow: var(--shadow-sm);
+.tipKeys {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 88px;
 }
 
 /* Time Search Styles */
 .timeSearchContainer {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: var(--spacing-xs);
-  /* 180px is what keeps the whole transport on one row with the side panel
-     open. A fixed 200px min-width here is what made it wrap. */
-  flex: 0 1 180px;
+  margin-left: 16px;
+  flex: 0 1 200px;
   min-width: 140px;
 }
 
@@ -620,51 +736,41 @@
   width: 100%;
 }
 
+/* An underline input: no box, a rule under it. */
 .timeSearchInput {
+  height: 30px;
   display: flex;
   align-items: center;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  padding: var(--spacing-xs);
-  gap: var(--spacing-xs);
-  transition: all var(--transition-fast);
+  border-bottom: 1px solid var(--border-color-hover);
+  transition: border-color var(--t-quick) var(--ease);
 }
 
 .timeSearchInput:hover {
-  border-color: var(--border-color-hover);
+  border-bottom-color: var(--text-secondary);
 }
 
 .timeSearchInput:focus-within {
-  border-color: var(--color-primary);
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: 2px;
 }
 
-.timeSearchIcon {
-  color: var(--text-tertiary);
-  font-size: var(--font-size-sm);
-  margin-left: var(--spacing-xs);
-}
-
 .timeSearchField {
+  flex: 1;
+  height: 28px;
   background: transparent;
   border: none;
   color: var(--text-primary);
-  font-size: var(--font-size-sm);
-  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-2xs);
+  padding: 0 2px;
   outline: none;
-  width: 140px;
-  /* Yields with its container rather than overflowing it. The container can be
-     squeezed to its 140px floor, which is less than this field plus the icon
-     and the button need. */
   min-width: 0;
   font-family: var(--font-mono);
 }
 
 .timeSearchField::placeholder {
   color: var(--text-tertiary);
-  font-size: var(--font-size-xs);
+  font-family: var(--font-body);
+  font-size: var(--font-size-2xs);
 }
 
 .timeSearchField.timeSearchError {
@@ -672,30 +778,28 @@
 }
 
 .timeSearchButton {
-  background: var(--color-primary);
+  background: transparent;
   border: none;
-  color: var(--on-primary);
-  padding: var(--spacing-xs);
-  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  padding: 0;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  transition: all var(--transition-fast);
+  width: 24px;
+  height: 24px;
+  font-size: var(--font-size-xs);
+  transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
 }
 
 .timeSearchButton:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-  transform: translateY(-1px);
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
 }
 
 .timeSearchButton:disabled {
-  background: var(--bg-quaternary);
-  color: var(--text-tertiary);
+  color: var(--text-muted);
   cursor: not-allowed;
-  transform: none;
 }
 
 .timeSearchButton:focus-visible {
