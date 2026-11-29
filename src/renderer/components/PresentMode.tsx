@@ -6,6 +6,7 @@ import { Clip } from "../../types/global";
 import { formatVideoSrc } from "../utils/paths";
 import { findCategory, parseIds, type CategoryNode } from "../utils/clipFilters";
 import { IDLE_MS, progressSegments, segmentGapPx } from "../utils/presentProgress";
+import { chipInk } from "../utils/chipInk";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 
 interface PresentModeProps {
@@ -210,7 +211,7 @@ export const PresentMode: React.FC<PresentModeProps> = ({
               <span
                 key={category.id}
                 className={styles.categoryChip}
-                style={{ backgroundColor: category.color }}
+                style={{ backgroundColor: category.color, color: chipInk(category.color) }}
               >
                 {category.name}
               </span>

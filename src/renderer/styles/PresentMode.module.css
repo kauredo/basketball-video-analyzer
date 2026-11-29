@@ -94,11 +94,10 @@
   font-weight: var(--font-weight-medium);
 }
 
-/* Category colour is data; the text on it is always ink (large bold text, 3:1). */
+/* Category colour is data; PresentMode sets the text to ink or paper by luminance (chipInk.ts). */
 .categoryChip {
   padding: 6px 14px;
   border-radius: 0;
-  color: var(--on-category-ink);
   font-size: clamp(16px, 1.7vw, 24px);
   font-weight: var(--font-weight-bold);
   line-height: 1;
