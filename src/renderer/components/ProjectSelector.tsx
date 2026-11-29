@@ -108,6 +108,26 @@ export const ProjectSelector: React.FC<ProjectSelectorProps> = ({
     }
   }, [isOpen]);
 
+  // The list replaces its rows when the projects arrive, which can drop the
+  // focus the trap gave on open. Put it back on the first Open button.
+  useEffect(() => {
+    const dialog = trapRef.current;
+    if (!isOpen || isLoading || !dialog || dialog.contains(document.activeElement)) return;
+    (dialog.querySelector<HTMLElement>("[data-autofocus]") ??
+      dialog.querySelector<HTMLElement>("button:not([disabled])"))?.focus();
+  }, [isOpen, isLoading, projects]);
+
+  // Escape inside the dialog is handled on it; this covers focus that fell to
+  // the page behind, without reacting to Escape in a dialog stacked on top.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && event.target === document.body && !renaming) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, renaming, onClose]);
+
   const loadProjects = async () => {
     try {
       setIsLoading(true);
