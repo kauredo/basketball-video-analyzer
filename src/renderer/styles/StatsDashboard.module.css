@@ -541,7 +541,7 @@
   background: var(--color-primary);
   border: none;
   border-radius: var(--radius-md);
-  color: var(--text-white);
+  color: var(--on-primary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   cursor: pointer;

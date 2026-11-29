@@ -33,7 +33,8 @@
   gap: var(--spacing-sm);
   color: var(--text-primary);
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
   margin: 0;
 }
 
@@ -71,33 +72,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--spacing-sm);
-}
-
-.categoryFilter {
-  background: var(--bg-quaternary);
-  border: 1px solid var(--border-color-light);
-  color: var(--text-primary);
-  padding: var(--spacing-xs) var(--spacing-sm);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  font-size: var(--font-size-xs);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-xs);
-  transition: all var(--transition-fast);
-  white-space: nowrap;
-  min-height: 28px;
-}
-
-.categoryFilter:hover {
-  background: var(--bg-quaternary);
-  transform: translateY(-1px);
-}
-
-.categoryFilter.selected {
-  background: var(--color-primary);
-  border-color: var(--color-primary);
 }
 
 .colorDot {
@@ -189,12 +163,11 @@
   position: absolute;
   bottom: var(--spacing-xs);
   right: var(--spacing-xs);
-  background: var(--bg-overlay);
-  color: var(--text-primary);
+  background: var(--bg-surround);
+  color: var(--on-black-text);
   padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: var(--radius-sm);
   font-size: var(--font-size-xs);
-  backdrop-filter: blur(4px);
 }
 
 .clipInfo {
@@ -457,7 +430,7 @@
 .exportBtn {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .exportBtn:hover:not(:disabled) {
@@ -618,7 +591,7 @@
   min-height: var(--button-height);
   background: var(--color-primary);
   border: none;
-  color: var(--text-white);
+  color: var(--on-primary);
   padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -809,7 +782,7 @@
 
 .viewToggleActive {
   background: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .viewToggleBtn:focus-visible {

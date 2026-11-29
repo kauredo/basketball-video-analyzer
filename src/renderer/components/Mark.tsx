@@ -1,31 +1,41 @@
 import React from "react";
 
 /**
- * The product mark. Geometry is traced from photographs of a real basketball
- * rather than drawn by eye; see `plans/026-draw-a-real-mark.md`. Inherits
- * `currentColor`, so the header's own colour drives it.
+ * The product mark: a backboard that is also a video screen, from
+ * `marketing/brand-package`. At 24px and below it draws the brand's
+ * small-size cut, whose net survives that size. Inherits `currentColor`.
  */
 export const Mark: React.FC<{ size?: number; className?: string }> = ({
-  size = 22,
+  size = 30,
   className,
-}) => (
-  <svg
-    className={className}
-    width={size}
-    height={size}
-    viewBox="0 0 64 64"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={2.2}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <circle cx="32" cy="32" r="29"/>
-    <path d="M 3.068 33.978 C 3.117 34.24, 3.177 34.46, 3.331 34.684 C 5.317 37.57, 16.386 38.405, 19.541 38.593 C 22.436 38.764, 25.338 38.82, 28.237 38.788 C 32.437 38.742, 36.636 38.513, 40.814 38.084 C 45.898 37.562, 51.858 36.731, 56.672 34.963 C 58.042 34.46, 60.848 33.434, 60.998 31.685"/>
-    <path d="M 32.36 3.002 C 31.774 3.017, 31.196 3.033, 30.614 3.116 C 27.419 3.57, 24.553 5.315, 22.243 7.507 C 15.301 14.096, 12.149 25.161, 12.004 34.485 C 11.909 40.559, 12.957 46.917, 15.952 52.272 C 17.663 55.33, 20.123 58.132, 23.384 59.565 C 24.034 59.851, 24.701 60.05, 25.385 60.235"/>
-    <path d="M 52.114 52.891 C 50.676 54.199, 48.97 55.061, 47.102 55.587 C 45.102 56.149, 43.006 56.303, 40.942 56.075 C 33.071 55.204, 24.432 49.118, 16.958 46.27 C 14.751 45.429, 11.463 44.374, 9.135 45.32 C 8.651 45.516, 8.191 45.823, 7.905 46.269 C 7.477 46.938, 7.63 47.651, 8.01 48.294"/>
-    <path d="M 8.055 15.64 C 7.722 16.171, 7.395 16.693, 7.128 17.262 C 5.98 19.701, 5.646 22.594, 6.535 25.171 C 7.071 26.725, 8.066 28.128, 9.469 29.011 C 14.476 32.164, 21.878 27.469, 26.039 24.729 C 28.216 23.294, 30.332 21.768, 32.46 20.262 C 34.729 18.655, 37.011 17.044, 39.45 15.702 C 42.656 13.938, 46.21 12.768, 49.838 12.267 C 51.574 12.027, 52.993 12.049, 54.255 13.407"/>
-  </svg>
-);
+}) =>
+  size <= 24 ? (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path fillRule="evenodd" d="M1 2h14v9h-3l-2 3H6l-2-3H1zM3 4v5h10V4zM6 11l2 2 2-2z"/>
+      <rect x="3" y="6" width="7" height="2"/>
+      <circle cx="10" cy="7" r="1.65"/>
+    </svg>
+  ) : (
+    <svg
+      className={className}
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      fill="currentColor"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        fillRule="evenodd"
+        d="M14,13h72c5.33333,0 8,2.66667 8,8v37c0,4.66667 -2.33333,7 -7,7l-12.90011,0c-4.18828,7.02241 -8.28879,13.5112 -9.09989,20c-9.33333,4 -19.33333,4 -30,0c-1.58408,-7.12837 -5.05015,-13.62942 -8.9076,-20h-13.0924c-4.66667,0 -7,-2.33333 -7,-7v-37c0,-5.33333 2.66667,-8 8,-8zM87,20h-74v25.5l45.45963,0c1.00642,-2.63137 3.55518,-4.5 6.54037,-4.5c3.86599,0 7,3.13401 7,7c0,3.86599 -3.13401,7 -7,7c-2.9852,0 -5.53395,-1.86863 -6.54037,-4.5l-45.45963,0v8.5h74zM39,73l4.44444,-8h-10.66667zM61,73l6.22222,-8h-10.66667zM50,85l9,-7l-9,-10l-9,10z"
+      />
+    </svg>
+  );

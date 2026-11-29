@@ -2,17 +2,17 @@
 :root,
 [data-theme="dark"] {
   /* Colors */
-  /* The one accent. Clear of the orange band the category presets own. */
-  --color-primary: #0b7972;
-  --color-primary-dark: #075450;
-  /* The accent on surfaces that are dark whatever the theme (over video). */
-  --color-accent-on-dark: #3ed0c2;
-  /* The accent has the same two jobs the semantic colours do. #0b7972 is tuned
-     to carry white, which makes it too dark to be read ON the app's grounds:
-     3.50:1 on --bg-primary down to 2.78:1 on --bg-quaternary. Anything drawing
-     the accent as text takes this instead. Found by sweeping the rendered app;
-     the player numbers in the clip list were the visible case. */
-  --color-accent-ink: #3ed0c2; /* 7.66:1 on --bg-quaternary */
+  /* Primary fills are neutral: paper on dark, ink on light. */
+  --color-primary: #f6f2ea;
+  --color-primary-dark: #e5dfd1; /* its hover face */
+  --on-primary: #1b1813; /* label on a primary fill */
+  /* The one accent marks the clip being cut and nothing else. Never white on orange. */
+  --color-accent: #ff964f;
+  --color-accent-hover: #ffad73;
+  --on-accent: #1b1813;
+  --color-accent-fill: color-mix(in srgb, var(--color-accent) 22%, transparent); /* marked region */
+  /* Selection and active states draw in the text colour, not the accent. */
+  --color-accent-ink: var(--text-primary);
   /* The workspace's vertical floors. These live together because the section
      floor is derived from the other two, and deriving it by hand one file away
      is how it goes stale: if the transport grows a control or a locale makes it
@@ -25,67 +25,57 @@
   /* Independent of --video-min-height despite matching it today: this is how
      far the clip list may be squeezed, not how tall the film must be. */
   --bottom-panel-min-height: 140px;
-  /* Semantic colour comes in two jobs, because one hex cannot do both. A fill
-     carries white text and needs 4.5:1 against white. A mark drawn as text or
-     as a border sits on the app's own grounds and needs 4.5:1 against those,
-     which pushes it the opposite way. Holding them in one token is what left
-     white on #f44336 at 3.68:1 and #ff9800 text at 1.63:1 on light paper.
-     The -ink values are measured against --bg-quaternary, the lightest ground
-     in the dark theme and the darkest in the light one. The dark figures rose
-     when the grounds went graphite; they are recorded, not retuned, because
-     brighter than the bar is not a defect. */
-  --color-danger: #d32f2f; /* white reads 4.98:1 */
-  --color-danger-dark: #c62828; /* its hover face, 5.62:1 */
-  --color-danger-ink: #ef9a9a; /* 6.79:1 on --bg-quaternary */
+  /* Semantic colour has two jobs. A fill carries white text; an -ink value is
+     drawn as text or a border on the app's own grounds. Red only for what destroys. */
+  --color-danger: #d32f2f;
+  --color-danger-dark: #c62828; /* its hover face */
+  --color-danger-ink: #ef9a9a;
   --color-success: #2e7d32;
   --color-success-rgb: 46, 125, 50;
   --color-success-dark: #1b5e20;
   --color-warning: #ff9800; /* border and rail only, never behind text */
-  --color-warning-ink: #ffb74d; /* 8.45:1 on --bg-quaternary */
+  --color-warning-ink: #ffb74d;
   --color-info: #2196f3; /* border and rail only, never behind text */
-  --color-info-ink: #4fc3f7; /* 7.30:1 on --bg-quaternary */
+  --color-info-ink: #4fc3f7;
 
-  /* Progress and scrub tracks. --bg-tertiary reads 1.38:1 against the
-     transport row and 1.14:1 against a stats card, both under the 3.0 bar for
-     identifying a control. The transport draws it as a fill, the stats bars as
-     a 1px outline; either way this is the value that states a track's extent. */
-  --track: #7a7386; /* 3.79:1 on --bg-secondary */
+  /* Progress and scrub tracks, the strong rule. */
+  --track: #4a443a;
 
-  /* Background Colors. Graphite with a faint plum cast, from plan 027's
-     direction, so the app's dark is not a blue-black and not the site's paper
-     inverted. Four grounds: the app, the chrome that holds controls, the wells
-     inside those controls, and the lightest surface, which is the one every
-     ink value below is measured against.
-     --bg-quaternary is derived rather than given: the direction names three
-     grounds and two rule weights, and the fourth ground is the worst case for
-     contrast, so it could not be guessed. #2a2733 is the lightest value that
-     still lets --text-secondary clear 4.5:1, at 5.75. */
-  --bg-main: #151319;
+  /* Grounds: ink. Surround is the video well, which stays ink in both themes;
+     raised holds row hover, popovers and modals; raised-2 the selected row and
+     control hover. */
+  --bg-main: #1b1813;
+  --bg-surround: #12100d;
   --bg-black: #000; /* cinema backdrop, theme-independent (Present mode) */
-  --bg-primary: #151319;
-  --bg-secondary: #1c1a21;
-  --bg-tertiary: #232028;
-  --bg-quaternary: #2a2733;
-  --bg-overlay: rgba(0, 0, 0, 0.75);
-  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-primary: #1b1813;
+  --bg-secondary: #1b1813;
+  --bg-tertiary: #23201a;
+  --bg-quaternary: #2c2821;
+  --bg-overlay: rgba(0, 0, 0, 0.6); /* scrim */
+  --bg-hover: rgba(246, 242, 234, 0.05);
 
-  /* Border Colors */
-  --border-color: #2c2834;
-  --border-color-light: #443e51;
-  --border-color-hover: #56506a;
+  /* Border Colors: hair for hairlines and inputs, rule for the strong rule. */
+  --border-color: #37322a;
+  --border-color-light: #37322a;
+  --border-color-hover: #4a443a;
 
-  /* Text Colors. tx, tx-2 and tx-3 from the direction, except that its tx-3
-     #756d83 does not clear AA on the grounds it was drawn for: 3.26:1 on
-     --bg-tertiary and 2.97:1 on --bg-quaternary. --text-tertiary is #9a93ab,
-     the nearest value on the same hue that clears 4.5 everywhere (4.97 on the
-     worst ground). #756d83 survives as --text-muted, which marks disabled
-     controls rather than carrying text anyone has to read. */
-  --text-primary: #ede9f2;
-  --text-secondary: #a79fb4;
-  --text-tertiary: #9a93ab;
-  --text-muted: #756d83;
+  /* Text Colors: text, text-2, and muted for micro-labels, placeholders and counts. */
+  --text-primary: #f6f2ea;
+  --text-secondary: #bfb39c;
+  --text-tertiary: #a39880;
+  --text-muted: #a39880;
   --text-contrast: #000;
   --text-white: #ffffff;
+
+  /* For surfaces that are black or ink whatever the theme: Present, thumbnail
+     badges, the empty video well. */
+  --on-black-text: #f6f2ea;
+  --on-black-text-2: #bfb39c;
+  --on-black-accent: #ff964f; /* Present playback only */
+  --on-black-rule: #4a443a;
+  --on-black-knot: #5c5648;
+  --on-black-hover: #2c2821;
+  --on-category-ink: #1b1813; /* text on a filled category chip */
 
   /* Spacing */
   --spacing-xs: 0.25rem;
@@ -104,13 +94,14 @@
   --radius-lg: 1px;
   --radius-round: 100000px;
 
-  /* Font Sizes */
-  --font-size-2xs: 0.7rem;
-  --font-size-xs: 0.8rem;
-  --font-size-sm: 0.9rem;
-  --font-size-md: 1rem;
-  --font-size-lg: 1.2rem;
-  --font-size-xl: 1.5rem;
+  /* Font Sizes: the app scale (micro-label, small, body, clip title, panel
+     heading, modal title). */
+  --font-size-2xs: 11px;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 18px;
+  --font-size-xl: 22px;
 
   /* Line Heights */
   --line-height-tight: 1.2;
@@ -122,9 +113,18 @@
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
+  /* Space Grotesk headings; Greek falls back to Plex Sans at 600. */
+  --font-weight-display: 700;
+
+  /* Motion: 120ms hover and press, 200ms popovers and modals, 240ms panels
+     and toasts. */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-quick: 120ms;
+  --t-pop: 200ms;
+  --t-panel: 240ms;
 
   /* Transitions */
-  --transition-fast: 0.2s;
+  --transition-fast: 120ms;
   --transition-medium: 0.3s;
   --transition-normal: 0.3s;
   --transition-slow: 0.4s;
@@ -155,9 +155,9 @@
   --video-controls-height: 80px;
 
   /* Form Element Heights */
-  --input-height: 36px;
-  --button-height: 36px;
-  --input-padding: var(--spacing-sm) var(--spacing-md);
+  --input-height: 30px;
+  --button-height: 32px;
+  --input-padding: 0 var(--spacing-md);
   /* Load-bearing: a modal's scrolling body uses this as its vertical padding,
      and a sticky footer inside it cancels exactly this much to sit flush. */
   --modal-body-padding-y: var(--spacing-lg);
@@ -173,63 +173,65 @@
      Worth knowing when testing: an Electron window that does not hold OS focus
      matches no :focus-visible at all, so the ring reads as missing when the
      window is simply not focused. */
-  --focus-ring-color: var(--color-accent-on-dark);
+  --focus-ring-color: var(--text-primary);
   --focus-ring-width: 2px;
-  --focus-ring-within: 0 0 0 2px var(--color-primary);
+  --focus-ring-within: 0 0 0 2px var(--text-primary);
 
   /* Typefaces. Plex Sans carries interface text, not Space Grotesk, which has
-     no Greek and el.json needs it. Space Grotesk is display only. */
-  --font-display: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
+     no Greek and el.json needs it. Space Grotesk is display only. Plex Mono
+     has no Greek either, so Greek letters in mono text fall back to Plex Sans. */
+  --font-display: "Space Grotesk Variable", "Space Grotesk", "IBM Plex Sans Variable", system-ui, sans-serif;
   --font-body: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", "Monaco", "Menlo", "Ubuntu Mono", monospace;
+  --font-mono: "IBM Plex Mono", "IBM Plex Sans Variable", "Menlo", "Consolas", monospace;
+}
+
+:root:lang(el) {
+  --font-weight-display: 600;
 }
 
 /* Light theme */
 [data-theme="light"] {
   /* Colors */
-  /* On paper the ring takes the accent itself; the bright face is for dark
-     grounds only. */
-  --focus-ring-color: var(--color-primary);
+  /* Primary fills are ink on paper; the accent turns rust, which carries white. */
+  --color-primary: #1b1813;
+  --color-primary-dark: #3b372e;
+  --on-primary: #f6f2ea;
+  --color-accent: #ad430d;
+  --color-accent-hover: #8e360a;
+  --on-accent: #ffffff;
 
-  /* --color-primary carries over from :root unchanged: white reads 5.26:1 on it
-     in either theme, so the accent needs no light-theme face. */
+  --track: #bfb39c;
 
-  --track: #868686; /* 3.34:1 on --bg-secondary */
-
-  /* The fills carry over; only the inks flip, because paper moves them the
-     other way. Measured against --bg-quaternary #e0e0e0. */
-  --color-accent-ink: #075450; /* 6.03:1 on --bg-quaternary */
-  --color-danger-ink: #b3261e; /* 4.95:1 */
-  --color-warning-ink: #a04100; /* 4.89:1 */
-  --color-info-ink: #1257a8; /* 5.38:1 */
+  /* Only the inks flip, because paper moves them the other way. */
+  --color-danger-ink: #b3261e;
+  --color-warning-ink: #a04100;
+  --color-info-ink: #1257a8;
 
   --color-success: #1b5e20;
   --color-success-rgb: 27, 94, 32;
   --color-success-dark: #14481a;
 
-  /* Background Colors */
-  --bg-main: #ffffff;
-  --bg-primary: #ffffff;
-  --bg-secondary: #f5f5f5;
-  --bg-tertiary: #eeeeee;
-  --bg-quaternary: #e0e0e0;
-  --bg-overlay: rgba(255, 255, 255, 0.95);
-  --bg-hover: rgba(0, 0, 0, 0.05);
+  /* Grounds: paper. The video well stays ink. */
+  --bg-main: #f6f2ea;
+  --bg-surround: #1b1813;
+  --bg-primary: #f6f2ea;
+  --bg-secondary: #f6f2ea;
+  --bg-tertiary: #ede7db;
+  --bg-quaternary: #e5dfd1;
+  --bg-overlay: rgba(27, 24, 19, 0.45); /* scrim */
+  --bg-hover: rgba(27, 24, 19, 0.05);
 
   /* Border Colors */
-  --border-color: #d0d0d0;
-  --border-color-light: #e0e0e0;
-  --border-color-hover: #b0b0b0;
+  --border-color: #ded5c4;
+  --border-color-light: #ded5c4;
+  --border-color-hover: #bfb39c;
 
-  /* Text Colors */
-  --text-primary: #212121;
-  --text-secondary: #616161;
-  /* #757575 was the Material step and does not clear AA on this theme's own
-     grounds: 4.23:1 on --bg-secondary, 3.97:1 on --bg-tertiary, 3.49:1 on
-     --bg-quaternary. Found by sweeping the rendered app, not by reading the
-     file. #5f5f5f clears everywhere, worst case 4.84 on --bg-quaternary. */
-  --text-tertiary: #5f5f5f;
-  --text-muted: #9e9e9e;
+  /* Text Colors. --text-muted is for non-text marks only; meta text takes
+     --text-tertiary, which is text-2 on paper. */
+  --text-primary: #1b1813;
+  --text-secondary: #5c5648;
+  --text-tertiary: #5c5648;
+  --text-muted: #8b8272;
   --text-contrast: #ffffff;
   --text-white: #ffffff;
 

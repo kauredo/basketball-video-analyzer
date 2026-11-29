@@ -4,7 +4,7 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  background: var(--bg-main);
+  background: var(--bg-surround);
   position: relative;
   height: 100%;
   overflow: hidden;
@@ -17,7 +17,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: var(--bg-main);
+  background: var(--bg-surround);
   overflow: hidden;
   /* The film never gets squeezed to nothing. With min-height: 0 the control
      block could take the whole section and leave the video at 0px, which is
@@ -33,6 +33,7 @@
   flex: 1;
   min-height: 0;
   object-fit: contain;
+  background: var(--bg-surround);
 }
 
 /* Hide default HTML5 video controls */
@@ -43,12 +44,11 @@
 }
 
 .videoControls {
-  background: var(--bg-overlay);
+  background: var(--bg-primary);
   padding: var(--spacing-md);
   width: 100%;
   z-index: var(--z-dropdown);
-  backdrop-filter: blur(8px);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--border-color);
 }
 
 .controlsSection {
@@ -80,7 +80,7 @@
   top: 0;
   left: 0;
   height: 100%;
-  background: var(--color-primary);
+  background: var(--text-tertiary);
   border-radius: inherit;
   pointer-events: none;
 }
@@ -89,7 +89,7 @@
   position: absolute;
   top: 0;
   height: 100%;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--color-accent-fill);
   pointer-events: none;
 }
 
@@ -112,12 +112,9 @@
   transition: all var(--transition-fast);
 }
 
-.markIn {
-  background: var(--color-primary);
-}
-
+.markIn,
 .markOut {
-  background: var(--color-primary-dark);
+  background: var(--color-accent);
 }
 
 .annotationMarker {
@@ -130,7 +127,7 @@
   align-items: center;
   justify-content: center;
   background: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
   border-radius: var(--radius-round);
   font-size: 9px;
   cursor: pointer;
@@ -166,6 +163,7 @@
   right: auto;
   left: -7px;
   background: var(--color-primary-dark);
+  color: var(--on-primary);
 }
 
 /* A drawing with its own timing keeps the badge showing so it stands out. */
@@ -302,28 +300,30 @@
 }
 
 .markInBtn {
-  background: var(--color-primary);
-  color: var(--text-white);
+  background: transparent;
+  border: 1px solid var(--color-accent);
+  color: var(--color-accent);
+}
+
+.markInBtn:hover:not(:disabled) {
+  background: var(--bg-quaternary);
 }
 
 .markOutBtn {
-  background: var(--color-primary-dark);
-  color: var(--text-white);
+  background: var(--color-accent);
+  color: var(--on-accent);
+}
+
+.markOutBtn:hover:not(:disabled) {
+  background: var(--color-accent-hover);
 }
 
 .clearMarksBtn {
   background: var(--bg-quaternary);
 }
 
-.markBtn:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-hover);
-  filter: brightness(1.1);
-}
-
 .markBtn:active:not(:disabled) {
-  transform: translateY(0);
-  box-shadow: var(--shadow-sm);
+  transform: translateY(1px);
 }
 
 .markBtn:disabled {
@@ -442,12 +442,12 @@
 .drawButtonActive {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .drawButtonActive:hover {
   background: var(--color-primary-dark);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .speedValue {
@@ -512,7 +512,7 @@
 
 .activeSpeed {
   background: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .activeSpeed:hover {
@@ -528,6 +528,8 @@
   padding: var(--spacing-xl);
   gap: var(--spacing-lg);
   height: 100%;
+  background: var(--bg-surround);
+  color: var(--on-black-text);
 }
 
 .placeholderContent {
@@ -535,6 +537,10 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
+}
+
+.placeholderContent p {
+  color: var(--on-black-text-2);
 }
 
 .locateButton {
@@ -545,9 +551,10 @@
   height: var(--button-height);
   padding: 0 var(--spacing-lg);
   background: var(--color-primary);
-  border: 1px solid transparent;
+  /* It sits on the ink well, where the light theme's ink fill needs an edge. */
+  border: 1px solid var(--on-black-rule);
   border-radius: var(--radius-md);
-  color: var(--text-white);
+  color: var(--on-primary);
   font-family: inherit;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
@@ -565,10 +572,9 @@
 }
 
 .placeholderTips {
-  background: var(--bg-tertiary);
   padding: var(--spacing-md);
   border-radius: var(--radius-lg);
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--on-black-rule);
 }
 
 .placeholderTips ul {
@@ -584,17 +590,16 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  color: var(--text-secondary);
+  color: var(--on-black-text-2);
   font-size: var(--font-size-sm);
 }
 
 .placeholderTips kbd {
-  background: var(--bg-quaternary);
   padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: var(--radius-sm);
   font-size: var(--font-size-xs);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color-light);
+  color: var(--on-black-text);
+  border: 1px solid var(--on-black-rule);
   box-shadow: var(--shadow-sm);
 }
 
@@ -669,7 +674,7 @@
 .timeSearchButton {
   background: var(--color-primary);
   border: none;
-  color: var(--text-white);
+  color: var(--on-primary);
   padding: var(--spacing-xs);
   border-radius: var(--radius-sm);
   cursor: pointer;

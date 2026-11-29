@@ -177,7 +177,7 @@
   padding: 0 var(--spacing-lg);
   background: var(--color-primary);
   border: none;
-  color: var(--text-white);
+  color: var(--on-primary);
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);

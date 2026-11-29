@@ -204,7 +204,7 @@
 .primaryButton {
   background: var(--color-primary);
   border: 1px solid transparent;
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .primaryButton:hover:not(:disabled) {

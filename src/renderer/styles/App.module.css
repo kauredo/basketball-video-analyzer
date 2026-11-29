@@ -27,6 +27,7 @@
 .title {
   color: var(--text-primary);
   font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
 }
 
 .mainContent {
@@ -46,7 +47,7 @@
 
 .videoContainer {
   flex: 1;
-  background: var(--bg-main);
+  background: var(--bg-surround);
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -56,7 +57,7 @@
 
 .videoSection {
   flex: 1;
-  background: var(--bg-main);
+  background: var(--bg-surround);
   display: flex;
   flex-direction: column;
   min-width: 300px;
@@ -77,6 +78,7 @@
   gap: var(--spacing-sm);
   padding: var(--spacing-xs) var(--spacing-sm);
   border-bottom: 1px solid var(--border-color);
+  background: var(--bg-primary);
 }
 
 .gamePicker select {
@@ -133,7 +135,7 @@
 
 /* Bottom Panel Styles */
 .bottomPanel {
-  background: var(--bg-secondary);
+  background: var(--bg-primary);
   border-top: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
@@ -222,10 +224,10 @@
 
 .sideResizeHandle:hover::after,
 .sideResizeHandle:active::after {
-  background: var(--text-white);
+  background: var(--on-primary);
   box-shadow:
-    0 -6px 0 var(--text-white),
-    0 6px 0 var(--text-white);
+    0 -6px 0 var(--on-primary),
+    0 6px 0 var(--on-primary);
 }
 
 .collapseButtonLeft {
@@ -311,10 +313,10 @@
 
 .resizeHandle:hover::after,
 .resizeHandle:active::after {
-  background: var(--text-white);
+  background: var(--on-primary);
   box-shadow:
-    -6px 0 0 var(--text-white),
-    6px 0 0 var(--text-white);
+    -6px 0 0 var(--on-primary),
+    6px 0 0 var(--on-primary);
 }
 
 /* Ensure smooth resizing */
@@ -417,7 +419,8 @@
   margin: 0;
   font-size: var(--font-size-lg);
   color: var(--text-primary);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
@@ -589,7 +592,7 @@
   gap: var(--spacing-sm);
   padding: var(--spacing-xs) var(--spacing-md);
   background: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
@@ -692,7 +695,7 @@
 
 .selectVideoBtn {
   background: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .selectVideoBtn:hover {
@@ -703,7 +706,7 @@
 .getStartedBtn {
   height: calc(var(--button-height) * 1.5);
   background: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
   padding: 0 var(--spacing-xl);
   border-radius: var(--radius-lg);
   font-size: var(--font-size-md);
@@ -774,25 +777,6 @@
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
   border-color: var(--border-color-hover);
-}
-
-.stepNumber {
-  width: 40px;
-  height: 40px;
-  background: var(--color-primary);
-  border-radius: var(--radius-round);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  box-shadow: var(--shadow-sm);
-}
-
-.stepNumber p {
-  margin: 0;
-  color: var(--text-primary);
-  font-weight: var(--font-weight-bold);
-  font-size: var(--font-size-lg);
 }
 
 .stepContent {

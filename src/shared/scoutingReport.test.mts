@@ -27,7 +27,7 @@ test("text from the project is escaped", () => {
 test("bars scale to the biggest count and colours must be hex", () => {
   const html = scoutingReportHtml(data, labels, null);
   assert.match(html, /width:100%;background:#B15F43/);
-  assert.match(html, /width:50%;background:#0b7972/);
+  assert.match(html, /width:50%;background:#7F7F7F/);
   assert.ok(!html.includes("javascript:"));
 });
 
