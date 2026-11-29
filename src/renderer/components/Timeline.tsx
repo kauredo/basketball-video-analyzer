@@ -2,20 +2,25 @@ import React, { useState, useMemo, useRef, useCallback, useEffect } from "react"
 import { useTranslation } from "react-i18next";
 import styles from "../styles/Timeline.module.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faClock,
-  faSearch,
-  faMagnifyingGlassMinus,
-  faMagnifyingGlassPlus,
-} from "@fortawesome/free-solid-svg-icons";
+import { faClock, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { useDismissableMenu } from "../hooks/useDismissableMenu";
-import { markedRegion } from "../utils/marking";
+import { useMarkZoom } from "../hooks/useMarkZoom";
+import { liveDuration, markedRegion } from "../utils/marking";
+import {
+  MAX_ZOOM,
+  MIN_ZOOM,
+  pxPerSecond,
+  rulerTicks,
+  visibleRange,
+  type Geometry,
+} from "../utils/timelineZoom";
 import { buildLanes } from "../utils/timelineLanes";
 import SelectField from "./SelectField";
 
 import { Clip, Category } from "../../types/global";
 import {
   categoryFamily,
+  categoryPath,
   categoryTree,
   clipInCategory,
   parseIds,
@@ -67,7 +72,6 @@ export const Timeline: React.FC<TimelineProps> = ({
   const [selectedClip, setSelectedClip] = useState<Clip | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState<number | null>(null);
-  const [zoomLevel, setZoomLevel] = useState(1);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const tree = useMemo(() => categoryTree(categories), [categories]);
@@ -91,9 +95,6 @@ export const Timeline: React.FC<TimelineProps> = ({
   const percentOf = (seconds: number): number =>
     videoDuration > 0 ? (seconds / videoDuration) * 100 : 0;
 
-  // Calculate timeline width based on zoom
-  const timelineWidth = `${zoomLevel * 100}%`;
-
   // One lane per category, empty ones included; blocks and counts follow the filter.
   const lanes = useMemo(
     () =>
@@ -113,32 +114,107 @@ export const Timeline: React.FC<TimelineProps> = ({
     width: `calc((100% - var(--lane-label)) * ${(percentOf(end) - percentOf(start)) / 100})`,
   });
 
-  // Ruler labels sit at their true times, so on a narrow track only every
-  // n-th mark gets one; ~52px fits "1:25:39" in Plex Mono 11.
-  const rulerTrackRef = useRef<HTMLDivElement>(null);
-  const [rulerWidth, setRulerWidth] = useState(0);
+  // Zoom geometry, measured at the moment of use: the side panel and the
+  // layout presets change the width.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const labelRef = useRef<HTMLDivElement>(null);
+  const measure = (): Geometry => ({
+    duration: videoDuration,
+    viewportPx: scrollRef.current?.clientWidth ?? 0,
+    labelPx: labelRef.current?.getBoundingClientRect().width ?? 0,
+  });
+  // The same widths in state, so the ruler and the overview follow a resize.
+  const [viewport, setViewport] = useState({ viewportPx: 0, labelPx: 0 });
+  const geometry: Geometry = { duration: videoDuration, ...viewport };
+  const { zoomLevel, autoZoom, zoomBy } = useMarkZoom({
+    markInTime,
+    markOutTime,
+    currentTime,
+    scrollRef,
+    measure,
+    geometry,
+  });
+  const timelineWidth = `${zoomLevel * 100}%`;
+  const zoomRef = useRef(zoomLevel);
+  zoomRef.current = zoomLevel;
+  const lastScrollRef = useRef(0);
+  const lastGeometryRef = useRef<Geometry | null>(null);
   useEffect(() => {
-    const el = rulerTrackRef.current;
+    const el = scrollRef.current;
     if (!el) return;
-    const observer = new ResizeObserver(([entry]) => setRulerWidth(entry.contentRect.width));
+    lastGeometryRef.current = null;
+    const observer = new ResizeObserver(() => {
+      const g = measure();
+      // A resize while zoomed keeps the same time at the left of the window.
+      const prev = lastGeometryRef.current;
+      if (prev && g.duration > 0 && prev.viewportPx !== g.viewportPx && zoomRef.current > MIN_ZOOM) {
+        const { start } = visibleRange(prev, zoomRef.current, lastScrollRef.current);
+        el.scrollLeft = start * pxPerSecond(g, zoomRef.current);
+      }
+      lastGeometryRef.current = g;
+      setViewport({ viewportPx: g.viewportPx, labelPx: g.labelPx });
+    });
     observer.observe(el);
     return () => observer.disconnect();
-  }, [listWidth]);
-  const markSpacing = rulerWidth / (10 * zoomLevel);
-  const labelEvery = markSpacing > 0 ? Math.max(1, Math.ceil(52 / markSpacing)) : 1;
+  }, [listWidth, videoDuration]);
+  const ticks = rulerTicks(geometry, zoomLevel);
+  const trackPx = zoomLevel * viewport.viewportPx - viewport.labelPx;
+  // ~52px fits "85:39" in Plex Mono 11; a label closer to the end would overflow the track.
+  const labelFits = (time: number) =>
+    videoDuration > 0 && ((videoDuration - time) / videoDuration) * trackPx >= 52;
+
+  // The overview's window follows the scroll through a ref, so scrolling does
+  // not re-render the timeline.
+  const overviewWindowRef = useRef<HTMLSpanElement>(null);
+  const overviewWindowStyle = (scrollLeft: number) => {
+    const shown = visibleRange(geometry, zoomLevel, scrollLeft);
+    return {
+      left: `${percentOf((shown.start + shown.end) / 2)}%`,
+      width: `max(12px, ${percentOf(shown.end) - percentOf(shown.start)}%)`,
+    };
+  };
+  const onTrackScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const scrollLeft = e.currentTarget.scrollLeft;
+    lastScrollRef.current = scrollLeft;
+    const win = overviewWindowRef.current;
+    if (win) Object.assign(win.style, overviewWindowStyle(scrollLeft));
+  };
+
+  const tickColors = useMemo(
+    () =>
+      new Map(
+        filteredClips.map(clip => {
+          const [id] = parseIds(clip.categories);
+          const color = id === undefined ? undefined : categoryPath(tree, id)?.category.color;
+          return [clip.id, color || DEFAULT_CATEGORY_COLOR];
+        })
+      ),
+    [filteredClips, tree]
+  );
+  const markDuration = liveDuration(markInTime, markOutTime, currentTime);
 
   const [legendOpen, setLegendOpen] = useState(false);
   const legendButtonRef = useRef<HTMLButtonElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
-  // Closed on the next task: the popover must still be mounted when its own
-  // Escape handler runs, or the key reaches VideoPlayer and clears the marks.
   const closeLegend = useCallback(() => {
     if (legendRef.current?.contains(document.activeElement)) {
       legendButtonRef.current?.focus();
     }
-    setTimeout(() => setLegendOpen(false));
+    setLegendOpen(false);
   }, []);
   useDismissableMenu(legendOpen, closeLegend, [legendButtonRef, legendRef]);
+  // While the legend is open Escape closes it and goes no further, wherever
+  // focus is: VideoPlayer's listener would otherwise clear the marks.
+  useEffect(() => {
+    if (!legendOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      closeLegend();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [legendOpen, closeLegend]);
   useEffect(() => {
     if (legendOpen) legendRef.current?.focus();
   }, [legendOpen]);
@@ -385,21 +461,54 @@ export const Timeline: React.FC<TimelineProps> = ({
         {listWidth !== "full" && (
         <div className={styles.timelinePanel}>
           <div className={styles.timelinePanelHeader}>
-            <div className={styles.zoomControls}>
-              <FontAwesomeIcon icon={faMagnifyingGlassMinus} className={styles.zoomIcon} />
-              <input
-                type="range"
-                min="1"
-                max="10"
-                step="0.1"
-                value={zoomLevel}
-                onChange={(e) => setZoomLevel(parseFloat(e.target.value))}
-                className={styles.zoomSlider}
-                title={t("app.video.zoomTimeline")}
-                aria-label={t("app.video.zoomTimeline")}
-              />
-              <FontAwesomeIcon icon={faMagnifyingGlassPlus} className={styles.zoomIcon} />
-              <span className={styles.zoomValue}>{Math.round(zoomLevel * 100)}%</span>
+            {zoomLevel > 1 && videoDuration > 0 && (
+              <div className={styles.overview} aria-hidden="true">
+                <span className={styles.overviewLabel}>{t("app.timeline.wholeGame")}</span>
+                <div className={styles.overviewStrip}>
+                  {filteredClips.map(clip => (
+                    <span
+                      key={clip.id}
+                      className={styles.overviewTick}
+                      style={{
+                        left: `${percentOf(clip.start_time)}%`,
+                        backgroundColor: tickColors.get(clip.id),
+                      }}
+                    />
+                  ))}
+                  <span
+                    ref={overviewWindowRef}
+                    className={styles.overviewWindow}
+                    style={overviewWindowStyle(lastScrollRef.current)}
+                  />
+                </div>
+              </div>
+            )}
+            <div
+              role="group"
+              aria-label={t("app.video.zoomTimeline")}
+              className={styles.zoomControls}
+            >
+              <button
+                type="button"
+                className={styles.zoomButton}
+                aria-label={t("app.timeline.zoomOut")}
+                disabled={zoomLevel <= MIN_ZOOM}
+                onClick={() => zoomBy(-1)}
+              >
+                −
+              </button>
+              <span className={styles.zoomValue} aria-live="polite">
+                {Number(zoomLevel.toFixed(1))}x
+              </span>
+              <button
+                type="button"
+                className={styles.zoomButton}
+                aria-label={t("app.timeline.zoomIn")}
+                disabled={zoomLevel >= MAX_ZOOM}
+                onClick={() => zoomBy(1)}
+              >
+                +
+              </button>
             </div>
             <span className={styles.headerDivider} aria-hidden="true" />
             <button
@@ -422,10 +531,6 @@ export const Timeline: React.FC<TimelineProps> = ({
                 tabIndex={-1}
                 aria-label={t("app.timeline.legendButton")}
                 className={styles.legendPopover}
-                onKeyDown={e => {
-                  // Escape closes the legend only; it must not also clear the marks.
-                  if (e.key === "Escape") e.stopPropagation();
-                }}
               >
                 <ul className={styles.legendList}>
                   <li>
@@ -458,34 +563,38 @@ export const Timeline: React.FC<TimelineProps> = ({
           </div>
 
           {/* Timeline Scroll Container */}
-          <div className={styles.timelineScrollContainer}>
+          <div
+            ref={scrollRef}
+            className={styles.timelineScrollContainer}
+            onScroll={onTrackScroll}
+          >
             <div className={styles.timelineContentWrapper} style={{ width: timelineWidth }}>
               {/* Ruler: a sticky cell over the label column, then the marks on the same track width as the lanes */}
               <div className={styles.timelineRuler}>
-                <div className={styles.rulerLabelCell} />
-                <div className={styles.rulerTrack} ref={rulerTrackRef}>
-                  {Array.from({ length: Math.ceil(11 * zoomLevel) }, (_, i) => {
-                    const time = (i / (10 * zoomLevel)) * videoDuration;
-                    if (time > videoDuration) return null;
-                    return (
-                      <div key={i} className={styles.rulerMark} style={{ left: `${percentOf(time)}%` }}>
-                        <div className={styles.rulerLine} />
-                        {i % labelEvery === 0 && (
-                          <span className={styles.rulerLabel}>{formatTime(time)}</span>
-                        )}
-                      </div>
-                    );
-                  })}
-                  {/* The ruler sticks over the lanes, so it repeats the region and playhead */}
-                  {region && videoDuration > 0 && (
+                <div className={styles.rulerLabelCell} ref={labelRef}>
+                  <span role="status" className={styles.zoomedLabel}>
+                    {autoZoom ? t("app.timeline.zoomedToMark") : ""}
+                  </span>
+                </div>
+                <div className={styles.rulerTrack}>
+                  {ticks.times.map(time => (
+                    <div key={time} className={styles.rulerMark} style={{ left: `${percentOf(time)}%` }}>
+                      <div className={styles.rulerLine} />
+                      {labelFits(time) && <span className={styles.rulerLabel}>{formatTime(time)}</span>}
+                    </div>
+                  ))}
+                  {/* The ruler sticks over the lanes, so it repeats the region (as the duration tab) and the playhead */}
+                  {region && markDuration !== null && videoDuration > 0 && (
                     <div
-                      className={styles.rulerRegion}
+                      className={styles.durationTab}
                       style={{
                         left: `${percentOf(region.start)}%`,
                         width: `${percentOf(region.end) - percentOf(region.start)}%`,
                       }}
                       aria-hidden="true"
-                    />
+                    >
+                      {formatDuration(markDuration)}
+                    </div>
                   )}
                   {videoDuration > 0 && (
                     <div
