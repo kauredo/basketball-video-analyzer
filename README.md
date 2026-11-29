@@ -1,6 +1,6 @@
 # 🏀 Basketball Video Analyzer
 
-**Professional video analysis tool for basketball coaches and teams**
+**Free, open-source video analysis for basketball coaches, on Windows, macOS and Linux**
 
 ![Version](https://img.shields.io/github/v/release/kauredo/basketball-video-analyzer)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg)
@@ -10,7 +10,7 @@ A powerful desktop application designed specifically for basketball coaches and 
 
 **Website & downloads:** [basketballvideoanalyzer.com](https://basketballvideoanalyzer.com) — free basketball video breakdown software for coaches, with guides on film breakdown, scouting, and using it as a free Hudl alternative.
 
-![App Screenshot](screenshot.png)
+![The app's workspace: the game video with Mark In and Mark Out, a timeline lane per category, and the clip library](screenshot.png)
 
 ## 📥 Installation
 
@@ -21,6 +21,7 @@ A powerful desktop application designed specifically for basketball coaches and 
 #### macOS
 
 - **[Download BasketballVideoAnalyzer.dmg](https://github.com/kauredo/basketball-video-analyzer/releases/latest/download/BasketballVideoAnalyzer.dmg)** (macOS 11+, Apple Silicon)
+- **[Download BasketballVideoAnalyzer-x64.dmg](https://github.com/kauredo/basketball-video-analyzer/releases/latest/download/BasketballVideoAnalyzer-x64.dmg)** (macOS 11+, Intel)
 - Open the .dmg and drag the app to Applications
 - Builds are signed with a Developer ID certificate and notarized by Apple, so it opens with a double-click. No Gatekeeper workaround needed.
 
@@ -34,23 +35,25 @@ A powerful desktop application designed specifically for basketball coaches and 
 
 Open the [latest release](https://github.com/kauredo/basketball-video-analyzer/releases/latest) and download the package for your distro from the Assets list, then install:
 
-**Ubuntu / Debian** (`.deb`):
+**Ubuntu / Debian** (`.deb`, `amd64` or `arm64`):
 
 ```bash
 sudo dpkg -i basketball-video-analyzer_*_amd64.deb
 ```
 
-**Red Hat / Fedora** (`.rpm`):
+**Red Hat / Fedora** (`.rpm`, `x86_64` or `arm64`):
 
 ```bash
 sudo rpm -i basketball-video-analyzer-*.x86_64.rpm
 ```
 
+On an ARM machine, use the `arm64` file instead.
+
 ### 💻 System Requirements
 
 #### Minimum Requirements
 
-- **OS**: Windows 10, macOS 11 (Apple Silicon), or Ubuntu 18.04+
+- **OS**: Windows 10, macOS 11 (Apple Silicon or Intel), or Ubuntu 18.04+
 - **RAM**: 4GB minimum, 8GB recommended
 - **Storage**: 2GB free space (plus space for video clips)
 - **CPU**: Intel i5 or AMD equivalent
@@ -78,7 +81,7 @@ This app solves the common problem of **creating organized video libraries for t
 - ✅ Build hierarchical category systems (parent categories with subcategories)
 - ✅ Save category structures as reusable presets across projects
 - ✅ Cut specific plays and automatically organize them in project folders
-- ✅ **Jump to specific times** using HH:MM:SS search (new feature!)
+- ✅ **Jump to specific times** using HH:MM:SS search
 - ✅ Export organized clip libraries to share with teams, players, or staff
 - ✅ Maintain consistent video analysis workflows throughout the season
 
@@ -88,7 +91,7 @@ Perfect for building "Opponent Scouting" projects with reusable category presets
 
 ### 🎬 Advanced Video Cutting
 
-- **Simple Mark & Cut**: Use `I` and `O` keys to mark in/out points during video playback
+- **Simple Mark & Cut**: Use `Z` and `M` to mark in and out points during playback (both keys can be changed in Settings)
 - **Time Search**: Jump to specific moments using HH:MM:SS format (e.g., 1:23:45, 12:30, or just 150 seconds)
 - **Real Video Files**: Creates actual MP4 clips using FFmpeg (not just timestamps)
 - **Precise Control**: Frame-by-frame navigation and comprehensive keyboard shortcuts
