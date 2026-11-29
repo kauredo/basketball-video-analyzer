@@ -196,22 +196,6 @@
   border-color: var(--border-color-hover);
 }
 
-/* Progress Bar */
-.progressBar {
-  width: 100%;
-  height: 8px;
-  background: var(--bg-tertiary);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm) inset;
-}
-
-.progressFill {
-  height: 100%;
-  background: var(--color-primary);
-  transition: width var(--transition-normal) ease;
-}
-
 /* Icon Utilities */
 .icon {
   display: inline-flex;

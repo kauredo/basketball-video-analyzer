@@ -653,33 +653,6 @@
   color: var(--text-primary);
 }
 
-.updateProgress {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-xs) var(--spacing-md);
-  background: var(--color-primary);
-  color: var(--on-primary);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .updateProgress {
-    animation: pulse 2s ease-in-out infinite;
-  }
-
-  @keyframes pulse {
-    0%, 100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.8;
-    }
-  }
-}
-
 .btn {
   height: var(--button-height);
   display: inline-flex;
