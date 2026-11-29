@@ -78,7 +78,7 @@
 }
 
 .projectButton:hover .chevron {
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .projectMeta {

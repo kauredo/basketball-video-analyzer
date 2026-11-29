@@ -200,7 +200,7 @@
 .segmentOn {
   background: var(--bg-quaternary);
   color: var(--text-primary);
-  box-shadow: inset 0 0 0 1px var(--border-color-hover), inset 0 -2px 0 var(--color-accent-ink);
+  box-shadow: inset 0 0 0 1px var(--border-color-hover), inset 0 -2px 0 var(--text-primary);
 }
 
 /* Clips Table */
@@ -251,11 +251,11 @@
    barely shows as a tint on the dark grounds. The bar sits on the first cell
    because a collapsed-border row does not paint its own shadow. */
 .clipsTableElement tbody tr.selected {
-  background: color-mix(in srgb, var(--color-accent-ink) 16%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
 }
 
 .clipsTableElement tbody tr.selected td:first-child {
-  box-shadow: inset 3px 0 0 var(--color-accent-ink);
+  box-shadow: inset 3px 0 0 var(--text-primary);
 }
 
 /* Room for that bar, so it does not touch the clip number. */

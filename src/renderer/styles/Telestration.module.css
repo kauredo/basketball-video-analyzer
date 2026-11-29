@@ -176,7 +176,7 @@
 }
 
 .saveBtn {
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .saveBtn:hover:not(:disabled) {

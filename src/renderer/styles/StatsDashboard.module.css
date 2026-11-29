@@ -24,7 +24,7 @@
 }
 
 .summaryIcon {
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
   font-size: var(--font-size-lg);
   margin-bottom: 4px;
 }
@@ -205,7 +205,7 @@
 }
 
 .tabActive {
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
   border-bottom-color: var(--color-primary);
 }
 
@@ -489,7 +489,7 @@
   background: var(--bg-quaternary);
   color: var(--text-primary);
   border: 1px solid var(--border-color-hover);
-  border-bottom: 2px solid var(--color-accent-ink);
+  border-bottom: 2px solid var(--text-primary);
 }
 
 .detailSegments {
@@ -593,7 +593,7 @@
 .detailRowCurrent,
 .detailRowCurrent:hover {
   background: var(--bg-quaternary);
-  border-left-color: var(--color-accent-ink);
+  border-left-color: var(--text-primary);
 }
 
 .detailRowCurrent .detailRowTitle {
@@ -620,7 +620,7 @@
 
 .detailRowPlaying {
   font-size: var(--font-size-xs);
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .detailIconButton:focus-visible,

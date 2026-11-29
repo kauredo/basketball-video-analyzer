@@ -88,7 +88,7 @@
 
 .loading svg {
   font-size: 2rem;
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .createNewSection {
@@ -123,7 +123,7 @@
 
 .createNewBtn svg {
   font-size: 2rem;
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .createNewBtn h3 {
@@ -341,7 +341,7 @@
 }
 
 .metaItem svg {
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .projectActions {

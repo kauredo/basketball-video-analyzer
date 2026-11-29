@@ -2,7 +2,7 @@
 :root,
 [data-theme="dark"] {
   /* Colors */
-  /* Primary fills are neutral: paper on dark, ink on light. */
+  /* --color-primary is the strong neutral fill (paper on ink, ink on paper); --color-accent is reserved for the clip being cut. */
   --color-primary: #f6f2ea;
   --color-primary-dark: #e5dfd1; /* its hover face */
   --on-primary: #1b1813; /* label on a primary fill */
@@ -11,8 +11,6 @@
   --color-accent-hover: #ffad73;
   --on-accent: #1b1813;
   --color-accent-fill: color-mix(in srgb, var(--color-accent) 22%, transparent); /* marked region */
-  /* Selection and active states draw in the text colour, not the accent. */
-  --color-accent-ink: var(--text-primary);
   /* The workspace's vertical floors. These live together because the section
      floor is derived from the other two, and deriving it by hand one file away
      is how it goes stale: if the transport grows a control or a locale makes it
@@ -47,8 +45,8 @@
   --bg-main: #1b1813;
   --bg-surround: #12100d;
   --bg-black: #000; /* cinema backdrop, theme-independent (Present mode) */
-  --bg-primary: #1b1813;
-  --bg-secondary: #1b1813;
+  --bg-primary: var(--bg-main);
+  --bg-secondary: var(--bg-main);
   --bg-tertiary: #23201a;
   --bg-quaternary: #2c2821;
   --bg-overlay: rgba(0, 0, 0, 0.6); /* scrim */
@@ -56,15 +54,14 @@
 
   /* Border Colors: hair for hairlines and inputs, rule for the strong rule. */
   --border-color: #37322a;
-  --border-color-light: #37322a;
+  --border-color-light: var(--border-color);
   --border-color-hover: #4a443a;
 
   /* Text Colors: text, text-2, and muted for micro-labels, placeholders and counts. */
   --text-primary: #f6f2ea;
   --text-secondary: #bfb39c;
   --text-tertiary: #a39880;
-  --text-muted: #a39880;
-  --text-contrast: #000;
+  --text-muted: var(--text-tertiary);
   --text-white: #ffffff;
 
   /* For surfaces that are black or ink whatever the theme: Present, thumbnail
@@ -214,8 +211,8 @@
   /* Grounds: paper. The video well stays ink. */
   --bg-main: #f6f2ea;
   --bg-surround: #1b1813;
-  --bg-primary: #f6f2ea;
-  --bg-secondary: #f6f2ea;
+  --bg-primary: var(--bg-main);
+  --bg-secondary: var(--bg-main);
   --bg-tertiary: #ede7db;
   --bg-quaternary: #e5dfd1;
   --bg-overlay: rgba(27, 24, 19, 0.45); /* scrim */
@@ -223,16 +220,15 @@
 
   /* Border Colors */
   --border-color: #ded5c4;
-  --border-color-light: #ded5c4;
+  --border-color-light: var(--border-color);
   --border-color-hover: #bfb39c;
 
   /* Text Colors. --text-muted is for non-text marks only; meta text takes
      --text-tertiary, which is text-2 on paper. */
   --text-primary: #1b1813;
   --text-secondary: #5c5648;
-  --text-tertiary: #5c5648;
+  --text-tertiary: var(--text-secondary);
   --text-muted: #8b8272;
-  --text-contrast: #ffffff;
   --text-white: #ffffff;
 
   /* Shadows */

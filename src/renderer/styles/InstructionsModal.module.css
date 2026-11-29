@@ -39,7 +39,7 @@
 
 .modalHeader h2 {
   margin: 0;
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
   font-size: var(--font-size-xl);
   font-family: var(--font-display);
   font-weight: var(--font-weight-display);
