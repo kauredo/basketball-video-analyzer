@@ -247,7 +247,7 @@
 
 .addNoteButton {
   display: block;
-  color: var(--text-muted);
+  color: var(--text-tertiary);
   font-size: var(--font-size-xs);
   opacity: 0;
 }

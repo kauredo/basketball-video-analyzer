@@ -310,7 +310,7 @@
 .courtHint {
   margin: 0;
   font-size: var(--font-size-sm);
-  color: var(--text-muted);
+  color: var(--text-tertiary);
 }
 
 /* Legend row above the court */
