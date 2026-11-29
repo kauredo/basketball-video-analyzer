@@ -44,7 +44,7 @@ import { FeedbackModal } from "./components/FeedbackModal";
 import { StatsDashboard } from "./components/StatsDashboard";
 import { PlayerManager } from "./components/PlayerManager";
 import { ConvertProgress } from "./components/ConvertProgress";
-import Chevron from "./components/Chevron";
+import { GameBand } from "./components/GameBand";
 import { Clip, Category } from "../types/global";
 import { useFocusTrap } from "./hooks/useFocusTrap";
 import { useToastContext } from "./contexts/ToastContext";
@@ -936,29 +936,13 @@ export const App: React.FC = () => {
           <div className={styles.videoContainer}>
             <div className={styles.videoSection}>
               {currentProject && (
-                <div className={styles.gameBand}>
-                  <label htmlFor="project-game">{t("app.projects.gameRecording")}</label>
-                  <span className={styles.gameSelect}>
-                    <select
-                      id="project-game"
-                      disabled={isLoading}
-                      value={activeRecording?.id ?? ""}
-                      onChange={(event) => {
-                        const recording = recordings.find(video => video.id === Number(event.target.value));
-                        if (recording) void switchRecording(recording);
-                      }}
-                    >
-                      {recordings.map(video => <option key={video.id} value={video.id}>{video.video_name}</option>)}
-                    </select>
-                    <Chevron className={styles.gameChevron} />
-                  </span>
-                  <button type="button" className={styles.addGameBtn} onClick={handleAddRecording} disabled={isLoading}>
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                    {t("app.projects.addGame")}
-                  </button>
-                </div>
+                <GameBand
+                  recordings={recordings}
+                  activeId={activeRecording?.id}
+                  disabled={isLoading}
+                  onSwitch={(recording) => void switchRecording(recording)}
+                  onAdd={handleAddRecording}
+                />
               )}
               <VideoPlayer
                 key={`${currentProject?.id}:${videoPath}:${playerReload}`}

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { ClipStatus } from "../../types/global";
 import { CLIP_STATUSES, STATUS_GLYPH, statusLabelKey } from "../utils/constants";
-import Chevron from "./Chevron";
+import SelectField from "./SelectField";
 import styles from "../styles/StatusControl.module.css";
 
 interface StatusControlProps {
@@ -14,27 +14,28 @@ interface StatusControlProps {
 export function StatusControl({ status, onChange, label }: StatusControlProps) {
   const { t } = useTranslation();
   return (
-    <span className={`${styles.statusControl} ${status === "cut" ? styles.discard : ""}`}>
-      {status && (
-        <span className={styles.glyph} aria-hidden="true">
-          {STATUS_GLYPH[status]}
-        </span>
-      )}
-      <select
-        className={styles.select}
-        value={status ?? ""}
-        aria-label={label}
-        onChange={(event) => onChange((event.target.value as ClipStatus) || null)}
-      >
-        <option value="">{t("app.clips.table.statusNone")}</option>
-        {CLIP_STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {t(statusLabelKey(s))}
-          </option>
-        ))}
-      </select>
-      <Chevron className={styles.chevron} />
-    </span>
+    <SelectField
+      wrapClassName={`${styles.statusControl} ${status === "cut" ? styles.discard : ""}`}
+      chevronClassName={styles.chevron}
+      before={
+        status && (
+          <span className={styles.glyph} aria-hidden="true">
+            {STATUS_GLYPH[status]}
+          </span>
+        )
+      }
+      className={styles.select}
+      value={status ?? ""}
+      aria-label={label}
+      onChange={(event) => onChange((event.target.value as ClipStatus) || null)}
+    >
+      <option value="">{t("app.clips.table.statusNone")}</option>
+      {CLIP_STATUSES.map((s) => (
+        <option key={s} value={s}>
+          {t(statusLabelKey(s))}
+        </option>
+      ))}
+    </SelectField>
   );
 }
 
