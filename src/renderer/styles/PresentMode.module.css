@@ -248,6 +248,10 @@
       background var(--t-quick) var(--ease);
   }
 
+  .stage {
+    transition: width var(--t-pop) var(--ease);
+  }
+
   /* Clip change: fade to black, swap at black, fade back. */
   .frame,
   .captionLine,
@@ -262,7 +266,18 @@
   }
 }
 
-/* Idle: controls, switch, exit and cursor fade; picture, progress and caption stay. */
+/* Idle: the caption band steps aside and the picture takes its room (46px is
+   the top padding plus the progress bar). Keyboard focus in the caption brings
+   it back. */
+.presentMode[data-idle]:not(:has(.caption :focus-visible)) .stage {
+  width: min(94vw, calc((95vh - 46px) * 16 / 9));
+}
+
+.presentMode[data-idle]:not(:has(.caption :focus-visible)) .caption {
+  display: none;
+}
+
+/* Idle: controls, switch, exit and cursor fade. */
 .presentMode[data-idle] .controls,
 .presentMode[data-idle] .switch,
 .presentMode[data-idle] .exitBtn {

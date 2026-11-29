@@ -60,10 +60,35 @@
   max-width: 0;
 }
 
-/* A ticked row: the next surface step and a 2px rule at its left edge. */
+/* Status as a rail at the row's left edge, so a coach can scan for the clips
+   still to review. The glyph and word in the status cell carry the meaning;
+   the rail is the second signal. No wash: --color-warning never sits behind
+   text. */
+.clipTable tbody tr {
+  --rail: transparent;
+  box-shadow: inset 3px 0 0 var(--rail);
+}
+
+.clipTable tbody tr[data-status="keep"] {
+  --rail: var(--color-success);
+}
+
+.clipTable tbody tr[data-status="review"] {
+  --rail: var(--color-warning);
+}
+
+.clipTable tbody tr[data-status="cut"] {
+  --rail: var(--color-danger);
+}
+
+/* A ticked row: the next surface step. It keeps its status rail; a row with
+   no status gets an ink rule instead. */
 .clipTable tbody tr.rowSelected {
   background: var(--bg-quaternary);
-  box-shadow: inset 2px 0 0 var(--text-primary);
+}
+
+.clipTable tbody tr.rowSelected:not([data-status]) {
+  --rail: var(--text-primary);
 }
 
 .selectCell {
@@ -201,7 +226,7 @@
 }
 
 .muted {
-  color: var(--text-muted);
+  color: var(--text-tertiary);
 }
 
 .categoryPopover {

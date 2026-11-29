@@ -736,9 +736,11 @@
   border-right: 1px solid var(--border-color);
 }
 
+/* 12px so the inset ring of .markerShape2 still leaves an 8px block of
+   colour, the same size as every other swatch in the app. */
 .trackColorIndicator {
-  width: 8px;
-  height: 8px;
+  width: 12px;
+  height: 12px;
   flex-shrink: 0;
 }
 
@@ -781,7 +783,7 @@
   transform: translateY(-50%);
   box-sizing: border-box;
   cursor: pointer;
-  min-width: 3px;
+  min-width: 4px;
   z-index: 1;
 }
 
@@ -909,8 +911,8 @@
 }
 
 .zoomButton {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   padding: 0;
   border: none;
   border-radius: 0;

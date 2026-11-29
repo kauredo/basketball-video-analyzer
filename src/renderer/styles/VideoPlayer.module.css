@@ -62,7 +62,7 @@
 }
 
 .progressTrack {
-  height: 2px;
+  height: 4px;
   background: var(--track);
   position: relative;
   cursor: pointer;
@@ -73,23 +73,23 @@
   top: 0;
   left: 0;
   height: 100%;
-  background: var(--text-tertiary);
+  background: var(--text-secondary);
   pointer-events: none;
 }
 
 .markedRegion {
   position: absolute;
-  top: -6px;
+  top: -5px;
   height: 14px;
   background: var(--color-accent-fill);
   border-left: 2px solid var(--color-accent);
   pointer-events: none;
 }
 
-/* The invisible range input keeps a 16px hit area over the 2px track. */
+/* The invisible range input keeps a 16px hit area over the 4px track. */
 .progressSlider {
   position: absolute;
-  top: -7px;
+  top: -6px;
   left: 0;
   width: 100%;
   height: 16px;
@@ -100,7 +100,7 @@
 
 .playhead {
   position: absolute;
-  top: -5px;
+  top: -4px;
   width: 12px;
   height: 12px;
   margin-left: -6px;
@@ -110,10 +110,16 @@
   z-index: 2;
 }
 
+/* The range input is invisible, so its keyboard focus shows on the knob. */
+.progressTrack:has(.progressSlider:focus-visible) .playhead {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
 /* Mark In draws as "[" and Mark Out as "]", 8 by 12 in the accent. */
 .markIndicator {
   position: absolute;
-  top: -5px;
+  top: -4px;
   width: 8px;
   height: 12px;
   box-sizing: border-box;
@@ -332,25 +338,30 @@
   transition: background-color var(--t-quick) var(--ease);
 }
 
-.markInBtn {
+.markOutBtn {
+  margin-left: 24px;
+}
+
+/* The next step is filled: Mark In until a clip is started, then Mark Out. */
+.markNext {
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  color: var(--on-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+.markNext:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.markOther {
   background: transparent;
   border: 1px solid var(--color-accent);
   color: var(--color-accent);
 }
 
-.markInBtn:hover:not(:disabled) {
+.markOther:hover:not(:disabled) {
   background: var(--bg-quaternary);
-}
-
-.markOutBtn {
-  margin-left: 24px;
-  background: var(--color-accent);
-  color: var(--on-accent);
-  font-weight: var(--font-weight-semibold);
-}
-
-.markOutBtn:hover:not(:disabled) {
-  background: var(--color-accent-hover);
 }
 
 .markBtn:active:not(:disabled) {

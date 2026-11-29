@@ -13,6 +13,8 @@ interface CategoryTagProps {
   parentName?: string | null;
   onRemove?: () => void;
   removeLabel?: string;
+  /** Show the name only; the full path stays in the tooltip and for screen readers. */
+  compact?: boolean;
 }
 
 /** A category as an 8px square plus "Parent › Name" in the UI's text colour. */
@@ -22,10 +24,12 @@ export const CategoryTag: React.FC<CategoryTagProps> = ({
   parentName,
   onRemove,
   removeLabel,
+  compact,
 }) => (
   <span className={styles.tag} title={parentName ? `${parentName} › ${name}` : name}>
     <span className={styles.swatch} style={{ background: color }} aria-hidden="true" />
-    {parentName && (
+    {parentName && compact && <span className={styles.srOnly}>{parentName}, </span>}
+    {parentName && !compact && (
       <>
         <span className={styles.parent}>{parentName}</span>
         <span className={styles.sep} aria-hidden="true">
@@ -48,10 +52,12 @@ interface ClipCategoryTagsProps {
   categories: CategoryNode[];
   /** Shown when the clip has no category. Defaults to a grey "No category" tag; null shows nothing. */
   empty?: React.ReactNode;
+  /** Names only, for narrow columns. */
+  compact?: boolean;
 }
 
 /** A clip's categories, parents before children, with a grey tag for a category that no longer exists. */
-export const ClipCategoryTags: React.FC<ClipCategoryTagsProps> = ({ clip, categories, empty }) => {
+export const ClipCategoryTags: React.FC<ClipCategoryTagsProps> = ({ clip, categories, empty, compact }) => {
   const { t } = useTranslation();
   const order = new Map<number, number>();
   for (const parent of categories) {
@@ -83,6 +89,7 @@ export const ClipCategoryTags: React.FC<ClipCategoryTagsProps> = ({ clip, catego
             color={path.category.color || DEFAULT_CATEGORY_COLOR}
             name={path.category.name}
             parentName={path.parent?.name}
+            compact={compact}
           />
         ) : (
           <CategoryTag

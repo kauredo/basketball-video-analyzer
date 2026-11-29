@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  categoryShapes,
   dotCategoryId,
   familyLegendRows,
   legendRows,
@@ -190,4 +191,17 @@ test("familyLegendRows: no rows gives none, and the uncategorised row never take
   const result = familyLegendRows(rows, withFamily);
   assert.equal(result.find(row => row.id === null)?.count, 2);
   assert.equal(result.find(row => row.id === 8)?.parentId, null, "a child whose parent is not listed is not drawn nested");
+});
+
+test("each family takes shapes in order, so siblings never share one", () => {
+  const cats: CourtMapCategory[] = [
+    { id: 1, name: "Offense", color: "#9947A0", parentId: null },
+    { id: 5, name: "Defense", color: "#148EF1", parentId: null },
+    { id: 2, name: "Pick & Roll", color: "#DF5D9F", parentId: 1 },
+    { id: 3, name: "Isolation", color: "#B477AC", parentId: 1 },
+    { id: 6, name: "Man-to-Man", color: "#3593C9", parentId: 5 },
+    { id: 9, name: "Orphan", color: "#7F7F7F", parentId: 99 },
+  ];
+  const shapes = categoryShapes(cats, ["a", "b", "c", "d"] as const);
+  assert.deepEqual([1, 2, 3, 5, 6, 9].map(id => shapes.get(id)), ["a", "b", "c", "d", "a", "b"]);
 });

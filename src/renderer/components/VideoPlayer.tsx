@@ -984,7 +984,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                   value={currentTime}
                   onChange={handleSeek}
                   className={styles.progressSlider}
-                  aria-label={t("app.video.playPause")}
+                  aria-label={t("app.timeline.currentPosition")}
                 />
                 {duration > 0 && (
                   <div
@@ -1365,7 +1365,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                 <button
                   type="button"
                   onClick={onMarkIn}
-                  className={`${styles.markBtn} ${styles.markInBtn}`}
+                  className={`${styles.markBtn} ${phase === "marking" ? styles.markOther : styles.markNext}`}
                   disabled={!videoPath || !!videoError}
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
@@ -1420,7 +1420,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                     pauseVideo();
                     onMarkOut();
                   }}
-                  className={`${styles.markBtn} ${styles.markOutBtn}`}
+                  className={`${styles.markBtn} ${styles.markOutBtn} ${phase === "marking" ? styles.markNext : styles.markOther}`}
                   disabled={!videoPath || !!videoError}
                 >
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">

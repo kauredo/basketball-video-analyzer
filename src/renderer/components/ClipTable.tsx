@@ -310,6 +310,7 @@ export const ClipTable: React.FC<ClipTableProps> = ({
                 <tr
                   key={clip.id}
                   className={selected.has(clip.id) ? styles.rowSelected : undefined}
+                  data-status={clip.status ?? undefined}
                 >
                   <td className={styles.selectCell}>
                     <input

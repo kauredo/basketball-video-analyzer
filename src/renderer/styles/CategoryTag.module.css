@@ -21,7 +21,21 @@
   color: var(--text-tertiary);
 }
 
+/* When the path does not fit, the parent gives way first: the child is the
+   specific part. */
+.parent {
+  flex: 0 100 auto;
+  min-width: 2ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sep {
+  flex: none;
+}
+
 .name {
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

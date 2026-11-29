@@ -115,3 +115,25 @@ export const stepClip = (list: { id: number }[], currentId: number, step: -1 | 1
   if (index < 0) return null;
   return list[index + step]?.id ?? null;
 };
+
+/**
+ * A marker shape per category: each family in order, parent first, cycling
+ * circle, square, triangle, diamond. A family's colours are shades of one hue,
+ * so neighbours in a family never share a shape.
+ */
+export const categoryShapes = <S extends string>(
+  categories: CourtMapCategory[],
+  shapes: readonly S[],
+): Map<number, S> => {
+  const result = new Map<number, S>();
+  let next = 0;
+  const assign = (id: number) => {
+    if (!result.has(id)) result.set(id, shapes[next++ % shapes.length]);
+  };
+  for (const parent of categories.filter(c => (c.parentId ?? null) === null)) {
+    assign(parent.id);
+    categories.filter(c => c.parentId === parent.id).forEach(c => assign(c.id));
+  }
+  categories.forEach(c => assign(c.id)); // children of a missing parent
+  return result;
+};

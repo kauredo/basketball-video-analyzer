@@ -310,7 +310,7 @@
 .courtHint {
   margin: 0;
   font-size: var(--font-size-sm);
-  color: var(--text-muted);
+  color: var(--text-tertiary);
 }
 
 /* Legend row above the court */
@@ -334,14 +334,15 @@
 }
 
 .legendSwatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
+  width: 12px;
+  height: 12px;
   flex-shrink: 0;
 }
 
 .legendSwatchHollow {
-  border: 1.5px solid var(--text-muted);
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.5;
 }
 
 .legendCount {
