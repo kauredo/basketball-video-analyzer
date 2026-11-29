@@ -24,7 +24,7 @@
 
 | Step | What | Done |
 |---|---|---|
-| 1 | Send the feedback form without reading `process` in the renderer | [ ] |
+| 1 | Send the feedback form without reading `process` in the renderer | [x] #125, 1.18.0 (the preload passes `electronAPI.platform`) |
 | 2 | Answer `check-paths-exist` only for the paths of saved projects | [ ] |
 
 ## Why
