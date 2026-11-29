@@ -307,16 +307,11 @@
   background: var(--color-primary-dark);
 }
 
-.deleteBtn {
-  opacity: 0;
-}
-
+/* Delete stays on every row, like Rename; the whole row also opens the project. */
 .current .openBtn,
 .projectRow:hover .openBtn,
 .projectRow:focus-within .openBtn,
-.openBtn:focus-visible,
-.projectRow:hover .deleteBtn,
-.projectRow:focus-within .deleteBtn {
+.openBtn:focus-visible {
   opacity: 1;
 }
 
