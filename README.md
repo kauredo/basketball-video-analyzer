@@ -132,7 +132,7 @@ Perfect for building "Opponent Scouting" projects with reusable category presets
 - **Two Views**: Browse clips as a thumbnail grid or switch to a dense, editable table
 - **Inline Editing**: Change title, categories, and notes directly in a table row, or edit title and notes in place on a card. Shift+Enter starts a new line in notes
 - **Multi-Select**: Tick rows to delete or re-categorise clips in bulk
-- **Clip Status**: Mark a clip keep, cut, or review; the row tints to match and the library filters by it
+- **Clip Status**: Mark a clip Keep, Review or Discard; a colour rail on the row shows it, and the library filters by it
 
 ### 👥 Players, Court, and Stats
 
