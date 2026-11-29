@@ -5,6 +5,30 @@ All notable changes to Basketball Video Analyzer will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.0] - 2026-11-29
+
+### Fixed
+
+- **Send Feedback works.** Since the form arrived in March, pressing Send showed "Could not send feedback" and nothing reached us. Reports now go through and open an issue we can answer.
+- The Title label in the feedback form points at its own box.
+
+### Changed
+
+- A new look: paper and ink, with rust and orange in place of teal. The app keeps its dark theme by default, and the light theme is still in Settings. New mark and app icons.
+- A new default category palette, with each family in its own hue and nothing close to the app's orange. Transition is royal blue, so colour-blind coaches can tell it from Rebounding. Categories still on an old default colour move to the new one when the app starts. Colours you picked yourself don't change.
+- The clip status "Cut" is now called "Discard". Your clips keep their status.
+- Clip tags show a colour square and the name, with subcategories as "Defense › Press".
+- Select Project opens on your last project, with Open ready so Enter reopens it. A project whose video moved says Video missing and offers Locate video….
+- Present has a larger picture, "Clip 4 of 10" with the category above each title, and a progress bar split by clip. The controls and caption fade out after 3 seconds without the mouse moving, so the picture grows.
+- Toasts show what kind they are: green for success, red for an error, orange for a warning.
+- Jump, Play and Delete on clip cards, and Delete on project rows, stay on screen; before, they only showed on hover.
+
+### Added
+
+- Pressing Z to mark a clip zooms the timeline in around the playhead. M, Esc or Clear Marks zoom back out. A Whole game strip above the ruler shows where you are in the full game.
+- The court map gives each category in a family its own shape (circle, square, triangle, diamond), on screen, in the saved image and in the scouting report.
+- Rows in the clip table have a Keep, Review or Discard colour rail again.
+
 ## [1.17.0] - 2026-11-28
 
 ### Added
