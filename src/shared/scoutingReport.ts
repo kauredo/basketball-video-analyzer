@@ -41,7 +41,7 @@ export const escapeHtml = (value: unknown): string =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
-const safeColor = (color: string) => (/^#[0-9a-fA-F]{3,8}$/.test(color) ? color : "#0b7972");
+const safeColor = (color: string) => (/^#[0-9a-fA-F]{3,8}$/.test(color) ? color : "#7F7F7F");
 
 const bars = (input: Array<{ label: string; count: number; color?: string; extra?: string }>) => {
   // Counts arrive over IPC, so make sure they are numbers before printing them.

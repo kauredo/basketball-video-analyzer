@@ -112,7 +112,7 @@
 
 .confirmButton {
   background: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .confirmButton:hover {

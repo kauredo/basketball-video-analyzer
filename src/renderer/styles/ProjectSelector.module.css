@@ -39,7 +39,8 @@
   margin: 0;
   color: var(--text-primary);
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
@@ -87,7 +88,7 @@
 
 .loading svg {
   font-size: 2rem;
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .createNewSection {
@@ -122,7 +123,7 @@
 
 .createNewBtn svg {
   font-size: 2rem;
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .createNewBtn h3 {
@@ -248,7 +249,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-white);
+  color: var(--on-primary);
   font-size: var(--font-size-lg);
   flex-shrink: 0;
 }
@@ -340,7 +341,7 @@
 }
 
 .metaItem svg {
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .projectActions {

@@ -53,7 +53,7 @@
   padding: 0 var(--spacing-md);
   background: var(--color-primary);
   border: 1px solid var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
   border-radius: var(--radius-md);
   cursor: pointer;
   font-size: var(--font-size-sm);
@@ -120,7 +120,7 @@
 .playerNumber {
   font-family: var(--font-mono);
   font-weight: var(--font-weight-semibold);
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .iconBtn {

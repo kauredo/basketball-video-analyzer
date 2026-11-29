@@ -83,11 +83,11 @@
 /* A ticked row. It takes over the wash but leaves a status rail in place, so
    a selected Keep row still says Keep at its edge. */
 .clipTable tbody tr.rowSelected {
-  background: color-mix(in srgb, var(--color-accent-ink) 16%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
 }
 
 .clipTable tbody tr.rowSelected:not(.rowKeep, .rowCut, .rowReview) {
-  border-left-color: var(--color-accent-ink);
+  border-left-color: var(--text-primary);
 }
 
 .selectCell {
@@ -318,7 +318,7 @@
   background: none;
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
   cursor: pointer;
   padding: var(--spacing-xs);
   line-height: 1;

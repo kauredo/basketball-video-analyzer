@@ -44,11 +44,10 @@
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  background: var(--bg-overlay);
-  border: 1px solid var(--border-color);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color-hover);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  backdrop-filter: blur(8px);
   /* An absolute box sizes to the room right of its left edge, which is half
      the video when centred and nothing when dragged to the right side. */
   width: max-content;
@@ -107,12 +106,12 @@
 .toolBtnActive {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .toolBtnActive:hover:not(:disabled) {
   background: var(--color-primary-dark);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .colorBtn {
@@ -173,16 +172,16 @@
 }
 
 .widthBtnActive .widthDot {
-  background: var(--text-white);
+  background: var(--on-primary);
 }
 
 .saveBtn {
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .saveBtn:hover:not(:disabled) {
   background: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 /* The one action that leaves drawing, so it reads as a button, not a tool. */
@@ -191,13 +190,13 @@
   gap: 6px;
   padding: 0 10px;
   background: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
   font-size: var(--font-size-sm);
 }
 
 .resumeBtn:hover:not(:disabled) {
   background: var(--color-primary-dark);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .closeBtn:hover:not(:disabled) {

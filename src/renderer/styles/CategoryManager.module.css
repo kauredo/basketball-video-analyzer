@@ -156,7 +156,7 @@
 .editBtn:hover {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
   transform: translateY(-1px);
   box-shadow: var(--shadow-sm);
 }
@@ -219,7 +219,7 @@
 .editInput {
   width: 100%;
   height: var(--input-height);
-  padding: var(--spacing-sm) var(--spacing-md);
+  padding: 0 var(--spacing-md);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
   background: var(--bg-primary);
@@ -402,7 +402,7 @@
 .saveBtn,
 .createCategoryBtn {
   background: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .saveBtn:hover,
@@ -572,7 +572,7 @@
 
 .loadPresetBtn:hover {
   background: none;
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
   transform: none;
   box-shadow: none;
   border: none;
@@ -618,7 +618,7 @@
   width: 32px;
   background: var(--color-primary);
   border: 1px solid var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
   padding: 0;
   border-radius: var(--radius-md);
   cursor: pointer;
@@ -659,7 +659,7 @@
   background: var(--bg-primary);
   border: 1px solid var(--border-color);
   color: var(--text-primary);
-  padding: var(--spacing-sm) var(--spacing-md);
+  padding: 0 var(--spacing-md);
   border-radius: var(--radius-md);
   font-size: var(--font-size-md);
   transition: all var(--transition-fast);
@@ -695,7 +695,7 @@
   align-items: center;
   gap: var(--spacing-sm);
   background: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
   border: 1px solid var(--color-primary);
 }
 
@@ -728,7 +728,7 @@
   align-items: center;
   gap: var(--spacing-sm);
   background: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
   border: 1px solid var(--color-primary);
 }
 
@@ -851,7 +851,7 @@
 
 .loadPresetBtn:hover {
   background: var(--bg-tertiary);
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .deletePresetBtn {

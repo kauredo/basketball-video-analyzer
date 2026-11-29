@@ -36,7 +36,7 @@ interface StatsDashboardProps {
 }
 
 const NUM_BUCKETS = 8;
-const PRIMARY = "#0b7972";
+const UNCATEGORISED = "#7F7F7F";
 // The exported chart is printed or pasted into slides, so it uses fixed
 // light colours whatever theme the app is in.
 const EXPORT_COLORS = { background: "#ffffff", lines: "#4a4a4a", text: "#1f1f1f" };
@@ -228,13 +228,13 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
   );
   const knownIds = useMemo(() => new Set(mapCategories.map(c => c.id)), [mapCategories]);
 
-  // A dot category's name and colour; null (uncategorised) uses PRIMARY.
+  // A dot category's name and colour; null (uncategorised) uses the uncategorised grey.
   const categoryOf = useCallback(
     (id: number | null) => {
       const cat = id === null ? undefined : mapCategories.find(c => c.id === id);
       return cat
-        ? { name: cat.name, color: cat.color || PRIMARY }
-        : { name: t("app.categories.noCategory"), color: PRIMARY };
+        ? { name: cat.name, color: cat.color || UNCATEGORISED }
+        : { name: t("app.categories.noCategory"), color: UNCATEGORISED };
     },
     [mapCategories, t]
   );

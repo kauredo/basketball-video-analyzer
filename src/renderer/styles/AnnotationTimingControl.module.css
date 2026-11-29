@@ -57,7 +57,7 @@
 .toggleOn:hover {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
 }
 
 .toggle:focus-visible {

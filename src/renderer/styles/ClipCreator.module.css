@@ -154,12 +154,12 @@
 }
 
 .createClipBtn {
-  background: var(--color-primary);
-  color: var(--text-white);
+  background: var(--color-accent);
+  color: var(--on-accent);
 }
 
 .createClipBtn:hover:not(:disabled) {
-  background: var(--color-primary-dark);
+  background: var(--color-accent-hover);
   transform: translateY(-1px);
 }
 
@@ -233,7 +233,7 @@
 .quarterBtnActive {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -289,7 +289,7 @@
 .playerBtnActive {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
   font-weight: var(--font-weight-semibold);
 }
 
@@ -354,7 +354,7 @@
 .selectAllBtn:hover:not(:disabled) {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--text-white);
+  color: var(--on-primary);
   transform: translateY(-1px);
 }
 

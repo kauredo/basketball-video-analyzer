@@ -4,7 +4,8 @@
   margin: 0;
   color: var(--text-primary);
   font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-display);
 }
 
 .videoName {
@@ -77,7 +78,7 @@
 }
 
 .projectButton:hover .chevron {
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
 }
 
 .projectMeta {

@@ -65,7 +65,7 @@
 
 .typeButton.selectedFeedback {
   border-color: var(--color-primary);
-  color: var(--color-accent-ink);
+  color: var(--text-primary);
   background: color-mix(in srgb, var(--color-primary) 8%, transparent);
 }
 
@@ -177,7 +177,7 @@
   padding: 0 var(--spacing-lg);
   background: var(--color-primary);
   border: none;
-  color: var(--text-white);
+  color: var(--on-primary);
   border-radius: var(--radius-md);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);

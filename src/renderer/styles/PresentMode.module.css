@@ -1,7 +1,6 @@
 .presentMode {
-  /* Always a black backdrop, so the ring takes the bright face in
-     either theme rather than the theme's own. */
-  --focus-ring-color: var(--color-accent-on-dark);
+  /* Always a black backdrop, so the ring is paper in either theme. */
+  --focus-ring-color: var(--on-black-text);
   position: fixed;
   inset: 0;
   z-index: var(--z-present);
@@ -84,7 +83,7 @@
   display: inline-block;
   font-family: var(--font-mono);
   font-size: var(--font-size-sm);
-  color: var(--color-accent-on-dark);
+  color: var(--on-black-text-2);
   margin-bottom: 4px;
 }
 
@@ -153,18 +152,20 @@
 .playBtn {
   width: 60px;
   height: 60px;
-  background: var(--color-primary);
+  background: var(--on-black-text);
+  color: var(--bg-black);
   font-size: var(--font-size-lg);
 }
 
 .playBtn:hover:not(:disabled) {
-  background: var(--color-primary-dark);
+  background: var(--on-black-text-2);
 }
 
 .toggleActive {
-  background: var(--color-primary);
+  background: var(--on-black-text);
+  color: var(--bg-black);
 }
 
 .toggleActive:hover:not(:disabled) {
-  background: var(--color-primary-dark);
+  background: var(--on-black-text-2);
 }
