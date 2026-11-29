@@ -1,0 +1,66 @@
+.statusControl {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0 4px 0 6px;
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  max-width: 100%;
+  transition: background-color var(--t-quick) var(--ease);
+}
+
+.statusControl:hover {
+  background: var(--bg-quaternary);
+}
+
+.statusControl:focus-within {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+.discard {
+  color: var(--text-tertiary);
+}
+
+.glyph {
+  font-size: var(--font-size-xs);
+  width: 10px;
+  text-align: center;
+}
+
+.select {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 0 14px 0 0;
+  height: 100%;
+  cursor: pointer;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.select:focus,
+.select:focus-visible {
+  outline: none;
+}
+
+.select option {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.chevron {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  pointer-events: none;
+  color: var(--text-secondary);
+}

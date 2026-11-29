@@ -1,0 +1,21 @@
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--border-color-hover);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-secondary);
+  line-height: 1;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.glyph {
+  font-family: -apple-system, "Segoe UI Symbol", system-ui, sans-serif;
+  font-size: 12px;
+}

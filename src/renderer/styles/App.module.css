@@ -25,9 +25,28 @@
 }
 
 .title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
   color: var(--text-primary);
   font-family: var(--font-display);
   font-weight: var(--font-weight-display);
+  font-size: var(--font-size-lg);
+  line-height: 24px;
+  letter-spacing: -0.01em;
+}
+
+.title svg {
+  flex: none;
+}
+
+.titleText {
+  max-width: 320px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .mainContent {
@@ -128,7 +147,7 @@
   overflow-y: auto;
   overflow-x: hidden;
   background: var(--bg-secondary);
-  padding: var(--spacing-md) 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
 }
@@ -174,60 +193,105 @@
   flex-direction: column;
 }
 
-/* Side Panel Resize Handle */
+/* Resize grips: an 8px hit area on the panel's inner edge with the System grip
+   centred on the hairline. Hover darkens the line, dragging draws it in text. */
 .sideResizeHandle {
   position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 4px;
-  background: transparent;
-  cursor: ew-resize;
-  z-index: var(--z-dropdown);
-  opacity: 1;
-  transition: all var(--transition-fast);
-}
-
-.sideResizeHandle:hover,
-.sideResizeHandle:active {
-  background: var(--color-primary);
-  opacity: 0.7;
-  width: 6px;
-  left: -1px;
-}
-
-.sideResizeHandle::before {
-  content: "";
-  position: absolute;
-  left: -2px;
+  left: -4px;
   top: 0;
   bottom: 0;
   width: 8px;
-  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  z-index: var(--z-dropdown);
+  background: linear-gradient(transparent, transparent) no-repeat 3px 0 / 2px 100%;
 }
 
-.sideResizeHandle::after {
-  content: "";
+.resizeHandle {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 2px;
-  height: 2px;
-  border-radius: var(--radius-round);
-  background: var(--text-tertiary);
-  transform: translate(-50%, -50%);
-  box-shadow:
-    0 -6px 0 var(--text-tertiary),
-    0 6px 0 var(--text-tertiary);
-  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+  top: -4px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: row-resize;
+  z-index: var(--z-dropdown);
+  background: linear-gradient(transparent, transparent) no-repeat 0 3px / 100% 2px;
 }
 
-.sideResizeHandle:hover::after,
-.sideResizeHandle:active::after {
-  background: var(--on-primary);
-  box-shadow:
-    0 -6px 0 var(--on-primary),
-    0 6px 0 var(--on-primary);
+.grip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: var(--bg-quaternary);
+  border: 1px solid var(--border-color-hover);
+  transition: border-color var(--t-quick) var(--ease);
+}
+
+.grip > span {
+  background: var(--text-secondary);
+}
+
+.resizeHandle .grip {
+  width: 32px;
+  height: 7px;
+}
+
+.resizeHandle .grip > span {
+  width: 1px;
+  height: 3px;
+}
+
+.sideResizeHandle .grip {
+  width: 7px;
+  height: 32px;
+  flex-direction: column;
+}
+
+.sideResizeHandle .grip > span {
+  width: 3px;
+  height: 1px;
+}
+
+.resizeHandle:hover {
+  background-image: linear-gradient(var(--border-color-hover), var(--border-color-hover));
+  background-size: 100% 1px;
+}
+
+.sideResizeHandle:hover {
+  background-image: linear-gradient(var(--border-color-hover), var(--border-color-hover));
+  background-size: 1px 100%;
+}
+
+.resizeHandle:hover .grip,
+.sideResizeHandle:hover .grip {
+  border-color: var(--text-secondary);
+}
+
+.resizeHandle:active {
+  background-image: linear-gradient(var(--text-primary), var(--text-primary));
+  background-size: 100% 2px;
+}
+
+.sideResizeHandle:active {
+  background-image: linear-gradient(var(--text-primary), var(--text-primary));
+  background-size: 2px 100%;
+}
+
+.resizeHandle:focus-visible,
+.sideResizeHandle:focus-visible {
+  outline: none;
+}
+
+.resizeHandle:focus-visible .grip,
+.sideResizeHandle:focus-visible .grip {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
 }
 
 .collapseButtonLeft {
@@ -261,62 +325,6 @@
   background: var(--bg-secondary);
   display: flex;
   flex-direction: column;
-}
-
-/* Resizable Panel Styles */
-.resizeHandle {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: transparent;
-  cursor: ns-resize;
-  z-index: var(--z-dropdown);
-  opacity: 1;
-  transition: all var(--transition-fast);
-}
-
-.resizeHandle:hover,
-.resizeHandle:active {
-  background: var(--color-primary);
-  opacity: 0.7;
-  height: 6px;
-  top: -1px;
-}
-
-.resizeHandle::before {
-  content: "";
-  position: absolute;
-  top: -2px;
-  left: 0;
-  right: 0;
-  height: 8px;
-  background: transparent;
-}
-
-.resizeHandle::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 2px;
-  height: 2px;
-  border-radius: var(--radius-round);
-  background: var(--text-tertiary);
-  transform: translate(-50%, -50%);
-  box-shadow:
-    -6px 0 0 var(--text-tertiary),
-    6px 0 0 var(--text-tertiary);
-  transition: background var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.resizeHandle:hover::after,
-.resizeHandle:active::after {
-  background: var(--on-primary);
-  box-shadow:
-    -6px 0 0 var(--on-primary),
-    6px 0 0 var(--on-primary);
 }
 
 /* Ensure smooth resizing */
@@ -459,76 +467,116 @@
   scroll-padding-bottom: calc(var(--button-height) + var(--spacing-md) * 2);
 }
 
-/* Header with Settings Button */
 .appHeader {
   background: var(--bg-secondary);
-  padding: var(--spacing-md);
+  padding: 0 14px 0 20px;
   border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;
-  justify-content: space-between;
   height: var(--header-height);
+  flex: none;
   container: app-header / inline-size;
 }
 
 .headerActions {
   display: flex;
   align-items: center;
-  gap: var(--spacing-md);
-  flex-wrap: wrap;
+  gap: 2px;
   /* Opens the gap before the actions so the Layout group sits by the title. */
   margin-left: auto;
+  color: var(--text-secondary);
 }
 
-/* Layout presets: a segmented control. The active segment uses the neutral
-   raised style; keep its tokens identical to Timeline.module.css .segmentOn. */
+.headerDivider {
+  flex: none;
+  width: 1px;
+  height: 20px;
+  margin: 0 8px;
+  background: var(--border-color);
+}
+
+.headerBtn {
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
+}
+
+.headerBtn:hover {
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
+}
+
+.headerBtn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+.helpBtn {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-md);
+}
+
+/* Layout presets: text tabs the full header height. The chosen one is set in
+   text weight 600 with a 2px rule under it. */
 .layoutPresets {
   display: inline-flex;
   align-items: center;
-  height: var(--button-height);
-  border: 1px solid var(--border-color-light);
-  border-radius: var(--radius-md);
-  margin-left: var(--spacing-md);
+  gap: 2px;
+  height: var(--header-height);
+  margin-left: 48px;
+  flex: none;
 }
 
 .layoutPresetsCaption {
-  font-size: var(--font-size-xs);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-2xs);
+  line-height: 14px;
   color: var(--text-secondary);
-  padding: 0 var(--spacing-sm);
+}
+
+.layoutRule {
+  width: 1px;
+  height: 18px;
+  margin: 0 10px 0 12px;
+  background: var(--border-color-hover);
 }
 
 .presetBtn {
   height: 100%;
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  padding: 0 var(--spacing-sm);
+  gap: 6px;
+  padding: 2px 10px 0;
   border: 0;
-  border-left: 1px solid var(--border-color-light);
-  border-radius: var(--radius-md);
-  background: var(--bg-secondary);
+  border-bottom: 2px solid transparent;
+  background: transparent;
   color: var(--text-secondary);
+  font: inherit;
   font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
   cursor: pointer;
   white-space: nowrap;
-  transition: background var(--transition-fast), color var(--transition-fast);
+  transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
 }
 
 .presetBtn:hover:not(.presetBtnActive) {
-  background: var(--bg-tertiary);
+  background: var(--bg-quaternary);
   color: var(--text-primary);
 }
 
 .presetBtnActive {
-  background: var(--bg-quaternary);
   color: var(--text-primary);
-  box-shadow: inset 0 0 0 1px var(--border-color-hover), inset 0 -2px 0 var(--text-primary);
-}
-
-.presetBtnActive .presetRegion {
-  fill: var(--text-primary);
-  fill-opacity: 0.55;
+  font-weight: var(--font-weight-semibold);
+  border-bottom-color: var(--text-primary);
 }
 
 .presetBtn:focus-visible {
@@ -536,48 +584,34 @@
   outline-offset: -2px;
 }
 
-/* Sits after the label in the button's flex row, so a long label pushes it
-   along instead of running under it. The negative margin trims the row gap
-   to half. */
+/* After the label in the button's flex row, so a long label pushes it along. */
 .presetEditedMark {
   flex: none;
-  width: 6px;
-  height: 6px;
-  margin-left: calc(var(--spacing-sm) / -2);
+  width: 5px;
+  height: 5px;
   border-radius: var(--radius-round);
-  background: var(--text-primary);
+  background: var(--text-secondary);
 }
 
-/* With a project open the full header measures about 1320px in English and
-   up to 1480px in Lithuanian and Portuguese, padding included. Below 1460px
-   of content (a window about 1490px wide) the caption goes and the presets
-   show their diagrams only, with the name kept as aria-label. That compact
-   header fits every locale at the 1280px minimum window, with Italian the
-   widest at about 1240px. */
-@container app-header (max-width: 1460px) {
+/* A narrow window drops the "Layout" caption first; the tab names stay. */
+@container app-header (max-width: 1240px) {
   .layoutPresetsCaption,
-  .presetName {
+  .layoutRule {
     display: none;
+  }
+
+  .layoutPresets {
+    margin-left: 24px;
   }
 }
 
 .panelToggles {
   display: inline-flex;
-  border: 1px solid var(--border-color-light);
+  gap: 2px;
 }
 
-.panelToggles .iconBtn + .iconBtn {
-  border-left: 1px solid var(--border-color-light);
-}
-
-/* A lifted button would break the pair's shared frame. */
-.panelToggles .iconBtn:hover:not(:disabled) {
-  transform: none;
-}
-
-.iconBtn,
-.btn.iconBtn {
-  width: var(--button-height);
+.iconBtn {
+  width: 34px;
   padding: 0;
   justify-content: center;
 }
@@ -608,27 +642,6 @@
   }
 }
 
-.settingsButton {
-  height: var(--button-height);
-  background: var(--bg-tertiary);
-  border: none;
-  color: var(--text-primary);
-  padding: 0 var(--spacing-md);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  transition: all var(--transition-fast);
-  white-space: nowrap;
-  font-size: var(--font-size-sm);
-}
-
-.settingsButton:hover {
-  background: var(--bg-quaternary);
-  transform: translateY(-1px);
-}
-
 .btn {
   height: var(--button-height);
   display: inline-flex;
@@ -657,7 +670,6 @@
 }
 
 .btn:focus-visible,
-.settingsButton:focus-visible,
 .selectVideoBtn:focus-visible,
 .getStartedBtn:focus-visible,
 .themeToggle:focus-visible,

@@ -20,6 +20,7 @@ import { useDismissableMenu } from "../hooks/useDismissableMenu";
 import { useInlineEdit, autoGrow } from "../hooks/useInlineEdit";
 import { formatVideoTime } from "../utils/format";
 import { ClipCategoryTags } from "./CategoryTag";
+import { StatusControl } from "./StatusControl";
 import { ClipStatus } from "../../types/global";
 import { CLIP_STATUSES, statusLabelKey } from "../utils/constants";
 import { parseIds } from "../utils/clipFilters";
@@ -458,25 +459,11 @@ export const ClipTable: React.FC<ClipTableProps> = ({
                   </td>
 
                   <td className={styles.statusCell}>
-                    <select
-                      className={styles.statusSelect}
-                      value={clip.status || ""}
-                      aria-label={t("app.clips.table.columnStatus")}
-                      onChange={event =>
-                        void onUpdate(clip.id, {
-                          status: (event.target.value as ClipStatus) || null,
-                        })
-                      }
-                    >
-                      <option value="">
-                        {t("app.clips.table.statusNone")}
-                      </option>
-                      {CLIP_STATUSES.map(status => (
-                        <option key={status} value={status}>
-                          {t(statusLabelKey(status))}
-                        </option>
-                      ))}
-                    </select>
+                    <StatusControl
+                      status={clip.status ?? null}
+                      label={t("app.clips.table.columnStatus")}
+                      onChange={status => void onUpdate(clip.id, { status })}
+                    />
                   </td>
 
                   <td className={styles.playCell}>

@@ -184,7 +184,6 @@
       "confirmDelete": "¿Seguro que quieres eliminar este clip?",
       "exportSuccess": "Exportado {{count}} clip(s) a {{dir}}",
       "exportError": "Error al exportar los clips",
-      "clipsSummary": "{{count}} clips",
       "noClipsYet": "Aún no hay clips",
       "noClipsInCategory": "No hay clips en",
       "search": "Buscar clips...",
@@ -339,6 +338,8 @@
     "telestration": {
       "title": "Herramientas de dibujo",
       "draw": "Dibujar sobre el vídeo",
+      "onScreen": "Dibujos en pantalla:",
+      "drawShort": "Dibujar",
       "replayToggle": "Mostrar dibujos guardados durante la reproducción",
       "replayOff": "Desactivado",
       "replayDuration": "Cuánto tiempo permanecen en pantalla los dibujos guardados",
@@ -391,6 +392,7 @@
       "loadingError": "Error al cargar el archivo de vídeo",
       "markIn": "Marcar inicio",
       "markOut": "Marcar fin",
+      "inTick": "Inicio",
       "previousFrame": "Fotograma anterior (Mayús + ←)",
       "nextFrame": "Fotograma siguiente (Mayús + →)",
       "skip5sBack": "Retroceder 5 segundos (←)",
@@ -444,7 +446,7 @@
       "toggleBottomPanel": "Mostrar u ocultar la lista de clips"
     },
     "library": {
-      "searchPlaceholder": "Buscar clips..."
+      "searchPlaceholder": "Buscar en la biblioteca"
     },
     "projects": {
       "selectProject": "Seleccionar proyecto",
@@ -505,13 +507,14 @@
       "expand": "Expandir línea de tiempo",
       "collapse": "Contraer línea de tiempo",
       "clipsList": "Lista de clips",
-      "search": "Buscar clips...",
+      "search": "Filtrar esta lista",
       "allCategories": "Todas las categorías",
       "noClips": "No se han encontrado clips",
       "visualTimeline": "Línea de tiempo visual",
-      "duration": "Duración",
-      "currentTime": "Tiempo actual",
       "legend": "Leyenda",
+      "legendButton": "Leyenda de la línea de tiempo",
+      "legendChildClip": "Clip de una subcategoría, en la pista de su categoría principal",
+      "legendMarked": "El clip que estás cortando",
       "selectedClip": "Clip seleccionado",
       "currentPosition": "Posición actual",
       "noClipsGuidance": "Pulsa Z mientras se reproduce el vídeo para marcar el inicio de un clip y M para terminarlo.",
@@ -522,10 +525,10 @@
       "clipNumber": "Número de clip"
     },
     "hints": {
-      "markKeys": "Pulsa {{markIn}} para marcar el inicio de un clip y {{markOut}} para marcar el fin.",
+      "markKeys": "Pulsa <key>{{markIn}}</key> para marcar el inicio de un clip y {{markOut}} para marcar el fin.",
       "firstClip": "Tus clips aparecen aquí. Usa las categorías para organizarlos.",
       "dismiss": "Descartar sugerencia",
-      "markOutNext": "Inicio marcado. Ahora pulsa {{markOut}} donde termina la jugada para crear el clip.",
+      "markOutNext": "Pulsa <key>{{markOut}}</key> donde termina la jugada.",
       "firstExport": "Ya tienes algunos clips. Usa el botón Exportar de arriba para guardarlos en carpetas por categoría."
     },
     "feedback": {

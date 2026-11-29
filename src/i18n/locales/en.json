@@ -166,7 +166,6 @@
       "confirmDelete": "Are you sure you want to delete this clip?",
       "exportSuccess": "Exported {{count}} clip(s) to {{dir}}",
       "exportError": "Error exporting clips",
-      "clipsSummary": "{{count}} clips",
       "noClipsYet": "No clips yet",
       "noClipsInCategory": "No clips in",
       "search": "Search clips...",
@@ -321,6 +320,8 @@
     "telestration": {
       "title": "Drawing tools",
       "draw": "Draw on video",
+      "onScreen": "Drawings on screen:",
+      "drawShort": "Draw",
       "replayToggle": "Show saved drawings during playback",
       "replayOff": "Off",
       "replayDuration": "How long saved drawings stay on screen",
@@ -373,6 +374,7 @@
       "loadingError": "Error loading video file",
       "markIn": "Mark In",
       "markOut": "Mark Out",
+      "inTick": "In",
       "previousFrame": "Previous frame (Shift + ←)",
       "nextFrame": "Next frame (Shift + →)",
       "skip5sBack": "Skip 5 seconds back (←)",
@@ -426,7 +428,7 @@
       "toggleBottomPanel": "Show or hide the clip list"
     },
     "library": {
-      "searchPlaceholder": "Search clips..."
+      "searchPlaceholder": "Search library"
     },
     "projects": {
       "selectProject": "Select Project",
@@ -487,13 +489,14 @@
       "expand": "Expand timeline",
       "collapse": "Collapse timeline",
       "clipsList": "Clips List",
-      "search": "Search clips...",
+      "search": "Filter this list",
       "allCategories": "All Categories",
       "noClips": "No clips found",
       "visualTimeline": "Visual Timeline",
-      "duration": "Duration",
-      "currentTime": "Current Time",
       "legend": "Legend",
+      "legendButton": "Timeline legend",
+      "legendChildClip": "A subcategory's clip, on its parent lane",
+      "legendMarked": "The clip being cut",
       "selectedClip": "Selected clip",
       "currentPosition": "Current position",
       "noClipsGuidance": "Press Z while the video plays to mark the start of a clip, then M to finish it.",
@@ -504,10 +507,10 @@
       "clipNumber": "Clip number"
     },
     "hints": {
-      "markKeys": "Press {{markIn}} to mark the start of a clip, {{markOut}} to mark the end.",
+      "markKeys": "Press <key>{{markIn}}</key> to mark the start of a clip, {{markOut}} to mark the end.",
       "firstClip": "Your clips appear here. Use categories to organize them.",
       "dismiss": "Dismiss hint",
-      "markOutNext": "Start marked. Now press {{markOut}} where the play ends to create the clip.",
+      "markOutNext": "Press <key>{{markOut}}</key> where the play ends.",
       "firstExport": "You have a few clips now. Use the Export button above to save them into category folders."
     },
     "feedback": {

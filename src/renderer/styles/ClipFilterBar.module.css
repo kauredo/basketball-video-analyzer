@@ -1,7 +1,7 @@
 @import "./variables.css";
 
 .filterBar {
-  margin-bottom: var(--spacing-md);
+  padding: 0 20px 8px;
 }
 
 /* Row 1: search, Filter, sort */
@@ -21,7 +21,7 @@
 
 .searchIcon {
   position: absolute;
-  left: var(--spacing-sm);
+  left: 9px;
   color: var(--text-tertiary);
   font-size: var(--font-size-xs);
   pointer-events: none;
@@ -31,12 +31,13 @@
   width: 100%;
   min-width: 0;
   height: var(--input-height);
-  background: var(--bg-quaternary);
-  border: 1px solid var(--border-color-light);
+  background: transparent;
+  border: 1px solid var(--border-color);
   color: var(--text-primary);
-  padding: 0 var(--spacing-sm) 0 calc(var(--spacing-sm) + var(--spacing-md));
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
+  padding: 0 8px 0 28px;
+  border-radius: 0;
+  font: inherit;
+  font-size: var(--font-size-xs);
   transition: border-color var(--transition-fast);
 }
 
@@ -44,8 +45,9 @@
   border-color: var(--border-color-hover);
 }
 
-.searchInput:focus {
-  border-color: var(--color-primary);
+.searchInput::placeholder {
+  color: var(--text-tertiary);
+  opacity: 1;
 }
 
 .searchInput:focus-visible {
@@ -55,17 +57,17 @@
 
 .barButton {
   flex: none;
-  height: var(--button-height);
+  height: var(--input-height);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 0 10px;
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-color-light);
-  border-radius: var(--radius-md);
-  color: var(--text-primary);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
+  padding: 0 9px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: 0;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--font-size-xs);
   white-space: nowrap;
   cursor: pointer;
   transition: border-color var(--transition-fast), background var(--transition-fast);
@@ -74,6 +76,16 @@
 .barButton:hover {
   background: var(--bg-quaternary);
   border-color: var(--border-color-hover);
+  color: var(--text-primary);
+}
+
+.sortDirection {
+  font-size: 10px;
+}
+
+.chevron {
+  display: inline-flex;
+  color: var(--text-secondary);
 }
 
 .barButtonActive,
@@ -299,7 +311,7 @@
   color: var(--text-primary);
 }
 
-/* Row 2: chips and the summary */
+/* Row 2: the removable chips, shown only while a filter is on */
 .activeRow {
   display: flex;
   align-items: center;
@@ -354,18 +366,6 @@
 
 .chipRemove:hover {
   background: var(--bg-hover);
-}
-
-.spacer {
-  flex: 1;
-}
-
-.summary {
-  flex: none;
-  white-space: nowrap;
-  font-family: var(--font-mono);
-  font-size: var(--font-size-2xs);
-  color: var(--text-secondary);
 }
 
 .barButton:focus-visible,

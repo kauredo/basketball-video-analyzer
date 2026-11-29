@@ -184,7 +184,6 @@
       "confirmDelete": "Ali ste prepričani, da želite izbrisati ta posnetek?",
       "exportSuccess": "Izvoženih {{count}} posnetkov v {{dir}}",
       "exportError": "Napaka pri izvozu posnetkov",
-      "clipsSummary": "{{count}} posnetkov",
       "noClipsYet": "Še ni posnetkov",
       "noClipsInCategory": "Ni posnetkov v",
       "search": "Išči posnetke ...",
@@ -347,6 +346,8 @@
     "telestration": {
       "title": "Orodja za risanje",
       "draw": "Riši po videu",
+      "onScreen": "Risbe na zaslonu:",
+      "drawShort": "Riši",
       "replayToggle": "Prikaži shranjene risbe med predvajanjem",
       "replayOff": "Izklopljeno",
       "replayDuration": "Kako dolgo shranjene risbe ostanejo na zaslonu",
@@ -403,6 +404,7 @@
       "loadingError": "Napaka pri nalaganju video datoteke",
       "markIn": "Začetna oznaka",
       "markOut": "Končna oznaka",
+      "inTick": "Začetek",
       "previousFrame": "Prejšnja sličica (Shift + ←)",
       "nextFrame": "Naslednja sličica (Shift + →)",
       "skip5sBack": "Pomik 5 sekund nazaj (←)",
@@ -456,7 +458,7 @@
       "toggleBottomPanel": "Prikaži ali skrij seznam posnetkov"
     },
     "library": {
-      "searchPlaceholder": "Išči posnetke ..."
+      "searchPlaceholder": "Išči v knjižnici"
     },
     "projects": {
       "selectProject": "Izberi projekt",
@@ -519,13 +521,14 @@
       "expand": "Razširi časovnico",
       "collapse": "Strni časovnico",
       "clipsList": "Seznam posnetkov",
-      "search": "Išči posnetke ...",
+      "search": "Filtriraj ta seznam",
       "allCategories": "Vse kategorije",
       "noClips": "Ni najdenih posnetkov",
       "visualTimeline": "Vizualna časovnica",
-      "duration": "Trajanje",
-      "currentTime": "Trenutni čas",
       "legend": "Legenda",
+      "legendButton": "Legenda časovnice",
+      "legendChildClip": "Posnetek podkategorije, na progi nadrejene kategorije",
+      "legendMarked": "Posnetek, ki ga režete",
       "selectedClip": "Izbrani posnetek",
       "currentPosition": "Trenutni položaj",
       "noClipsGuidance": "Med predvajanjem videa pritisnite Z za označitev začetka posnetka in nato M za konec.",
@@ -536,10 +539,10 @@
       "clipNumber": "Številka posnetka"
     },
     "hints": {
-      "markKeys": "Pritisnite {{markIn}} za označitev začetka posnetka in {{markOut}} za konec.",
+      "markKeys": "Pritisnite <key>{{markIn}}</key> za označitev začetka posnetka in {{markOut}} za konec.",
       "firstClip": "Vaši posnetki se pojavijo tukaj. Za urejanje uporabite kategorije.",
       "dismiss": "Opusti namig",
-      "markOutNext": "Začetek označen. Zdaj pritisnite {{markOut}}, kjer se akcija konča, da ustvarite posnetek.",
+      "markOutNext": "Pritisnite <key>{{markOut}}</key>, kjer se akcija konča.",
       "firstExport": "Zdaj imate nekaj posnetkov. Uporabite gumb Izvozi zgoraj, da jih shranite v mape po kategorijah."
     },
     "feedback": {

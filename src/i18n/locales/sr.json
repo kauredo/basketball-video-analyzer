@@ -184,7 +184,6 @@
       "confirmDelete": "Da li ste sigurni da želite da obrišete ovaj klip?",
       "exportSuccess": "Izvezeno {{count}} klip(ova) u {{dir}}",
       "exportError": "Greška pri izvozu klipova",
-      "clipsSummary": "{{count}} klipova",
       "noClipsYet": "Još nema klipova",
       "noClipsInCategory": "Nema klipova u",
       "search": "Pretraži klipove...",
@@ -343,6 +342,8 @@
     "telestration": {
       "title": "Alatke za crtanje",
       "draw": "Crtaj po videu",
+      "onScreen": "Crteži na ekranu:",
+      "drawShort": "Crtaj",
       "replayToggle": "Prikaži sačuvane crteže tokom reprodukcije",
       "replayOff": "Isključeno",
       "replayDuration": "Koliko dugo sačuvani crteži ostaju na ekranu",
@@ -397,6 +398,7 @@
       "loadingError": "Greška pri učitavanju video fajla",
       "markIn": "Početna tačka",
       "markOut": "Završna tačka",
+      "inTick": "Početak",
       "previousFrame": "Prethodni kadar (Shift + ←)",
       "nextFrame": "Sledeći kadar (Shift + →)",
       "skip5sBack": "Nazad 5 sekundi (←)",
@@ -450,7 +452,7 @@
       "toggleBottomPanel": "Prikaži ili sakrij listu klipova"
     },
     "library": {
-      "searchPlaceholder": "Pretraži klipove..."
+      "searchPlaceholder": "Pretraži biblioteku"
     },
     "projects": {
       "selectProject": "Izaberi projekat",
@@ -512,13 +514,14 @@
       "expand": "Proširi vremensku liniju",
       "collapse": "Skupi vremensku liniju",
       "clipsList": "Lista klipova",
-      "search": "Pretraži klipove...",
+      "search": "Filtriraj ovu listu",
       "allCategories": "Sve kategorije",
       "noClips": "Nema pronađenih klipova",
       "visualTimeline": "Vizuelna vremenska linija",
-      "duration": "Trajanje",
-      "currentTime": "Trenutno vreme",
       "legend": "Legenda",
+      "legendButton": "Legenda vremenske linije",
+      "legendChildClip": "Klip potkategorije, na traci nadređene kategorije",
+      "legendMarked": "Klip koji sečete",
       "selectedClip": "Izabrani klip",
       "currentPosition": "Trenutna pozicija",
       "noClipsGuidance": "Pritisnite Z dok se snimak reprodukuje da označite početak klipa, a zatim M da ga završite.",
@@ -529,10 +532,10 @@
       "clipNumber": "Broj klipa"
     },
     "hints": {
-      "markKeys": "Pritisnite {{markIn}} da označite početak klipa, {{markOut}} da označite kraj.",
+      "markKeys": "Pritisnite <key>{{markIn}}</key> da označite početak klipa, {{markOut}} da označite kraj.",
       "firstClip": "Vaši klipovi se pojavljuju ovde. Koristite kategorije da ih organizujete.",
       "dismiss": "Odbaci savet",
-      "markOutNext": "Početak označen. Sada pritisnite {{markOut}} tamo gde se akcija završava da napravite klip.",
+      "markOutNext": "Pritisnite <key>{{markOut}}</key> tamo gde se akcija završava.",
       "firstExport": "Sada imate nekoliko klipova. Koristite dugme Izvezi iznad da ih sačuvate u fascikle po kategorijama."
     },
     "feedback": {
