@@ -332,7 +332,7 @@ export const Timeline: React.FC<TimelineProps> = ({
       case "category":
         return (
           <div className={styles.chips}>
-            <ClipCategoryTags clip={clip} categories={tree} />
+            <ClipCategoryTags clip={clip} categories={tree} compact={listWidth === "narrow"} />
           </div>
         );
       case "title":
