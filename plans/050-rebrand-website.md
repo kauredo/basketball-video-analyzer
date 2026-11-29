@@ -1119,7 +1119,7 @@ the hero below. Check 1024px and 768px too: no band may scroll sideways there.
      | 1 | Horns into early drag | Offense › Pick & Roll | `#DF5D9F` | Q1 | 03:12 | 0:24 |
      | 2 | Weak-side cut off the stagger | Offense › Isolation | `#B477AC` | Q1 | 07:48 | 0:19 |
      | 3 | 2-3 zone, short corner leak | Defense › Zone Defense | `#656392` | Q2 | 18:05 | 0:31 |
-     | 4 | Transition, early rim run | Transition | `#06954C` | Q2 | 24:40 | 0:22 |
+     | 4 | Transition, early rim run | Transition | `#1E5CF5` | Q2 | 24:40 | 0:22 |
      | 5 | Box-out miss, #21 crashes | Rebounding › Offensive Rebound | `#489A7B` | Q2 | 29:57 | 0:14 |
      | 6 | Full-court press break | Defense › Press | `#0B7E8C` | Q3 | 34:10 | 0:28 |
      | 7 | Post seal, left block | Offense › Post Up | `#945665` | Q3 | 41:15 | 0:26 |
@@ -1149,7 +1149,7 @@ the hero below. Check 1024px and 768px too: no band may scroll sideways there.
    progress segments with 4px gaps (three played at paper 60%, the fourth
    orange `primary-400`, six at paper 18%), then "Clip **4** of 10" (mono), the
    title "Transition, early rim run" (600, 1.75rem) and the filled chip
-   "Transition" (`#06954C` fill, the category colour as data, ink text, 700);
+   "Transition" (`#1E5CF5` fill, the category colour as data, paper text, 700);
    on the right three 38px controls outlined in `ink-rule-2` (previous, pause, next) and "Auto-advance to next clip"
    with the switch drawn on (paper track, ink knob right, "On"). Phone rules
    per board lines 68-73 (padding 1rem, no exit icon, caption stacks, title
@@ -1450,8 +1450,8 @@ live wording; the live video-files FAQ answer stays; the focus ring is the
 text colour; Android is treated like iPhone. Still open:
 
 - PRODUCTION's open owner calls: Offense › Fast Break and top-level Transition
-  both in the default preset; Transition's green near the Rebounding greens.
-  The site draws `#06954C` for Transition as the board does; do not re-hue.
+  both in the default preset (kept). Transition is royal blue `#1E5CF5` since 2026-11-29.
+  The site draws `#1E5CF5` for Transition, matching the app.
 - PRODUCTION "Polish (not yet on the boards)": a larger hero crop showing only
   video and mark row on desktop. Not on the board; do not do it.
 - PRODUCTION finish: the footage frame is a 1470px upscale and looks soft;

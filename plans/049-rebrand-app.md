@@ -460,7 +460,7 @@ The Final workspace board draws the header mark at **30px**, full cut, in `--tex
 | └ Man-to-Man | `#3593C9` | Steel blue |
 | └ Zone Defense | `#656392` | Slate |
 | └ Press | `#0B7E8C` | Teal |
-| Transition | `#06954C` | Green |
+| Transition | `#1E5CF5` | Royal blue |
 | Rebounding | `#73972B` | Leaf |
 | └ Offensive Rebound | `#489A7B` | Sea green |
 | └ Defensive Rebound | `#5C6F35` | Olive |
@@ -1279,7 +1279,7 @@ Remove the `inkOn` import from any file where it is now unused
    `["Isolation", ["#FF8A65", "#3B7B9B"], "#B477AC"]`, `["Fast Break", ["#FFAB91", "#5D7E30"], "#776CD0"]`,
    `["Post Up", ["#FFCCBC", "#BC4E85"], "#945665"]`, `["Defense", ["#2196F3", "#4075BF"], "#148EF1"]`,
    `["Man-to-Man", ["#42A5F5", "#1C9C71"], "#3593C9"]`, `["Zone Defense", ["#64B5F6", "#826BC7"], "#656392"]`,
-   `["Press", ["#90CAF9", "#947538"], "#0B7E8C"]`, `["Transition", ["#4CAF50", "#3B9B3B"], "#06954C"]`,
+   `["Press", ["#90CAF9", "#947538"], "#0B7E8C"]`, `["Transition", ["#4CAF50", "#3B9B3B"], "#1E5CF5"]`,
    `["Rebounding", ["#9C27B0", "#A144E4"], "#73972B"]`, `["Offensive Rebound", ["#AB47BC", "#D06125"], "#489A7B"]`,
    `["Defensive Rebound", ["#BA68C8", "#D4355D"], "#5C6F35"]`, `["Turnovers", ["#F44336", "#D926BB"], "#E05E6B"]`,
    `["Special Plays", ["#FFC107", "#8F8F14"], "#9D810C"]`.
@@ -2582,7 +2582,7 @@ Build the approved palette as written and leave these alone. Mention them in
 the Stage 2 PR description as open:
 
 1. "Default preset has both Offense › Fast Break and top-level Transition (critics: one play, two homes)." Do not remove, rename or merge either category.
-2. "Transition's green sits near the Rebounding greens in the new palette (critics: hard to tell apart for deuteranopes)." Do not change `#06954C`, `#73972B` or `#489A7B`.
+2. Settled by the owner on 2026-11-29: Transition is royal blue `#1E5CF5`, not green, so it stays apart from the Rebounding greens for colour-blind viewers. Do not change `#73972B` or `#489A7B`.
 
 Already decided by the owner after review, so do not reopen: the macOS icon
 is padded to Apple's grid; the Select Project scrim follows the Final board;

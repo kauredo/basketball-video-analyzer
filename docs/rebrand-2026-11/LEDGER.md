@@ -53,7 +53,7 @@
 - New default category palette, APPROVED by the owner 2026-11-28 (new projects only; existing projects keep their colours). Families by hue so children sit near their parent; every pair ≥ ΔE 25.3 (CIE76); every colour ≥ 3:1 on ink #1B1813 and paper #F6F2EA; none within ΔE 35 of rust or 28 of orange/greys:
   Offense #9947A0 Plum; └ Pick & Roll #DF5D9F Pink; └ Isolation #B477AC Orchid; └ Fast Break #776CD0 Violet; └ Post Up #945665 Mauve;
   Defense #148EF1 Blue; └ Man-to-Man #3593C9 Steel blue; └ Zone Defense #656392 Slate; └ Press #0B7E8C Teal;
-  Transition #06954C Green;
+  Transition #1E5CF5 Royal blue (was #06954C Green; recoloured by the owner 2026-11-29 so it stays apart from the Rebounding greens for colour-blind viewers);
   Rebounding #73972B Leaf; └ Offensive Rebound #489A7B Sea green; └ Defensive Rebound #5C6F35 Olive;
   Turnovers #E05E6B Coral; Special Plays #9D810C Ochre. Uncategorised stays #7F7F7F.
 

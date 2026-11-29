@@ -26,9 +26,9 @@
 - Present: a larger picture now that no controls sit on screen.
 - Site: crop the hero shot to video + mark row and show it larger (its UI text is 7–8px at 1280).
 
-## Owner calls still open
-- Default preset has both Offense › Fast Break and top-level Transition (critics: one play, two homes).
-- Transition's green sits near the Rebounding greens in the new palette (critics: hard to tell apart for deuteranopes).
+## Owner calls
+- Settled 2026-11-29: the default preset keeps both Offense › Fast Break and top-level Transition.
+- Settled 2026-11-29: Transition moved from green #06954C to royal blue #1E5CF5, which sits far from the Rebounding greens under deuteranopia and protanopia.
 
 ## Finish (no design choice fixes these)
 - ⇧ ⌥ ⌘ glyphs drawn at 10–11px look like ◇ in Plex Mono; ship real keycap glyphs at 2x or an icon set.
