@@ -1,21 +1,17 @@
-import React, { useState, useMemo, useRef, useCallback, useEffect, useLayoutEffect } from "react";
+import React, { useState, useMemo, useRef, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import styles from "../styles/Timeline.module.css";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClock, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { useDismissableMenu } from "../hooks/useDismissableMenu";
-import { liveDuration, markPhase, markedRegion } from "../utils/marking";
+import { useMarkZoom } from "../hooks/useMarkZoom";
+import { liveDuration, markedRegion } from "../utils/marking";
 import {
   MAX_ZOOM,
   MIN_ZOOM,
-  followScroll,
-  markingZoom,
   pxPerSecond,
   rulerTicks,
-  scrollToTime,
-  stepZoom,
   visibleRange,
-  zoomTransition,
   type Geometry,
 } from "../utils/timelineZoom";
 import { buildLanes } from "../utils/timelineLanes";
@@ -76,7 +72,6 @@ export const Timeline: React.FC<TimelineProps> = ({
   const [selectedClip, setSelectedClip] = useState<Clip | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState<number | null>(null);
-  const [zoomLevel, setZoomLevel] = useState(1);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const tree = useMemo(() => categoryTree(categories), [categories]);
@@ -99,9 +94,6 @@ export const Timeline: React.FC<TimelineProps> = ({
   // so nothing is placed at NaN% while the video loads.
   const percentOf = (seconds: number): number =>
     videoDuration > 0 ? (seconds / videoDuration) * 100 : 0;
-
-  // Calculate timeline width based on zoom
-  const timelineWidth = `${zoomLevel * 100}%`;
 
   // One lane per category, empty ones included; blocks and counts follow the filter.
   const lanes = useMemo(
@@ -133,6 +125,16 @@ export const Timeline: React.FC<TimelineProps> = ({
   });
   // The same widths in state, so the ruler and the overview follow a resize.
   const [viewport, setViewport] = useState({ viewportPx: 0, labelPx: 0 });
+  const geometry: Geometry = { duration: videoDuration, ...viewport };
+  const { zoomLevel, autoZoom, zoomBy } = useMarkZoom({
+    markInTime,
+    markOutTime,
+    currentTime,
+    scrollRef,
+    measure,
+    geometry,
+  });
+  const timelineWidth = `${zoomLevel * 100}%`;
   const zoomRef = useRef(zoomLevel);
   zoomRef.current = zoomLevel;
   const lastScrollRef = useRef(0);
@@ -155,87 +157,64 @@ export const Timeline: React.FC<TimelineProps> = ({
     observer.observe(el);
     return () => observer.disconnect();
   }, [listWidth, videoDuration]);
-  const geometry: Geometry = { duration: videoDuration, ...viewport };
   const ticks = rulerTicks(geometry, zoomLevel);
   const trackPx = zoomLevel * viewport.viewportPx - viewport.labelPx;
   // ~52px fits "85:39" in Plex Mono 11; a label closer to the end would overflow the track.
   const labelFits = (time: number) =>
     videoDuration > 0 && ((videoDuration - time) / videoDuration) * trackPx >= 52;
 
-  const [scrollLeft, setScrollLeft] = useState(0);
-  // The zoom and scroll from before Z, restored on M or Esc.
-  const [autoZoom, setAutoZoom] = useState<{ prevZoom: number; prevScroll: number } | null>(null);
-  const pendingScroll = useRef<((zoom: number) => number) | null>(null);
-  const prevPhaseRef = useRef(markPhase(markInTime, markOutTime));
-  const prevInRef = useRef(markInTime);
-
-  // A new zoom changes the content width, so its scroll lands once the
-  // wrapper has that width and before paint.
-  const zoomThenScroll = (zoom: number, scroll: (zoom: number) => number) => {
-    if (zoom === zoomLevel) {
-      if (scrollRef.current) scrollRef.current.scrollLeft = scroll(zoom);
-      return;
-    }
-    pendingScroll.current = scroll;
-    setZoomLevel(zoom);
+  // The overview's window follows the scroll through a ref, so scrolling does
+  // not re-render the timeline.
+  const overviewWindowRef = useRef<HTMLSpanElement>(null);
+  const overviewWindowStyle = (scrollLeft: number) => {
+    const shown = visibleRange(geometry, zoomLevel, scrollLeft);
+    return {
+      left: `${percentOf((shown.start + shown.end) / 2)}%`,
+      width: `max(12px, ${percentOf(shown.end) - percentOf(shown.start)}%)`,
+    };
   };
-  useLayoutEffect(() => {
-    const scroll = pendingScroll.current;
-    pendingScroll.current = null;
-    if (scroll && scrollRef.current) scrollRef.current.scrollLeft = scroll(zoomLevel);
-  }, [zoomLevel]);
-
-  useLayoutEffect(() => {
-    const next = markPhase(markInTime, markOutTime);
-    const step = zoomTransition(prevPhaseRef.current, next);
-    if (step === "enter" && markInTime !== null) {
-      // Kept from the first Z, so the coach returns to the zoom from before it.
-      setAutoZoom(saved => saved ?? { prevZoom: zoomLevel, prevScroll: scrollRef.current?.scrollLeft ?? 0 });
-      zoomThenScroll(markingZoom(measure(), zoomLevel), z => scrollToTime(measure(), z, markInTime));
-    } else if (step === "exit" && autoZoom) {
-      const { prevZoom, prevScroll } = autoZoom;
-      setAutoZoom(null);
-      zoomThenScroll(prevZoom, () => prevScroll);
-    } else if (step === null && next === "marking" && markInTime !== null && markInTime !== prevInRef.current) {
-      zoomThenScroll(zoomLevel, z => scrollToTime(measure(), z, markInTime));
-    }
-    prevPhaseRef.current = next;
-    prevInRef.current = markInTime;
-  }, [markInTime, markOutTime]);
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!autoZoom || !el) return;
-    const next = followScroll(measure(), zoomLevel, currentTime, el.scrollLeft);
-    if (Math.abs(next - el.scrollLeft) >= 1) el.scrollLeft = next;
-  }, [autoZoom, zoomLevel, currentTime]);
-
-  // A zoom the coach picks wins over the automatic one.
-  const zoomBy = (direction: -1 | 1) => {
-    setAutoZoom(null);
-    setZoomLevel(z => stepZoom(z, direction));
+  const onTrackScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const scrollLeft = e.currentTarget.scrollLeft;
+    lastScrollRef.current = scrollLeft;
+    const win = overviewWindowRef.current;
+    if (win) Object.assign(win.style, overviewWindowStyle(scrollLeft));
   };
 
-  const shown = visibleRange(geometry, zoomLevel, scrollLeft);
-  const firstCategoryColor = (clip: Clip): string => {
-    const [id] = parseIds(clip.categories);
-    if (id === undefined) return DEFAULT_CATEGORY_COLOR;
-    return categoryPath(tree, id)?.category.color || DEFAULT_CATEGORY_COLOR;
-  };
+  const tickColors = useMemo(
+    () =>
+      new Map(
+        filteredClips.map(clip => {
+          const [id] = parseIds(clip.categories);
+          const color = id === undefined ? undefined : categoryPath(tree, id)?.category.color;
+          return [clip.id, color || DEFAULT_CATEGORY_COLOR];
+        })
+      ),
+    [filteredClips, tree]
+  );
   const markDuration = liveDuration(markInTime, markOutTime, currentTime);
 
   const [legendOpen, setLegendOpen] = useState(false);
   const legendButtonRef = useRef<HTMLButtonElement>(null);
   const legendRef = useRef<HTMLDivElement>(null);
-  // Closed on the next task: the popover must still be mounted when its own
-  // Escape handler runs, or the key reaches VideoPlayer and clears the marks.
   const closeLegend = useCallback(() => {
     if (legendRef.current?.contains(document.activeElement)) {
       legendButtonRef.current?.focus();
     }
-    setTimeout(() => setLegendOpen(false));
+    setLegendOpen(false);
   }, []);
   useDismissableMenu(legendOpen, closeLegend, [legendButtonRef, legendRef]);
+  // While the legend is open Escape closes it and goes no further, wherever
+  // focus is: VideoPlayer's listener would otherwise clear the marks.
+  useEffect(() => {
+    if (!legendOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      closeLegend();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [legendOpen, closeLegend]);
   useEffect(() => {
     if (legendOpen) legendRef.current?.focus();
   }, [legendOpen]);
@@ -492,16 +471,14 @@ export const Timeline: React.FC<TimelineProps> = ({
                       className={styles.overviewTick}
                       style={{
                         left: `${percentOf(clip.start_time)}%`,
-                        backgroundColor: firstCategoryColor(clip),
+                        backgroundColor: tickColors.get(clip.id),
                       }}
                     />
                   ))}
                   <span
+                    ref={overviewWindowRef}
                     className={styles.overviewWindow}
-                    style={{
-                      left: `${percentOf((shown.start + shown.end) / 2)}%`,
-                      width: `max(12px, ${percentOf(shown.end) - percentOf(shown.start)}%)`,
-                    }}
+                    style={overviewWindowStyle(lastScrollRef.current)}
                   />
                 </div>
               </div>
@@ -521,7 +498,7 @@ export const Timeline: React.FC<TimelineProps> = ({
                 −
               </button>
               <span className={styles.zoomValue} aria-live="polite">
-                {Math.round(zoomLevel)}x
+                {Number(zoomLevel.toFixed(1))}x
               </span>
               <button
                 type="button"
@@ -554,10 +531,6 @@ export const Timeline: React.FC<TimelineProps> = ({
                 tabIndex={-1}
                 aria-label={t("app.timeline.legendButton")}
                 className={styles.legendPopover}
-                onKeyDown={e => {
-                  // Escape closes the legend only; it must not also clear the marks.
-                  if (e.key === "Escape") e.stopPropagation();
-                }}
               >
                 <ul className={styles.legendList}>
                   <li>
@@ -593,10 +566,7 @@ export const Timeline: React.FC<TimelineProps> = ({
           <div
             ref={scrollRef}
             className={styles.timelineScrollContainer}
-            onScroll={e => {
-              lastScrollRef.current = e.currentTarget.scrollLeft;
-              setScrollLeft(e.currentTarget.scrollLeft);
-            }}
+            onScroll={onTrackScroll}
           >
             <div className={styles.timelineContentWrapper} style={{ width: timelineWidth }}>
               {/* Ruler: a sticky cell over the label column, then the marks on the same track width as the lanes */}

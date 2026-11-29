@@ -10,8 +10,10 @@ import {
   stepZoom,
   visibleRange,
   zoomTransition,
-  type Phase,
+  TICK_MIN_PX,
+  markZoomAction,
 } from "./timelineZoom.ts";
+import { markPhase, type MarkPhase } from "./marking.ts";
 
 // The fixture recording with the Tag preset at 1440×900.
 const g = { duration: 5139, viewportPx: 790, labelPx: 176 };
@@ -91,7 +93,7 @@ test("zoomTransition for every pair of phases", () => {
     "marked>marking": "enter",
     "marked>marked": null,
   };
-  const phases: Phase[] = ["idle", "marking", "marked"];
+  const phases: MarkPhase[] = ["idle", "marking", "marked"];
   for (const a of phases)
     for (const b of phases) assert.equal(zoomTransition(a, b), expected[`${a}>${b}`], `${a}>${b}`);
 });
@@ -115,4 +117,45 @@ test("rulerTicks picks a nice interval at least 100 px apart", () => {
 
 test("rulerTicks draws nothing without a duration", () => {
   assert.deepEqual(rulerTicks({ ...g, duration: 0 }, 1).times, []);
+});
+
+test("followScroll keeps the scroll with the playhead exactly at 10% and at 85%", () => {
+  // Zoom 2 on 1000 s over a 1000 px track: 2 px a second, so the band edges are exact.
+  const even = { duration: 1000, viewportPx: 1000, labelPx: 0 };
+  const s = 500;
+  assert.equal(followScroll(even, 2, 300, s), s);
+  assert.equal(followScroll(even, 2, 675, s), s);
+  assert.equal(followScroll(even, 2, 290, s), scrollToTime(even, 2, 290));
+  assert.equal(followScroll(even, 2, 680, s), scrollToTime(even, 2, 680));
+  assert.notEqual(scrollToTime(even, 2, 290), s);
+});
+
+test("markingZoom keeps the current zoom when the label column is as wide as the viewport", () => {
+  assert.equal(markingZoom({ ...g, labelPx: g.viewportPx }, 2), 2);
+  assert.equal(markingZoom({ ...g, labelPx: g.viewportPx + 1 }, 2), 2);
+});
+
+test("rulerTicks takes an interval exactly TICK_MIN_PX wide and skips one just under it", () => {
+  // 100 s across 10000 px of track: 1 s is exactly 100 px.
+  const exact = { duration: 100, viewportPx: 100 * TICK_MIN_PX + 100, labelPx: 100 };
+  assert.equal(rulerTicks(exact, 1).interval, 1);
+  assert.equal(rulerTicks({ ...exact, viewportPx: exact.viewportPx - 1 }, 1).interval, 2);
+});
+
+test("markPhase feeds zoomTransition: Mark In zooms, Mark Out and clearing restore", () => {
+  assert.equal(zoomTransition(markPhase(null, null), markPhase(10, null)), "enter");
+  assert.equal(zoomTransition(markPhase(10, null), markPhase(10, 20)), "exit");
+  assert.equal(zoomTransition(markPhase(10, null), markPhase(null, null)), "exit");
+  assert.equal(zoomTransition(markPhase(10, 20), markPhase(null, null)), null);
+});
+
+test("markZoomAction enters, exits, re-centres on a moved Mark In, and otherwise does nothing", () => {
+  assert.equal(markZoomAction("idle", "marking", null, 10), "enter");
+  assert.equal(markZoomAction("marked", "marking", 10, 30), "enter");
+  assert.equal(markZoomAction("marking", "marked", 10, 10), "exit");
+  assert.equal(markZoomAction("marking", "idle", 10, null), "exit");
+  assert.equal(markZoomAction("marking", "marking", 10, 12), "recentre");
+  assert.equal(markZoomAction("marking", "marking", 10, 10), null);
+  assert.equal(markZoomAction("marked", "marked", 10, 10), null);
+  assert.equal(markZoomAction("idle", "idle", null, null), null);
 });
