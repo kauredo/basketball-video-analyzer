@@ -1,4 +1,4 @@
-import { ClipStatus } from "../../types/global";
+import type { ClipStatus } from "../../types/global";
 
 export const DONATION_URL = "https://ko-fi.com/kauredo";
 export const GITHUB_URL =
