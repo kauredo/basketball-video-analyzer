@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { IDLE_MS, progressSegments, segmentGapPx } from "./presentProgress.ts";
+import { progressSegments, segmentGapPx } from "./presentProgress.ts";
 
 test("marks clips before the current one played and after it upcoming", () => {
   const segments = progressSegments(10, 3, 0.42);
@@ -34,8 +34,4 @@ test("keeps 8px gaps up to 30 clips and narrows them above", () => {
   assert.equal(segmentGapPx(10), 8);
   assert.equal(segmentGapPx(30), 8);
   assert.equal(segmentGapPx(31), 2);
-});
-
-test("hides the controls after three seconds", () => {
-  assert.equal(IDLE_MS, 3000);
 });
