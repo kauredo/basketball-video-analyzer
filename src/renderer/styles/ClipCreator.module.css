@@ -152,6 +152,7 @@
 .createClipBtn:disabled {
   background: var(--bg-quaternary);
   color: var(--text-tertiary);
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -196,14 +197,16 @@
 
 .quarterButtons {
   display: flex;
-  gap: 2px;
+  gap: 4px;
 }
 
+/* Framed, so the row reads as five choices rather than a label. */
 .quarterBtn {
   height: 28px;
+  min-width: 40px;
   padding: 0 var(--spacing-sm);
   background: transparent;
-  border: none;
+  border: 1px solid var(--border-color-hover);
   color: var(--text-secondary);
   border-radius: 0;
   cursor: pointer;
@@ -222,6 +225,7 @@
 .quarterBtnActive,
 .quarterBtnActive:hover {
   background: var(--bg-quaternary);
+  border-color: var(--text-primary);
   color: var(--text-primary);
   font-weight: var(--font-weight-medium);
 }
@@ -256,7 +260,7 @@
   height: 28px;
   padding: 0 var(--spacing-sm);
   background: transparent;
-  border: none;
+  border: 1px solid var(--border-color-hover);
   color: var(--text-secondary);
   border-radius: 0;
   cursor: pointer;
@@ -273,6 +277,7 @@
 .playerBtnActive,
 .playerBtnActive:hover {
   background: var(--bg-quaternary);
+  border-color: var(--text-primary);
   color: var(--text-primary);
   font-weight: var(--font-weight-medium);
 }
