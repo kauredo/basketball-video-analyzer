@@ -69,6 +69,13 @@ test("categoryPath of a subcategory names its parent", () => {
   assert.equal(path?.category.name, "Pick and roll");
 });
 
+test("categoryPath matches by id, so a cloned tree still finds the parent", () => {
+  const cloned = structuredClone(categories);
+  const path = categoryPath(cloned, 12);
+  assert.equal(path?.parent?.name, "Offense");
+  assert.equal(path?.category.name, "Fast break");
+});
+
 test("categoryPath of an unknown id is undefined", () => {
   assert.equal(categoryPath(categories, 404), undefined);
 });

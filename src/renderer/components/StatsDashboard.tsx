@@ -11,6 +11,7 @@ import { courtSvg, courtSvgHeight, CourtLegendItem } from "../../shared/courtSvg
 import { svgToPng } from "../utils/svgToPng";
 import { withCause } from "../utils/errors";
 import { formatDuration } from "../utils/format";
+import { DEFAULT_CATEGORY_COLOR } from "../utils/constants";
 import {
   dotCategoryId,
   familyLegendRows,
@@ -36,7 +37,6 @@ interface StatsDashboardProps {
 }
 
 const NUM_BUCKETS = 8;
-const UNCATEGORISED = "#7F7F7F";
 // The exported chart is printed or pasted into slides, so it uses fixed
 // light colours whatever theme the app is in.
 const EXPORT_COLORS = { background: "#ffffff", lines: "#4a4a4a", text: "#1f1f1f" };
@@ -235,10 +235,10 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
       return cat
         ? {
             name: cat.name,
-            color: cat.color || UNCATEGORISED,
+            color: cat.color || DEFAULT_CATEGORY_COLOR,
             parentName: mapCategories.find(c => c.id === cat.parentId)?.name ?? null,
           }
-        : { name: t("app.categories.noCategory"), color: UNCATEGORISED, parentName: null };
+        : { name: t("app.categories.noCategory"), color: DEFAULT_CATEGORY_COLOR, parentName: null };
     },
     [mapCategories, t]
   );

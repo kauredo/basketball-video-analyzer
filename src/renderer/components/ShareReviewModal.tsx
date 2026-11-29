@@ -10,7 +10,7 @@ import { useToastContext } from "../contexts/ToastContext";
 import { errorCode } from "../utils/errors";
 import { formatVideoTime } from "../utils/format";
 import { CategoryTag } from "./CategoryTag";
-import { statusLabelKey } from "../utils/constants";
+import { DEFAULT_CATEGORY_COLOR, statusLabelKey } from "../utils/constants";
 import { mergedMessage, openSharedError } from "../utils/shareMessages";
 import {
   appliedCount, hasRowCheckbox, initialChoices, initialSelected, pickAll,
@@ -29,9 +29,6 @@ interface ShareReviewModalProps {
   onChoose: (choice: { videoBytes: number; canCopy: boolean }, selections: ReviewSelections) => void;
   onClose: () => void;
 }
-
-// The uncategorised grey, for a shared tag that carries no colour.
-const DEFAULT_CATEGORY_COLOR = "#7F7F7F";
 
 const Tags: React.FC<{ tags: Array<{ name: string; color: string | null }> }> = ({ tags }) => (
   <>

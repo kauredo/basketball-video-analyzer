@@ -19,10 +19,10 @@ import styles from "../styles/ClipTable.module.css";
 import { useDismissableMenu } from "../hooks/useDismissableMenu";
 import { useInlineEdit, autoGrow } from "../hooks/useInlineEdit";
 import { formatVideoTime } from "../utils/format";
-import { CategoryTag } from "./CategoryTag";
+import { ClipCategoryTags } from "./CategoryTag";
 import { ClipStatus } from "../../types/global";
 import { CLIP_STATUSES, statusLabelKey } from "../utils/constants";
-import { categoryPath, parseIds } from "../utils/clipFilters";
+import { parseIds } from "../utils/clipFilters";
 // Type-only, so this never becomes a runtime cycle with the component that
 // renders this one.
 import type { Clip, Category } from "./ClipLibrary";
@@ -309,10 +309,6 @@ export const ClipTable: React.FC<ClipTableProps> = ({
           </thead>
           <tbody>
             {clips.map((clip, index) => {
-              const ids = parseIds(clip.categories);
-              const clipCategories = ids
-                .map(id => categoryPath(categories, id))
-                .filter(path => path !== undefined);
               const isEditingTitle = edit.isEditing(clip.id, "title");
               const isEditingNotes = edit.isEditing(clip.id, "notes");
 
@@ -374,20 +370,15 @@ export const ClipTable: React.FC<ClipTableProps> = ({
                       aria-expanded={categoryEditFor === clip.id}
                       aria-haspopup="true"
                     >
-                      {clipCategories.length === 0 ? (
-                        <span className={styles.muted}>
-                          {t("app.clips.table.noCategories")}
-                        </span>
-                      ) : (
-                        clipCategories.map(({ parent, category }) => (
-                          <CategoryTag
-                            key={category.id}
-                            color={category.color}
-                            name={category.name}
-                            parentName={parent?.name}
-                          />
-                        ))
-                      )}
+                      <ClipCategoryTags
+                        clip={clip}
+                        categories={categories}
+                        empty={
+                          <span className={styles.muted}>
+                            {t("app.clips.table.noCategories")}
+                          </span>
+                        }
+                      />
                     </button>
 
                     {categoryEditFor === clip.id && (

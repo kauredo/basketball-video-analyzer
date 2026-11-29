@@ -73,10 +73,12 @@ export function categoryPath(
   categories: CategoryNode[],
   id: number,
 ): { parent: CategoryNode | null; category: CategoryNode } | undefined {
-  const category = findCategory(categories, id);
-  if (!category) return undefined;
-  const parent = categories.find(p => p.children?.includes(category)) ?? null;
-  return { parent, category };
+  for (const parent of categories) {
+    if (parent.id === id) return { parent: null, category: parent };
+    const child = parent.children?.find(c => c.id === id);
+    if (child) return { parent, category: child };
+  }
+  return undefined;
 }
 
 /**

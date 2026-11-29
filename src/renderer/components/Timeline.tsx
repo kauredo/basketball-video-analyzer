@@ -13,13 +13,12 @@ import { Clip, Category } from "../../types/global";
 import {
   CategoryNode,
   categoryFamily,
-  categoryPath,
   clipInCategory,
   parseIds,
 } from "../utils/clipFilters";
 import { formatDuration } from "../utils/format";
-import { CategoryTag } from "./CategoryTag";
-import { statusLabelKey } from "../utils/constants";
+import { ClipCategoryTags } from "./CategoryTag";
+import { DEFAULT_CATEGORY_COLOR, statusLabelKey } from "../utils/constants";
 import {
   LIST_WIDTHS,
   ListColumn,
@@ -28,11 +27,6 @@ import {
   compareByStart,
   listColumns,
 } from "../utils/clipList";
-
-// A category with no colour of its own. Deliberately a neutral: it reads as
-// unset rather than impersonating a real category. The old #4CAF50 sat dE 7.4
-// from Transition in the new palette and failed 3:1 on the light theme.
-const DEFAULT_CATEGORY_COLOR = "#7F7F7F";
 
 const WIDTH_CLASS: Record<ListWidth, string> = {
   narrow: styles.listNarrow,
@@ -175,18 +169,6 @@ export const Timeline: React.FC<TimelineProps> = ({
 
   const clipsByCategory = organizeCategories(categories);
 
-  // Flattened hierarchical order (each parent followed by its children) so a
-  // clip's category chips in the list always sort parent-before-child.
-  const categoryOrder = new Map<number, number>();
-  categories
-    .filter(cat => !cat.parent_id)
-    .forEach(parent => {
-      categoryOrder.set(parent.id!, categoryOrder.size);
-      parent.children?.forEach(child =>
-        categoryOrder.set(child.id!, categoryOrder.size)
-      );
-    });
-
   // Format time for display
   const formatTime = (seconds: number): string => {
     const minutes = Math.floor(seconds / 60);
@@ -268,37 +250,6 @@ export const Timeline: React.FC<TimelineProps> = ({
     }
   };
 
-  const categoryTags = (clip: Clip) => {
-    const ids = parseIds(clip.categories).sort(
-      (a, b) =>
-        (categoryOrder.get(a) ?? Number.MAX_SAFE_INTEGER) -
-        (categoryOrder.get(b) ?? Number.MAX_SAFE_INTEGER)
-    );
-    if (ids.length === 0) {
-      return <CategoryTag color={DEFAULT_CATEGORY_COLOR} name={t("app.categories.noCategory")} />;
-    }
-    return ids.map((id, index) => {
-      const path = categoryPath(categories as CategoryNode[], id);
-      if (!path) {
-        return (
-          <CategoryTag
-            key={`${id}-${index}`}
-            color={DEFAULT_CATEGORY_COLOR}
-            name={t("app.categories.unknownCategory")}
-          />
-        );
-      }
-      return (
-        <CategoryTag
-          key={`${id}-${index}`}
-          color={path.category.color || DEFAULT_CATEGORY_COLOR}
-          name={path.category.name}
-          parentName={path.parent?.name}
-        />
-      );
-    });
-  };
-
   const headerLabel = (col: ListColumn): React.ReactNode => {
     switch (col) {
       case "number":
@@ -325,7 +276,11 @@ export const Timeline: React.FC<TimelineProps> = ({
       case "time":
         return formatDuration(clip.start_time);
       case "category":
-        return <div className={styles.chips}>{categoryTags(clip)}</div>;
+        return (
+          <div className={styles.chips}>
+            <ClipCategoryTags clip={clip} categories={categories as CategoryNode[]} />
+          </div>
+        );
       case "title":
         return (
           <>

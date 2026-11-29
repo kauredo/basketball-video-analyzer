@@ -5,6 +5,9 @@ export const GITHUB_URL =
   "https://github.com/kauredo/basketball-video-analyzer";
 export const DONATION_NUDGE_THRESHOLD = 25;
 
+/** A category with no colour of its own: a neutral that reads as unset, not as a real category. */
+export const DEFAULT_CATEGORY_COLOR = "#7F7F7F";
+
 /**
  * The review states a clip can carry, in the order every control lists them:
  * Keep, Review, Discard. Discard is still stored as "cut".
