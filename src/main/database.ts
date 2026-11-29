@@ -10,6 +10,7 @@ import log from "electron-log";
 import { dropProjectsVideoPathUnique } from "./projectsMigration";
 import { relinkVideoRows } from "./relink";
 import { categoryUpdateFields } from "./categoryColumns";
+import { DEFAULT_BASKETBALL_PRESET, repaletteRows } from "../shared/categoryPalette";
 import { addPermanentIds, UID_TABLES, UidTable } from "./permanentIds";
 import { randomUUID } from "crypto";
 import {
@@ -829,34 +830,13 @@ const insertDefaultCategories = () => {
     // rows still holding the old default: a preset the user has recoloured
     // keeps their choice, and nobody's existing projects are touched, because
     // those carry their own colours in the categories table.
-    // Projects keep their colours; only untouched preset rows move.
-    const repalette: Array<[string, string[], string]> = [
-      ["Offense", ["#FF5722", "#B15F43"], "#9947A0"],
-      ["Pick & Roll", ["#FF7043", "#A94EBC"], "#DF5D9F"],
-      ["Isolation", ["#FF8A65", "#3B7B9B"], "#B477AC"],
-      ["Fast Break", ["#FFAB91", "#5D7E30"], "#776CD0"],
-      ["Post Up", ["#FFCCBC", "#BC4E85"], "#945665"],
-      ["Defense", ["#2196F3", "#4075BF"], "#148EF1"],
-      ["Man-to-Man", ["#42A5F5", "#1C9C71"], "#3593C9"],
-      ["Zone Defense", ["#64B5F6", "#826BC7"], "#656392"],
-      ["Press", ["#90CAF9", "#947538"], "#0B7E8C"],
-      ["Transition", ["#4CAF50", "#3B9B3B"], "#06954C"],
-      ["Rebounding", ["#9C27B0", "#A144E4"], "#73972B"],
-      ["Offensive Rebound", ["#AB47BC", "#D06125"], "#489A7B"],
-      ["Defensive Rebound", ["#BA68C8", "#D4355D"], "#5C6F35"],
-      ["Turnovers", ["#F44336", "#D926BB"], "#E05E6B"],
-      ["Special Plays", ["#FFC107", "#8F8F14"], "#9D810C"]
-    ];
     const repaletteStmt = db.prepare(`
       UPDATE category_presets SET color = ?
       WHERE preset_name = 'Basketball' AND category_name = ? AND upper(color) = ?
     `);
-    let recoloured = 0;
-    for (const [name, oldColors, newColor] of repalette) {
-      for (const oldColor of oldColors) {
-        recoloured += repaletteStmt.run(newColor, name, oldColor).changes;
-      }
-    }
+    const recoloured = repaletteRows(
+      (newColor, name, oldColor) => repaletteStmt.run(newColor, name, oldColor).changes,
+    );
     if (recoloured > 0) {
       console.log(`Re-coloured ${recoloured} default category presets`);
     }
@@ -873,41 +853,13 @@ const insertDefaultCategories = () => {
 
     console.log("Creating default Basketball preset...");
 
-    // Define default basketball categories with hierarchical structure
-    const defaultBasketballPreset = [
-      // Offense parent category
-      { name: "Offense", color: "#9947A0", description: "Offensive plays and actions", parent: null, order: 0 },
-      { name: "Pick & Roll", color: "#DF5D9F", description: "Pick and roll plays", parent: "Offense", order: 1 },
-      { name: "Isolation", color: "#B477AC", description: "Isolation plays", parent: "Offense", order: 2 },
-      { name: "Fast Break", color: "#776CD0", description: "Fast break opportunities", parent: "Offense", order: 3 },
-      { name: "Post Up", color: "#945665", description: "Post up plays", parent: "Offense", order: 4 },
-
-      // Defense parent category
-      { name: "Defense", color: "#148EF1", description: "Defensive plays and actions", parent: null, order: 5 },
-      { name: "Man-to-Man", color: "#3593C9", description: "Man-to-man defense", parent: "Defense", order: 6 },
-      { name: "Zone Defense", color: "#656392", description: "Zone defense", parent: "Defense", order: 7 },
-      { name: "Press", color: "#0B7E8C", description: "Full or half court press", parent: "Defense", order: 8 },
-
-      // Transition
-      { name: "Transition", color: "#06954C", description: "Transition plays", parent: null, order: 9 },
-
-      // Rebounding parent category
-      { name: "Rebounding", color: "#73972B", description: "Rebounding situations", parent: null, order: 10 },
-      { name: "Offensive Rebound", color: "#489A7B", description: "Offensive rebounds", parent: "Rebounding", order: 11 },
-      { name: "Defensive Rebound", color: "#5C6F35", description: "Defensive rebounds", parent: "Rebounding", order: 12 },
-
-      // Other categories
-      { name: "Turnovers", color: "#E05E6B", description: "Turnovers and mistakes", parent: null, order: 13 },
-      { name: "Special Plays", color: "#9D810C", description: "Set plays and special situations", parent: null, order: 14 },
-    ];
-
     const insertStmt = db.prepare(`
       INSERT OR IGNORE INTO category_presets (preset_name, category_name, color, description, parent_name, sort_order)
       VALUES (?, ?, ?, ?, ?, ?)
     `);
 
     let insertedCount = 0;
-    for (const category of defaultBasketballPreset) {
+    for (const category of DEFAULT_BASKETBALL_PRESET) {
       const result = insertStmt.run(
         "Basketball",
         category.name,

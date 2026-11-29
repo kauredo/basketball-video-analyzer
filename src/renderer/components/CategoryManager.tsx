@@ -16,33 +16,8 @@ import { useConfirm } from "../contexts/ConfirmContext";
 
 import { Category } from "../../types/global";
 import { withCause } from "../utils/errors";
-
-// A category with no colour of its own. Deliberately a neutral: it reads as
-// unset rather than impersonating a real category. The old #4CAF50 sat dE 7.4
-// from Transition in the new palette and failed 3:1 on the light theme.
-const DEFAULT_CATEGORY_COLOR = "#7F7F7F";
-
-// Kept in step with the Basketball preset seeded in src/main/database.ts.
-// Every pair is at least CIE76 dE 25.3 apart, every colour clears 3:1 on ink
-// #1B1813 and on paper #F6F2EA, and none sits within dE 35 of rust or dE 28 of
-// orange and the greys.
-const colorPresets: Array<{ hex: string; name: string }> = [
-  { hex: "#9947A0", name: "Plum" },
-  { hex: "#DF5D9F", name: "Pink" },
-  { hex: "#B477AC", name: "Orchid" },
-  { hex: "#776CD0", name: "Violet" },
-  { hex: "#945665", name: "Mauve" },
-  { hex: "#148EF1", name: "Blue" },
-  { hex: "#3593C9", name: "Steel blue" },
-  { hex: "#656392", name: "Slate" },
-  { hex: "#0B7E8C", name: "Teal" },
-  { hex: "#06954C", name: "Green" },
-  { hex: "#73972B", name: "Leaf" },
-  { hex: "#489A7B", name: "Sea green" },
-  { hex: "#5C6F35", name: "Olive" },
-  { hex: "#E05E6B", name: "Coral" },
-  { hex: "#9D810C", name: "Ochre" },
-];
+import { DEFAULT_CATEGORY_COLOR } from "../utils/constants";
+import { CATEGORY_SWATCHES } from "../../shared/categoryPalette";
 
 interface CategoryManagerProps {
   onCategoriesChange: () => void;
@@ -497,7 +472,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
                     <div className={styles.formGroup}>
                       <label>{t("app.categories.color")}</label>
                       <div className={styles.colorPicker}>
-                        {colorPresets.map(({ hex, name }) => (
+                        {CATEGORY_SWATCHES.map(({ hex, name }) => (
                           <button
                             type="button"
                             key={hex}
@@ -854,7 +829,7 @@ export const CategoryManager: React.FC<CategoryManagerProps> = ({
 
           <div className={styles.colorPicker}>
             <label>{t("app.categories.colorLabel")}</label>
-            {colorPresets.map(({ hex, name }) => (
+            {CATEGORY_SWATCHES.map(({ hex, name }) => (
               <button
                 type="button"
                 key={hex}
