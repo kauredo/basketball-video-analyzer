@@ -99,6 +99,11 @@ export const PresentMode: React.FC<PresentModeProps> = ({
     };
   }, [wake]);
 
+  // Each clip shows its caption for a moment, auto-advance included.
+  useEffect(() => {
+    wake();
+  }, [displayIndex, wake]);
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
