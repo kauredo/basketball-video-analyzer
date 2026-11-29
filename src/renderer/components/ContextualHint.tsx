@@ -9,12 +9,15 @@ interface ContextualHintProps {
   message: string;
   /** A text button before the dismiss button, e.g. the donation nudge's "Buy a coffee". */
   action?: { label: string; onClick: () => void };
+  /** Runs after the hint is dismissed and remembered. */
+  onDismiss?: () => void;
 }
 
 export const ContextualHint: React.FC<ContextualHintProps> = ({
   hintId,
   message,
   action,
+  onDismiss,
 }) => {
   const { t } = useTranslation();
   const storageKey = `hint-dismissed-${hintId}`;
@@ -35,6 +38,7 @@ export const ContextualHint: React.FC<ContextualHintProps> = ({
     } catch {
       // Silently fail
     }
+    onDismiss?.();
   };
 
   return (

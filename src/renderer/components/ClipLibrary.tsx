@@ -28,6 +28,7 @@ import { ClipTable } from "./ClipTable";
 import { ClipFilterBar } from "./ClipFilterBar";
 import { loadPref, savePref, STORAGE_KEYS } from "../utils/storage";
 import { DONATION_NUDGE_THRESHOLD, DONATION_URL } from "../utils/constants";
+import { nextMenuIndex } from "../utils/menuKeys";
 import { formatVideoSrc } from "../utils/paths";
 import { Player, ClipStatus } from "../../types/global";
 import { ClipCategoryTags } from "./CategoryTag";
@@ -104,18 +105,18 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
   const { showSuccess, showError, showWarning } = useToastContext();
   const { confirm } = useConfirm();
 
-  // Track total clips exported; nudge once toward supporting the project after
-  // the user has clearly gotten value from it. Never blocks anything.
+  // Track total clips exported; nudge toward supporting the project after the
+  // user has clearly gotten value from it, until they dismiss it. Never blocks anything.
+  const nudgeDue = (total: number) =>
+    total >= DONATION_NUDGE_THRESHOLD && !loadPref(STORAGE_KEYS.DONATION_NUDGE_SHOWN, false);
   const recordExportedClips = (count: number) => {
     const total = loadPref(STORAGE_KEYS.EXPORTED_CLIPS_TOTAL, 0) + count;
     savePref(STORAGE_KEYS.EXPORTED_CLIPS_TOTAL, total);
-    if (
-      total >= DONATION_NUDGE_THRESHOLD &&
-      !loadPref(STORAGE_KEYS.DONATION_NUDGE_SHOWN, false)
-    ) {
-      savePref(STORAGE_KEYS.DONATION_NUDGE_SHOWN, true);
-      setShowDonationNudge(true);
-    }
+    if (nudgeDue(total)) setShowDonationNudge(true);
+  };
+  const dismissDonationNudge = () => {
+    savePref(STORAGE_KEYS.DONATION_NUDGE_SHOWN, true);
+    setShowDonationNudge(false);
   };
   const [clips, setClips] = useState<Clip[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -127,7 +128,9 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [showPresent, setShowPresent] = useState(false);
   const [showShare, setShowShare] = useState(false);
-  const [showDonationNudge, setShowDonationNudge] = useState(false);
+  const [showDonationNudge, setShowDonationNudge] = useState(() =>
+    nudgeDue(loadPref(STORAGE_KEYS.EXPORTED_CLIPS_TOTAL, 0)),
+  );
   const [markKeys, setMarkKeys] = useState({ markInKey: "z", markOutKey: "m" });
   const [viewMode, setViewMode] = useState<"grid" | "table">(
     () => loadPref(STORAGE_KEYS.CLIP_VIEW_MODE, "grid") as "grid" | "table"
@@ -170,11 +173,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
       exportMenuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)') ?? [],
     );
     const index = items.indexOf(document.activeElement as HTMLElement);
-    let next: number | null = null;
-    if (e.key === "ArrowDown") next = (index + 1) % items.length;
-    else if (e.key === "ArrowUp") next = (index - 1 + items.length) % items.length;
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = items.length - 1;
+    const next = nextMenuIndex(e.key, index, items.length);
     if (next === null) return;
     e.preventDefault();
     items[next]?.focus();
@@ -779,6 +778,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
                   label: t("app.donation.nudgeAction"),
                   onClick: () => window.electronAPI.openExternal(DONATION_URL),
                 }}
+                onDismiss={dismissDonationNudge}
               />
             )}
 
