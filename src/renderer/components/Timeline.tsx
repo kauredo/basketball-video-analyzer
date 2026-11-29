@@ -10,13 +10,13 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import { useDismissableMenu } from "../hooks/useDismissableMenu";
 import { markedRegion } from "../utils/marking";
-import { buildLanes, type LaneCategory } from "../utils/timelineLanes";
-import Chevron from "./Chevron";
+import { buildLanes } from "../utils/timelineLanes";
+import SelectField from "./SelectField";
 
 import { Clip, Category } from "../../types/global";
 import {
-  CategoryNode,
   categoryFamily,
+  categoryTree,
   clipInCategory,
   parseIds,
 } from "../utils/clipFilters";
@@ -70,23 +70,21 @@ export const Timeline: React.FC<TimelineProps> = ({
   const [zoomLevel, setZoomLevel] = useState(1);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
+  const tree = useMemo(() => categoryTree(categories), [categories]);
   // A parent filter takes in its subcategories' clips, as the side panel does.
-  // Categories from the database always carry an id.
-  const family = useMemo(
-    () => categoryFamily(categories as CategoryNode[]),
-    [categories]
-  );
+  const family = useMemo(() => categoryFamily(tree), [tree]);
 
   // Filter clips based on search and category filter
-  const filteredClips = clips.filter(clip => {
-    const matchesSearch =
-      clip.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      clip.notes?.toLowerCase().includes(searchTerm.toLowerCase());
-
-    const matchesCategory =
-      filterCategory === null || clipInCategory(clip, filterCategory, family);
-    return matchesSearch && matchesCategory;
-  });
+  const filteredClips = useMemo(() => {
+    const term = searchTerm.toLowerCase();
+    return clips.filter(clip => {
+      const matchesSearch =
+        clip.title.toLowerCase().includes(term) || clip.notes?.toLowerCase().includes(term);
+      const matchesCategory =
+        filterCategory === null || clipInCategory(clip, filterCategory, family);
+      return matchesSearch && matchesCategory;
+    });
+  }, [clips, searchTerm, filterCategory, family]);
 
   // Position along the timeline as a percentage; 0 until the duration is known,
   // so nothing is placed at NaN% while the video loads.
@@ -97,12 +95,16 @@ export const Timeline: React.FC<TimelineProps> = ({
   const timelineWidth = `${zoomLevel * 100}%`;
 
   // One lane per category, empty ones included; blocks and counts follow the filter.
-  const lanes = buildLanes(
-    categories.filter(cat => !cat.parent_id) as LaneCategory[],
-    filteredClips.map(c => ({ id: c.id, categoryIds: parseIds(c.categories) })),
-    family
+  const lanes = useMemo(
+    () =>
+      buildLanes(
+        tree,
+        filteredClips.map(c => ({ id: c.id, categoryIds: parseIds(c.categories) })),
+        family
+      ),
+    [tree, filteredClips, family]
   );
-  const clipById = new Map(filteredClips.map(c => [c.id, c]));
+  const clipById = useMemo(() => new Map(filteredClips.map(c => [c.id, c])), [filteredClips]);
 
   const region = markedRegion(markInTime, markOutTime, currentTime);
   // Across ruler and lanes: x = label column + track width × fraction.
@@ -187,7 +189,7 @@ export const Timeline: React.FC<TimelineProps> = ({
 
   // The list: one row per clip, numbered by position in the whole recording
   const numbers = useMemo(() => clipNumbers(clips), [clips]);
-  const shownClips = [...filteredClips].sort(compareByStart);
+  const shownClips = useMemo(() => [...filteredClips].sort(compareByStart), [filteredClips]);
   const columns = listColumns({
     width: listWidth,
     singleCategory: filterCategory !== null,
@@ -238,7 +240,7 @@ export const Timeline: React.FC<TimelineProps> = ({
       case "category":
         return (
           <div className={styles.chips}>
-            <ClipCategoryTags clip={clip} categories={categories as CategoryNode[]} />
+            <ClipCategoryTags clip={clip} categories={tree} />
           </div>
         );
       case "title":
@@ -290,8 +292,9 @@ export const Timeline: React.FC<TimelineProps> = ({
                 />
               </div>
 
-              <span className={styles.selectWrap}>
-              <select
+              <SelectField
+                wrapClassName={styles.selectWrap}
+                chevronClassName={styles.selectChevron}
                 value={filterCategory || ""}
                 onChange={e =>
                   setFilterCategory(
@@ -317,9 +320,7 @@ export const Timeline: React.FC<TimelineProps> = ({
                     )),
                   ])
                   .flat()}
-              </select>
-              <Chevron className={styles.selectChevron} />
-              </span>
+              </SelectField>
             </div>
 
               <div className={styles.listWidthRow}>

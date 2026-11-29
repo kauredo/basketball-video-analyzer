@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildLanes, type LaneCategory } from "./timelineLanes.ts";
+import { buildLanes } from "./timelineLanes.ts";
+import type { CategoryNode } from "./clipFilters.ts";
 
-const categories: LaneCategory[] = [
+const categories: CategoryNode[] = [
   {
     id: 1,
     name: "Offense",

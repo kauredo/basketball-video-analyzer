@@ -44,6 +44,27 @@ export function parseIds(json?: string | null): number[] {
   }
 }
 
+interface StoredCategory {
+  id?: number;
+  name: string;
+  color: string;
+  parent_id?: number | null;
+  children?: StoredCategory[];
+}
+
+const hasId = <T extends { id?: number }>(c: T): c is T & { id: number } => typeof c.id === "number";
+
+/** The database's categories as a CategoryNode tree: parents at the top, rows without an id dropped. */
+export function categoryTree(categories: StoredCategory[]): CategoryNode[] {
+  const node = (c: StoredCategory & { id: number }): CategoryNode => ({
+    id: c.id,
+    name: c.name,
+    color: c.color,
+    children: (c.children ?? []).filter(hasId).map(node),
+  });
+  return categories.filter(c => !c.parent_id).filter(hasId).map(node);
+}
+
 /**
  * A parent category owns its subcategories' clips too: quick tag and most
  * manual tagging pick the subcategory, so an exact-id match left "Offense (0)".

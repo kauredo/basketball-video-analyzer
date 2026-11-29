@@ -6,6 +6,7 @@ import {
   categoryCounts,
   categoryFamily,
   categoryPath,
+  categoryTree,
   clipInCategory,
   filterClips,
   findCategory,
@@ -74,6 +75,17 @@ test("categoryPath matches by id, so a cloned tree still finds the parent", () =
   const path = categoryPath(cloned, 12);
   assert.equal(path?.parent?.name, "Offense");
   assert.equal(path?.category.name, "Fast break");
+});
+
+test("categoryTree keeps parents at the top with their children and drops rows without an id", () => {
+  const tree = categoryTree([
+    { id: 1, name: "Offense", color: "#111111", children: [{ id: 11, name: "Pick and roll", color: "#222222", parent_id: 1 }, { name: "Draft", color: "#000000" }] },
+    { id: 11, name: "Pick and roll", color: "#222222", parent_id: 1 },
+    { name: "Unsaved", color: "#555555" },
+  ]);
+  assert.deepEqual(tree, [
+    { id: 1, name: "Offense", color: "#111111", children: [{ id: 11, name: "Pick and roll", color: "#222222", children: [] }] },
+  ]);
 });
 
 test("categoryPath of an unknown id is undefined", () => {
