@@ -51,8 +51,10 @@ import { useToastContext } from "./contexts/ToastContext";
 import { useConfirm } from "./contexts/ConfirmContext";
 import { loadPref, savePref, STORAGE_KEYS } from "./utils/storage";
 import { withCause } from "./utils/errors";
-import { formatVideoTime } from "./utils/format";
 import { ScoreboardReader } from "./components/ScoreboardReader";
+import { type Periods, type Timeline as GameTimeline, quarterValue } from "../shared/scoreboardTimeline";
+import { gameFrom } from "./utils/scoreboardDrafts";
+import { defaultClipTitle } from "./utils/clipTitle";
 import { parseListWidth, type ListWidth } from "./utils/clipList";
 import {
   BOTTOM_MAX,
@@ -80,6 +82,8 @@ export const App: React.FC = () => {
   const [currentProject, setCurrentProject] = useState<any | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [showScoreboard, setShowScoreboard] = useState(false);
+  // The game as the scoreboard reader read it, for the quarter and game clock of hand-cut clips.
+  const [scoreboard, setScoreboard] = useState<{ timeline: GameTimeline; periods: Periods } | null>(null);
   const [duration, setDuration] = useState(0);
   const [markInTime, setMarkInTime] = useState<number | null>(null);
   const [markOutTime, setMarkOutTime] = useState<number | null>(null);
@@ -723,13 +727,35 @@ export const App: React.FC = () => {
     handleSelectVideo();
   };
 
+  useEffect(() => {
+    setScoreboard(null);
+    if (!currentProject || showScoreboard) return;
+    let live = true;
+    window.electronAPI.getScoreboard(currentProject.id).then(data => {
+      const timeline = gameFrom(recordings.map(r => r.id), data);
+      if (live && timeline && data.layout) setScoreboard({ timeline, periods: data.layout.periods });
+    }).catch(error => console.error("Couldn't load the scoreboard reading:", error));
+    return () => {
+      live = false;
+    };
+  }, [currentProject?.id, recordings, showScoreboard]);
+
+  const scoreboardStateAt = useCallback((time: number) => {
+    if (!scoreboard || !activeRecording) return null;
+    return scoreboard.timeline.stateAt(recordings.findIndex(r => r.id === activeRecording.id), time);
+  }, [scoreboard, activeRecording, recordings]);
+
   const handleMarkIn = useCallback(() => {
     setMarkInTime(currentTime);
+    // The scoreboard says which quarter this is; the coach can still change it.
+    const state = scoreboardStateAt(currentTime);
+    const quarter = state && scoreboard ? quarterValue(state.period, scoreboard.periods) : null;
+    if (quarter) setCurrentQuarter(quarter);
     // If mark out is before mark in, clear it
     if (markOutTime !== null && markOutTime <= currentTime) {
       setMarkOutTime(null);
     }
-  }, [currentTime, markOutTime]);
+  }, [currentTime, markOutTime, scoreboardStateAt, scoreboard]);
 
   const handleMarkOut = useCallback(() => {
     setMarkOutTime(currentTime);
@@ -776,11 +802,12 @@ export const App: React.FC = () => {
       const category = leafCategories[keyNumber - 1];
       if (!category || category.id === undefined) return;
 
-      // Generate title using video time
-      const videoTime = formatVideoTime(markInTime);
-      const title = currentQuarter
-        ? `${currentQuarter}_${videoTime}_${category.name}`
-        : `${videoTime}_${category.name}`;
+      const title = defaultClipTitle({
+        quarter: currentQuarter,
+        time: markInTime,
+        gameClock: scoreboardStateAt(markInTime)?.clock ?? null,
+        categoryNames: category.name,
+      });
 
       try {
         await window.electronAPI.cutVideoClip({
@@ -800,7 +827,7 @@ export const App: React.FC = () => {
         showError(t("app.clips.creator.errorCreating"));
       }
     },
-    [markInTime, markOutTime, videoPath, currentProject, categories, currentQuarter, showSuccess, showError, t],
+    [markInTime, markOutTime, videoPath, currentProject, categories, currentQuarter, scoreboardStateAt, showSuccess, showError, t],
   );
 
   const handleResetDatabase = async () => {
@@ -1117,6 +1144,7 @@ export const App: React.FC = () => {
                 currentProject={currentProject}
                 currentQuarter={currentQuarter}
                 onQuarterChange={setCurrentQuarter}
+                gameClockAt={time => scoreboardStateAt(time)?.clock ?? null}
                 getOverlay={() => videoPlayerRef.current?.getOverlay() ?? null}
                 getClipDrawings={(start, end) =>
                   videoPlayerRef.current?.getClipDrawings(start, end)

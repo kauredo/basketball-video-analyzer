@@ -13,11 +13,11 @@ import {
 import styles from "../styles/ClipCreator.module.css";
 import { PlayheadProgress } from "./PlayheadProgress";
 import { useToastContext } from "../contexts/ToastContext";
-import { formatVideoTime } from "../utils/format";
 import { Court } from "./Court";
 import { ClipDrawings, Player } from "../../types/global";
 import { errorCode, withCause } from "../utils/errors";
 import { QUARTERS } from "../../shared/quarters";
+import { defaultClipTitle } from "../utils/clipTitle";
 
 interface Category {
   id: number;
@@ -37,6 +37,8 @@ interface ClipCreatorProps {
   currentProject: any | null;
   currentQuarter: string | null;
   onQuarterChange: (quarter: string | null) => void;
+  /** Seconds on the game clock at a time of the video, when the scoreboard was read. */
+  gameClockAt?: (time: number) => number | null;
   getOverlay?: () => string | null;
   getClipDrawings?: (start: number, end: number) => ClipDrawings | undefined;
 }
@@ -50,6 +52,7 @@ export const ClipCreator: React.FC<ClipCreatorProps> = ({
   currentProject,
   currentQuarter,
   onQuarterChange,
+  gameClockAt,
   getOverlay,
   getClipDrawings,
 }) => {
@@ -235,12 +238,12 @@ export const ClipCreator: React.FC<ClipCreatorProps> = ({
       .map(cat => cat.name)
       .join("_");
 
-    const videoTime = markInTime !== null ? formatVideoTime(markInTime) : "00:00";
-
-    if (currentQuarter) {
-      return `${currentQuarter}_${videoTime}_${categoryNames}`;
-    }
-    return `${videoTime}_${categoryNames}`;
+    return defaultClipTitle({
+      quarter: currentQuarter,
+      time: markInTime,
+      gameClock: markInTime !== null ? gameClockAt?.(markInTime) ?? null : null,
+      categoryNames,
+    });
   };
 
   const handleCreateClip = async () => {
