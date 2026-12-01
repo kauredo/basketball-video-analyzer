@@ -223,6 +223,13 @@ test("a digit typed as a different number than the same shape taught before is a
   assert.equal(conflictingDigit(taught, labelGlyphs(glyphsOf("56"), "56")!), null);
 });
 
+test("a 5 known from the tens place, typed as a 6 in the units place, is a conflict", () => {
+  const away = (i: number) => segmentField(fieldImage(i, "away"), whole(fieldImage(i, "away")));
+  const taught = labelGlyphs(away(1), meta.frames[1].away)!; // 54
+  assert.equal(meta.frames[29].away, "35");
+  assert.deepEqual(conflictingDigit(taught, labelGlyphs(away(29), "36")!), { typed: "6", known: "5" });
+});
+
 test("no frame of the real bug, typed right, conflicts with the teaching frames", () => {
   const templates = learn();
   meta.frames.forEach((frame, i) => {
