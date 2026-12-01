@@ -515,6 +515,10 @@
         "phase": "Ballbesitz",
         "cutting": "Clip {{done}} von {{total}} wird geschnitten…",
         "changeBoxes": "Rahmen ändern",
+        "watch": "Ansehen",
+        "watchDraft": "{{title}} ansehen",
+        "closePreview": "Vorschau schließen",
+        "previewFailed": "Dieses Video lässt sich hier nicht abspielen. Öffne es im Player, um den Clip zu prüfen.",
         "cut": "Clips schneiden ({{n}})"
       },
       "categories": {

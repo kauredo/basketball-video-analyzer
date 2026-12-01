@@ -497,6 +497,10 @@
         "phase": "Possession",
         "cutting": "Cutting clip {{done}} of {{total}}…",
         "changeBoxes": "Change the boxes",
+        "watch": "Watch",
+        "watchDraft": "Watch {{title}}",
+        "closePreview": "Close the preview",
+        "previewFailed": "This video can't play here. Open it in the player to check this clip.",
         "cut": "Cut clips ({{n}})"
       },
       "categories": {

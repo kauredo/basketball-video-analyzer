@@ -515,6 +515,10 @@
         "phase": "Possesso",
         "cutting": "Taglio della clip {{done}} di {{total}}…",
         "changeBoxes": "Cambia i riquadri",
+        "watch": "Guarda",
+        "watchDraft": "Guarda {{title}}",
+        "closePreview": "Chiudi l'anteprima",
+        "previewFailed": "Questo video non si riproduce qui. Aprilo nel lettore per vedere questa clip.",
         "cut": "Taglia le clip ({{n}})"
       },
       "categories": {

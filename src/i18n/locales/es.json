@@ -515,6 +515,10 @@
         "phase": "Posesión",
         "cutting": "Cortando el clip {{done}} de {{total}}…",
         "changeBoxes": "Cambiar los recuadros",
+        "watch": "Ver",
+        "watchDraft": "Ver {{title}}",
+        "closePreview": "Cerrar la vista previa",
+        "previewFailed": "Este vídeo no se puede reproducir aquí. Ábrelo en el reproductor para ver este clip.",
         "cut": "Cortar clips ({{n}})"
       },
       "categories": {

@@ -516,6 +516,10 @@
         "phase": "Possession",
         "cutting": "Découpe du clip {{done}} sur {{total}}…",
         "changeBoxes": "Modifier les cadres",
+        "watch": "Voir",
+        "watchDraft": "Voir {{title}}",
+        "closePreview": "Fermer l'aperçu",
+        "previewFailed": "Cette vidéo ne peut pas être lue ici. Ouvrez-la dans le lecteur pour voir ce clip.",
         "cut": "Couper les clips ({{n}})"
       },
       "categories": {
