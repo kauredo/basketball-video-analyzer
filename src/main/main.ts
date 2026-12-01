@@ -2543,7 +2543,7 @@ ipcMain.handle("scoreboard-frame", async (_event, projectId: unknown, projectVid
   const at = duration && duration > 1 ? time % (duration - 1) : 0;
   const jpeg = await ffmpegStdout([
     "-ss", String(at), ...FILE_INPUT_ONLY, "-i", inputPath, "-frames:v", "1",
-    "-vf", "scale='min(1280,iw)':-2", "-f", "image2pipe", "-vcodec", "mjpeg", "-q:v", "4", "pipe:1",
+    "-vf", "scale='min(1920,iw)':-2", "-f", "image2pipe", "-vcodec", "mjpeg", "-q:v", "4", "pipe:1",
   ]);
   if (jpeg.length === 0) throw new Error("ERROR_SCOREBOARD_READ");
   return { dataUrl: `data:image/jpeg;base64,${jpeg.toString("base64")}`, width, height, time: at };

@@ -32,6 +32,14 @@ const MAX_TEAM_NAME = 40;
 export const drawnFields = (boxes: FieldBoxes): FieldKey[] => FIELD_KEYS.filter(key => boxes[key]);
 
 /** The one crop that holds every field, in pixels, padded and with even sides for ffmpeg. */
+/** The middle of everything drawn, as frame fractions; the middle of the frame when nothing is. */
+export function boxesCentre(boxes: FieldBoxes): { x: number; y: number } {
+  const all = Object.values(boxes).filter((b): b is NormBox => Boolean(b));
+  if (all.length === 0) return { x: 0.5, y: 0.5 };
+  const mid = (lo: number[], hi: number[]) => (Math.min(...lo) + Math.max(...hi)) / 2;
+  return { x: mid(all.map(b => b.x), all.map(b => b.x + b.w)), y: mid(all.map(b => b.y), all.map(b => b.y + b.h)) };
+}
+
 export function unionRegion(boxes: FieldBoxes, frameWidth: number, frameHeight: number): Box | null {
   const all = Object.values(boxes).filter((b): b is NormBox => Boolean(b));
   if (all.length === 0) return null;

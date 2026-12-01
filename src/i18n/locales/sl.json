@@ -484,6 +484,7 @@
         "optional": "neobvezno",
         "frameLabel": "Slika videa. Povlecite, da narišete okvir za {{field}}.",
         "otherFrame": "Pokaži sliko 30 s pozneje",
+        "zoom": "Povečava",
         "clear": "Odstrani okvir za {{field}}",
         "fixedHint": "Okoli številk pustite malo prostora.",
         "homeTeam": "Ime domače ekipe",

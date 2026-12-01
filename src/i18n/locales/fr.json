@@ -473,6 +473,7 @@
         "optional": "facultatif",
         "frameLabel": "Image de la vidéo. Faites glisser pour tracer le cadre de {{field}}.",
         "otherFrame": "Montrer une image 30 s plus tard",
+        "zoom": "Zoom",
         "clear": "Retirer le cadre de {{field}}",
         "fixedHint": "Laissez un peu d'espace autour des chiffres.",
         "homeTeam": "Nom de l'équipe à domicile",

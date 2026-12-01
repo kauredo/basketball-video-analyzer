@@ -454,6 +454,7 @@
         "optional": "optional",
         "frameLabel": "Video frame. Drag to draw the box for {{field}}.",
         "otherFrame": "Show a frame 30 s later",
+        "zoom": "Zoom",
         "clear": "Remove the box for {{field}}",
         "fixedHint": "Leave a little space around the digits.",
         "homeTeam": "Home team name",

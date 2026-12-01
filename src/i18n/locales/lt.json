@@ -478,6 +478,7 @@
         "optional": "nebūtina",
         "frameLabel": "Vaizdo kadras. Vilkite, kad nubrėžtumėte rėmelį laukui {{field}}.",
         "otherFrame": "Rodyti kadrą 30 s vėliau",
+        "zoom": "Mastelis",
         "clear": "Pašalinti lauko {{field}} rėmelį",
         "fixedHint": "Palikite šiek tiek vietos aplink skaitmenis.",
         "homeTeam": "Šeimininkų komandos pavadinimas",

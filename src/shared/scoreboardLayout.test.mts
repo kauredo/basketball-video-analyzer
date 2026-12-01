@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleanLayout, fieldBoxes, layoutError, normBoxError, unionRegion } from "./scoreboardLayout.ts";
+import { boxesCentre, cleanLayout, fieldBoxes, layoutError, normBoxError, unionRegion } from "./scoreboardLayout.ts";
 
 const boxes = {
   home: { x: 778 / 1920, y: 986 / 1080, w: 77 / 1920, h: 60 / 1080 },
@@ -76,4 +76,10 @@ test("arrays don't pass for objects, and a stored layout keeps only known fields
   assert.deepEqual(Object.keys(clean).sort(), ["boxes", "firstPeriod", "periods", "teams", "templates", "version"]);
   assert.deepEqual(Object.keys(clean.boxes.home!), ["x", "y", "w", "h"]);
   assert.deepEqual(Object.keys(clean.templates.home![0]), ["label", "bitmap", "aspect"]);
+});
+
+test("boxesCentre is the middle of the drawn boxes, or of the frame", () => {
+  assert.deepEqual(boxesCentre({}), { x: 0.5, y: 0.5 });
+  const c = boxesCentre({ home: { x: 0.1, y: 0.8, w: 0.1, h: 0.1 }, away: { x: 0.3, y: 0.85, w: 0.1, h: 0.1 } });
+  assert.ok(Math.abs(c.x - 0.25) < 1e-9 && Math.abs(c.y - 0.875) < 1e-9);
 });

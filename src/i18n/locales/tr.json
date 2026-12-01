@@ -473,6 +473,7 @@
         "optional": "isteğe bağlı",
         "frameLabel": "Video karesi. {{field}} kutusunu çizmek için sürükleyin.",
         "otherFrame": "30 sn sonraki kareyi göster",
+        "zoom": "Yakınlaştırma",
         "clear": "{{field}} kutusunu kaldır",
         "fixedHint": "Rakamların çevresinde biraz boşluk bırakın.",
         "homeTeam": "Ev sahibi takım adı",

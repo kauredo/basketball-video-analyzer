@@ -474,6 +474,7 @@
         "optional": "opcional",
         "frameLabel": "Imagem do vídeo. Arrasta para desenhar a caixa de {{field}}.",
         "otherFrame": "Mostrar uma imagem 30 s depois",
+        "zoom": "Zoom",
         "clear": "Tirar a caixa de {{field}}",
         "fixedHint": "Deixa um pouco de espaço à volta dos números.",
         "homeTeam": "Nome da equipa da casa",
