@@ -1,6 +1,6 @@
 {
   "name": "basketball-video-analyzer",
-  "version": "1.18.0",
+  "version": "1.18.1",
   "description": "Free, open-source desktop app for basketball coaches to break down game film: mark plays, organize clips by category and export them",
   "main": "dist/main/main.js",
   "scripts": {

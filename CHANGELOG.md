@@ -5,6 +5,14 @@ All notable changes to Basketball Video Analyzer will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.1] - 2026-12-01
+
+### Fixed
+
+- **Clips cut from AV1 video work.** YouTube now sends many videos as AV1, and every clip cut from one failed even though the video played. The app's FFmpeg now includes dav1d, a software AV1 decoder, so AV1 files from anywhere can be clipped.
+- **YouTube links download as H.264** when YouTube offers it, which plays and cuts on every computer.
+- **More Vimeo links download.** Videos that Vimeo serves as separate video and audio streams used to stop with "Requested format is not available". Videos Vimeo protects with DRM still can't be downloaded.
+
 ## [1.18.0] - 2026-11-29
 
 ### Fixed
