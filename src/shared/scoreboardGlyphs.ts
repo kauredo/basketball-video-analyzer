@@ -21,6 +21,8 @@ export const GLYPH_H = 18;
 const KNOWN_DISTANCE = 0.06;
 const MATCH_DISTANCE = 0.13;
 const SAME_TEMPLATE = 0.02;
+// Well under the 0.064 between 6 and 8, so only the same shape typed as two digits.
+const CONFLICT_DISTANCE = 0.03;
 
 const otsu = (histogram: number[], total: number): number => {
   let sum = 0;
@@ -291,6 +293,19 @@ export function mergeTemplates(existing: Template[], added: Template[]): Templat
     if (!out.some(o => o.label === t.label && glyphDistance(o, t) < SAME_TEMPLATE)) out.push(t);
   }
   return out;
+}
+
+/**
+ * The first typed digit whose shape is a template already taught as another
+ * digit, or null. A typo, or a frame caught as the score changed, would
+ * otherwise teach a 6 as a 7 and the field would read either at random.
+ */
+export function conflictingDigit(existing: Template[], added: Template[]): { typed: string; known: string } | null {
+  for (const t of added) {
+    const other = existing.find(o => o.label !== t.label && glyphDistance(o, t) < CONFLICT_DISTANCE);
+    if (other) return { typed: t.label, known: other.label };
+  }
+  return null;
 }
 
 /** Glyphs no learned digit is close to: what the coach still has to teach. */

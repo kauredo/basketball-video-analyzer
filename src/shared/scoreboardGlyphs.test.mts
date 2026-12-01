@@ -4,6 +4,7 @@ import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import {
   FIELD_KEYS,
+  conflictingDigit,
   type FieldKey,
   type GrayImage,
   type Template,
@@ -209,4 +210,27 @@ test("a blank field is typed empty and teaches nothing", () => {
   const img = drawn([]);
   assert.deepEqual(labelGlyphs(segmentField(img, whole(img)), ""), []);
   assert.equal(labelGlyphs(segmentField(img, whole(img)), "7"), null);
+});
+
+test("a digit typed as a different number than the same shape taught before is a conflict", () => {
+  // Frame 39 shows 56; Vision's value for it was 57, from the sample after the score changed.
+  const glyphsOf = (home: string) => {
+    const img = fieldImage(meta.frames.findIndex(f => f.home === home), "home");
+    return segmentField(img, whole(img));
+  };
+  const taught = labelGlyphs(glyphsOf("46"), "46")!;
+  assert.deepEqual(conflictingDigit(taught, labelGlyphs(glyphsOf("56"), "57")!), { typed: "7", known: "6" });
+  assert.equal(conflictingDigit(taught, labelGlyphs(glyphsOf("56"), "56")!), null);
+});
+
+test("no frame of the real bug, typed right, conflicts with the teaching frames", () => {
+  const templates = learn();
+  meta.frames.forEach((frame, i) => {
+    for (const field of FIELD_KEYS) {
+      const img = fieldImage(i, field);
+      const labelled = labelGlyphs(segmentField(img, whole(img)), shown(field, frame[field]));
+      assert.ok(labelled, `frame ${i} ${field}`);
+      assert.equal(conflictingDigit(templates[field], labelled), null, `frame ${i} ${field}`);
+    }
+  });
 });
