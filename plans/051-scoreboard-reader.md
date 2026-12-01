@@ -423,3 +423,18 @@ same relink (`main.ts:635-636`).
 - Goldfish 2 noted "Second chance" overlaps the preset's "Offensive Rebound"
   child. Kept as its own top-level category: it is about the possession
   (after a partial shot-clock reset), and the preset is about the rebound.
+
+## After the four stages
+
+Running the screen on the real game showed two gaps, now two more PRs on the
+same stack:
+
+- [#136](https://github.com/kauredo/basketball-video-analyzer/pull/136): the
+  box step zooms to 2× or 4×. At 1× on a laptop the home score was about 20 px
+  tall, which made the boxes fiddly to draw.
+- [#137](https://github.com/kauredo/basketball-video-analyzer/pull/137): each
+  draft in the review list can be watched before it is cut.
+
+Left open: reading on the main thread (a whole game read in 42 s with the
+window responsive), and second chances from putbacks, which the shot clock
+alone can't show.
