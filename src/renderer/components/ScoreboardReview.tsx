@@ -1,9 +1,12 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faPlay, faTimes } from "@fortawesome/free-solid-svg-icons";
 import type { ProjectVideo } from "../../main/projectVideos";
 import type { ScoreboardLayout } from "../../shared/scoreboardLayout";
 import { type DraftClip, type Phase, type Timeline, draftClips, periodLabel } from "../../shared/scoreboardTimeline";
 import { formatDuration } from "../utils/format";
+import { formatVideoSrc } from "../utils/paths";
 import { alreadyCut, draftTitle } from "../utils/scoreboardDrafts";
 import styles from "../styles/ScoreboardReader.module.css";
 
@@ -31,6 +34,9 @@ export const ScoreboardReview: React.FC<ScoreboardReviewProps> = ({
   const { t } = useTranslation();
   const [includeFreeThrows, setIncludeFreeThrows] = useState(false);
   const [unchecked, setUnchecked] = useState<Set<string>>(new Set());
+  const [watching, setWatching] = useState<string | null>(null);
+  const [previewFailed, setPreviewFailed] = useState(false);
+  const [plays, setPlays] = useState(0);
   const teamName = (team: "home" | "away") => layout.teams[team];
   const when = (period: number | null, clock: number | null) =>
     [period !== null ? periodLabel(period, layout.periods) : null, clock !== null ? formatDuration(clock) : null]
@@ -47,6 +53,16 @@ export const ScoreboardReview: React.FC<ScoreboardReviewProps> = ({
       .map(d => ({ ...d, key: `${d.video}:${d.play.t}:${d.play.team}` }));
   }, [timeline, includeFreeThrows, recordings, clips]);
   const chosen = drafts.filter(d => !unchecked.has(d.key));
+  const watched = drafts.find(d => d.key === watching);
+  const watch = (key: string | null) => {
+    setWatching(key);
+    setPreviewFailed(false);
+    setPlays(n => n + 1);
+  };
+  // A draft that drops out of the list (free throws turned off) shouldn't start playing when it comes back.
+  useEffect(() => {
+    if (watching && !watched) setWatching(null);
+  }, [watching, watched]);
   const { possessions, final } = timeline;
 
   return (
@@ -112,6 +128,27 @@ export const ScoreboardReview: React.FC<ScoreboardReviewProps> = ({
           {t("app.scoreboard.review.includeFreeThrows")}
         </label>
       </div>
+      {watched && (
+        <div className={styles.preview}>
+          {previewFailed ? (
+            <p className={styles.hint}>{t("app.scoreboard.review.previewFailed")}</p>
+          ) : (
+            <video
+              key={`${watched.key}:${plays}`}
+              src={`${formatVideoSrc(recordings[watched.video].video_path)}#t=${watched.start},${watched.end}`}
+              autoPlay
+              controls
+              onError={() => setPreviewFailed(true)}
+            />
+          )}
+          <div className={styles.previewBar}>
+            <span>{draftTitle(watched.play, layout.periods, layout.teams)}</span>
+            <button type="button" className={styles.closeButton} onClick={() => watch(null)} aria-label={t("app.scoreboard.review.closePreview")}>
+              <FontAwesomeIcon icon={faTimes} />
+            </button>
+          </div>
+        </div>
+      )}
       <div className={styles.draftList}>
         <table>
           <thead>
@@ -129,11 +166,12 @@ export const ScoreboardReview: React.FC<ScoreboardReviewProps> = ({
               <th scope="col">{t("app.scoreboard.review.team")}</th>
               <th scope="col">{t("app.scoreboard.review.value")}</th>
               <th scope="col">{t("app.scoreboard.review.phase")}</th>
+              <th scope="col"><span className={styles.visuallyHidden}>{t("app.scoreboard.review.watch")}</span></th>
             </tr>
           </thead>
           <tbody>
             {drafts.map(d => (
-              <tr key={d.key}>
+              <tr key={d.key} className={d.key === watching ? styles.watching : undefined}>
                 <td>
                   <input
                     type="checkbox"
@@ -152,6 +190,17 @@ export const ScoreboardReview: React.FC<ScoreboardReviewProps> = ({
                 <td>{teamName(d.play.team)}</td>
                 <td className={styles.mono}>{d.play.kind}</td>
                 <td>{d.play.phase ? t(`app.scoreboard.categories.${PHASE_KEY[d.play.phase]}`) : ""}</td>
+                <td>
+                  <button
+                    type="button"
+                    className={styles.watchButton}
+                    onClick={() => watch(d.key)}
+                    aria-label={t("app.scoreboard.review.watchDraft", { title: draftTitle(d.play, layout.periods, layout.teams) })}
+                    aria-pressed={d.key === watching}
+                  >
+                    <FontAwesomeIcon icon={faPlay} />
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>

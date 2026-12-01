@@ -455,6 +455,7 @@
 }
 
 .draftList {
+  flex-shrink: 0;
   max-height: 260px;
   overflow-y: auto;
   border: 1px solid var(--border-color);
@@ -485,6 +486,62 @@
 .draftList th:first-child,
 .draftList td:first-child {
   width: 1rem;
+}
+
+.preview {
+  flex-shrink: 0;
+  border: 1px solid var(--border-color);
+  background: var(--bg-main);
+}
+
+.preview video {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  background: var(--bg-black);
+}
+
+.preview .hint {
+  padding: var(--spacing-md);
+  margin: 0;
+}
+
+.previewBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: 0 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.previewBar .closeButton {
+  font-size: var(--font-size-sm);
+}
+
+.draftList .watching td {
+  background: var(--bg-hover);
+}
+
+.watchButton {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid var(--border-color-hover);
+  color: var(--text-secondary);
+  font-size: var(--font-size-2xs);
+  cursor: pointer;
+}
+
+.watchButton:hover,
+.watchButton[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--text-primary);
 }
 
 .mono {
@@ -578,6 +635,7 @@
 .typeField input:focus-visible,
 .checkbox input:focus-visible,
 .draftList input:focus-visible,
+.watchButton:focus-visible,
 .cancelButton:focus-visible,
 .primaryButton:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);

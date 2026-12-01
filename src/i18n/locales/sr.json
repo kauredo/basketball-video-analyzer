@@ -521,6 +521,10 @@
         "phase": "Napad",
         "cutting": "Sečenje klipa {{done}} od {{total}}…",
         "changeBoxes": "Promeni okvire",
+        "watch": "Pogledaj",
+        "watchDraft": "Pogledaj {{title}}",
+        "closePreview": "Zatvori pregled",
+        "previewFailed": "Ovaj video ne može da se pusti ovde. Otvorite ga u plejeru da pogledate ovaj klip.",
         "cut": "Iseci klipove ({{n}})"
       },
       "categories": {

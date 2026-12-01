@@ -521,6 +521,10 @@
         "phase": "Ataka",
         "cutting": "Kerpamas klipas {{done}} iš {{total}}…",
         "changeBoxes": "Keisti rėmelius",
+        "watch": "Žiūrėti",
+        "watchDraft": "Žiūrėti {{title}}",
+        "closePreview": "Uždaryti peržiūrą",
+        "previewFailed": "Šis vaizdo įrašas čia nepaleidžiamas. Atidarykite jį grotuve, kad pamatytumėte šį klipą.",
         "cut": "Iškirpti klipus ({{n}})"
       },
       "categories": {

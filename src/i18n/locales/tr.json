@@ -516,6 +516,10 @@
         "phase": "Hücum",
         "cutting": "Klip kesiliyor: {{done}} / {{total}}…",
         "changeBoxes": "Kutuları değiştir",
+        "watch": "İzle",
+        "watchDraft": "{{title}} izle",
+        "closePreview": "Önizlemeyi kapat",
+        "previewFailed": "Bu video burada oynatılamıyor. Klibi görmek için oynatıcıda açın.",
         "cut": "Klipleri kes ({{n}})"
       },
       "categories": {
