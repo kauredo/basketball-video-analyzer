@@ -5,6 +5,14 @@ All notable changes to Basketball Video Analyzer will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.19.0] - 2026-12-01
+
+### Added
+
+- **Read the scoreboard (experimental).** For games with a score graphic burned into the video, the app can read the score and clocks and cut a clip for every basket. You draw a box around each score, and optionally the game clock and shot clock. Then you type what a few frames show, and the app learns that graphic's digits and reads the whole game in under a minute. The review shows the final score, the score by quarter or half, points per possession, scoring runs, and a draft clip for each basket, tagged as transition, half court, late clock or second chance. You can watch any draft before cutting it, then keep or leave it out. It works with quarters or halves and with any shot clock length. A blank shot clock, a pregame countdown, break timers and score corrections by the table are all handled.
+- **Zoom when drawing the boxes.** At 2× or 4× the view moves to the box you picked, so a small score graphic is easy to box tightly.
+- **Hand-cut clips get their quarter and game clock** from the scoreboard reading, once a game has been read.
+
 ## [1.18.1] - 2026-12-01
 
 ### Fixed
