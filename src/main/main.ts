@@ -2871,7 +2871,9 @@ ipcMain.handle("download-youtube-video", async (event, url: string) => {
 
   return new Promise<{ filePath: string; fileName: string; success: boolean }>((resolve, reject) => {
     const ytdlp = spawn(ytdlpPath, [
-      "-f", "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+      // YouTube's best MP4 video is AV1, and the bundled ffmpeg has no software
+      // AV1 decoder, so clips could not be cut from it. H.264 first.
+      "-f", "bestvideo[vcodec^=avc1]+bestaudio[ext=m4a]/bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
       "--merge-output-format", "mp4",
       "-o", path.join(downloadsDir, "%(title)s.%(ext)s"),
       "--no-playlist",
