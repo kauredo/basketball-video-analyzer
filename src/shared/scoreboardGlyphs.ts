@@ -21,6 +21,9 @@ export const GLYPH_H = 18;
 const KNOWN_DISTANCE = 0.06;
 const MATCH_DISTANCE = 0.13;
 const SAME_TEMPLATE = 0.02;
+// A blank box still has compression noise, which Otsu splits in two: 8 to 18
+// levels on a blank Stramatel shot clock, against 90 for its dim digits.
+const MIN_CONTRAST = 40;
 
 const otsu = (histogram: number[], total: number): number => {
   let sum = 0;
@@ -185,6 +188,15 @@ const splitTouching = (runs: Run[], mask: Uint8Array, w: number): Run[] => {
 export function segmentField(img: GrayImage, rawBox: Box): Glyph[] {
   const box = clampBox(img, rawBox);
   if (box.w < 2 || box.h < 2) return [];
+  let darkest = 255, brightest = 0;
+  for (let y = box.y; y < box.y + box.h; y++) {
+    for (let x = box.x; x < box.x + box.w; x++) {
+      const v = img.data[y * img.width + x];
+      if (v < darkest) darkest = v;
+      if (v > brightest) brightest = v;
+    }
+  }
+  if (brightest - darkest < MIN_CONTRAST) return [];
   const { mask, soft } = textMask(img, box);
   const { w, h } = box;
 

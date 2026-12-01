@@ -241,3 +241,11 @@ test("no frame of the real bug, typed right, conflicts with the teaching frames"
     }
   });
 });
+
+test("a blank box with only compression noise in it has no glyphs", () => {
+  // A blank shot clock at halftime on a Stramatel bug: 30 to 38 grey, which Otsu still splits in two.
+  const data = new Uint8Array(gunzipSync(readFileSync(new URL("blank-shot-92x119.gray.gz", dir))));
+  const img = { width: 92, height: 119, data };
+  assert.deepEqual(segmentField(img, whole(img)), []);
+  assert.deepEqual(labelGlyphs(segmentField(img, whole(img)), ""), []);
+});
