@@ -2873,7 +2873,9 @@ ipcMain.handle("download-youtube-video", async (event, url: string) => {
     const ytdlp = spawn(ytdlpPath, [
       // YouTube's best MP4 video is AV1, and the bundled ffmpeg has no software
       // AV1 decoder, so clips could not be cut from it. H.264 first.
-      "-f", "bestvideo[vcodec^=avc1]+bestaudio[ext=m4a]/bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
+      // Vimeo often has only HLS streams with audio as ext=mp4, which no m4a
+      // or single-file branch matches, so the last resort merges any pair.
+      "-f", "bv[vcodec^=avc1]+ba[ext=m4a]/bv[vcodec^=avc1]+ba/bv[ext=mp4]+ba[ext=m4a]/bv+ba/b",
       "--merge-output-format", "mp4",
       "-o", path.join(downloadsDir, "%(title)s.%(ext)s"),
       "--no-playlist",
