@@ -454,6 +454,92 @@
     "library": {
       "searchPlaceholder": "Ieškoti bibliotekoje"
     },
+    "scoreboard": {
+      "open": "Nuskaityti rezultatą",
+      "experimental": "Eksperimentinė",
+      "title": "Nuskaityti rezultatą",
+      "step": "{{n}} žingsnis iš {{total}}",
+      "loading": "Įkeliama…",
+      "back": "Atgal",
+      "homeDefault": "Šeimininkai",
+      "awayDefault": "Svečiai",
+      "categoryDescription": "Sukurta funkcijos Nuskaityti rezultatą",
+      "note": "Iš rezultato: atakos laikmatyje liko {{seconds}} s.",
+      "cutDone": "Iš rezultato iškirpti klipai: {{n}}",
+      "fields": {
+        "home": "Šeimininkų taškai",
+        "away": "Svečių taškai",
+        "clock": "Rungtynių laikas",
+        "shot": "Atakos laikas"
+      },
+      "boxes": {
+        "intro": "Pasirinkite lauką ir vaizde nubrėžkite aplink jį rėmelį. Reikia tik dviejų rezultatų. Rėmeliai turi likti vietoje, todėl tai veikia su į vaizdo įrašą įkomponuotu rezultatu, ne su švieslente, kurią filmuoja judanti kamera.",
+        "fieldGroup": "Brėžiamas laukas",
+        "optional": "nebūtina",
+        "frameLabel": "Vaizdo kadras. Vilkite, kad nubrėžtumėte rėmelį laukui {{field}}.",
+        "otherFrame": "Rodyti kadrą 30 s vėliau",
+        "clear": "Pašalinti lauko {{field}} rėmelį",
+        "fixedHint": "Palikite šiek tiek vietos aplink skaitmenis.",
+        "homeTeam": "Šeimininkų komandos pavadinimas",
+        "awayTeam": "Svečių komandos pavadinimas",
+        "periods": "Rungtynės žaidžiamos",
+        "quarters": "Kėliniais",
+        "halves": "Puslaikiais",
+        "firstPeriod": "Pirmas vaizdo įrašas prasideda",
+        "next": "Toliau: išmokyti skaitmenų"
+      },
+      "teach": {
+        "intro": "Įrašykite kiekvieną rėmelį tiksliai taip, kaip jis matomas šiame kadre, su dvitaškiu ar priekiniu nuliu (6:55, 07). Palikite rėmelį tuščią, jei jame nieko nėra. Programa iš jūsų atsakymų išmoksta skaitmenis ir klausia apie naujus, kol gali nuskaityti kiekvieną pavyzdinį kadrą.",
+        "sampling": "Imami kadrai iš vaizdo įrašų…",
+        "cropLabel": "Rezultatas šiame kadre su jūsų rėmeliais",
+        "mismatch": "Skaitmenų šiame rėmelyje: {{n}}",
+        "allLearned": "Nebeliko nieko naujo išmokyti.",
+        "progress": "Kadrai, kuriuos programa nuskaito: {{learned}} iš {{total}}",
+        "skip": "Praleisti kadrą",
+        "nextFrame": "Kitas kadras",
+        "readNow": "Nuskaityti vaizdo įrašus"
+      },
+      "read": {
+        "intro": "Programa nuskaito rezultatą du kartus per sekundę kiekviename šio projekto vaizdo įraše. 25 minučių įrašas užtrunka minutę ar dvi.",
+        "progress": "Vaizdo įrašas {{n}} iš {{total}}: {{percent}} %",
+        "notStarted": "Kol kas niekas nenuskaityta.",
+        "start": "Nuskaityti vaizdo įrašus"
+      },
+      "review": {
+        "team": "Komanda",
+        "perPossession": "{{team}}: {{value}} taško per ataką ({{n}} atakos)",
+        "run": "{{team}}: spurtas {{points}}:0 nuo {{from}} {{clock}}",
+        "unread": "Nenuskaityti vaizdo įrašai: {{n}}.",
+        "readThem": "Nuskaityti",
+        "drafts": "Siūlomi klipai: {{n}}",
+        "includeFreeThrows": "Įtraukti baudas",
+        "selectAll": "Pažymėti visus",
+        "when": "Kada",
+        "value": "Metimas",
+        "phase": "Ataka",
+        "cutting": "Kerpamas klipas {{done}} iš {{total}}…",
+        "changeBoxes": "Keisti rėmelius",
+        "cut": "Iškirpti klipus ({{n}})"
+      },
+      "categories": {
+        "three": "3PT",
+        "freeThrows": "Baudos",
+        "teamBasket": "{{team}} krepšis",
+        "transition": "Greitas puolimas",
+        "halfCourt": "Pozicinė ataka",
+        "lateClock": "Atakos pabaiga",
+        "secondChance": "Antra proga"
+      },
+      "errors": {
+        "load": "Nepavyko atidaryti anksčiau nuskaitytų duomenų.",
+        "frame": "Nepavyko parodyti šio vaizdo įrašo kadro.",
+        "crops": "Nepavyko paimti kadrų iš vaizdo įrašų.",
+        "busy": "Jau nuskaitomas kitas vaizdo įrašas. Palaukite, kol baigsis.",
+        "read": "Nepavyko nuskaityti vaizdo įrašo.",
+        "save": "Nepavyko išsaugoti rėmelių ir skaitmenų.",
+        "cut": "Nepavyko iškirpti visų klipų."
+      }
+    },
     "projects": {
       "selectProject": "Pasirinkti projektą",
       "selectProjectTitle": "Pasirinkti projektą",

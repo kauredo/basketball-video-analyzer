@@ -52,6 +52,7 @@ import { useConfirm } from "./contexts/ConfirmContext";
 import { loadPref, savePref, STORAGE_KEYS } from "./utils/storage";
 import { withCause } from "./utils/errors";
 import { formatVideoTime } from "./utils/format";
+import { ScoreboardReader } from "./components/ScoreboardReader";
 import { parseListWidth, type ListWidth } from "./utils/clipList";
 import {
   BOTTOM_MAX,
@@ -78,6 +79,7 @@ export const App: React.FC = () => {
   const [playerReload, setPlayerReload] = useState(0);
   const [currentProject, setCurrentProject] = useState<any | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
+  const [showScoreboard, setShowScoreboard] = useState(false);
   const [duration, setDuration] = useState(0);
   const [markInTime, setMarkInTime] = useState<number | null>(null);
   const [markOutTime, setMarkOutTime] = useState<number | null>(null);
@@ -956,6 +958,7 @@ export const App: React.FC = () => {
                   disabled={isLoading}
                   onSwitch={(recording) => void switchRecording(recording)}
                   onAdd={handleAddRecording}
+                  onReadScoreboard={() => setShowScoreboard(true)}
                 />
               )}
               <VideoPlayer
@@ -1288,6 +1291,19 @@ export const App: React.FC = () => {
           onOpen={handleChooserOpen}
           onCreate={handleChooserCreate}
           onCancel={() => setChooser(null)}
+        />
+      )}
+
+      {showScoreboard && currentProject && (
+        <ScoreboardReader
+          projectId={currentProject.id}
+          recordings={recordings}
+          activeRecording={activeRecording}
+          currentTime={currentTime}
+          clips={clips}
+          categories={categories}
+          onClipsCut={refreshClips}
+          onClose={() => setShowScoreboard(false)}
         />
       )}
 

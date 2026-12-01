@@ -1,10 +1,35 @@
-import type { Box, FieldKey } from "./scoreboardGlyphs.ts";
+import { type Box, type FieldKey, type Template, FIELD_KEYS, GLYPH_H, GLYPH_W } from "./scoreboardGlyphs.ts";
 
 /** A box as a fraction (0 to 1) of the displayed frame, so it fits any resolution. */
 export interface NormBox { x: number; y: number; w: number; h: number }
 export type FieldBoxes = Partial<Record<FieldKey, NormBox>>;
 
+export interface ScoreboardLayout {
+  version: 1;
+  boxes: FieldBoxes;
+  teams: { home: string; away: string };
+  periods: "quarters" | "halves";
+  /** The period the first video in project order starts in. */
+  firstPeriod: number;
+  templates: Partial<Record<FieldKey, Template[]>>;
+}
+
+/** One stored reading per half second: [t, home, away, clock, shot]. */
+export type StoredSample = [number, number | null, number | null, number | null, number | null];
+
+export interface ScoreboardData { layout: ScoreboardLayout | null; readings: Record<number, StoredSample[]> }
+
+/** A grayscale crop of the bug region, for teaching the digits. */
+export interface ScoreboardCrop {
+  video: number; t: number; frameWidth: number; frameHeight: number; width: number; height: number; data: Uint8Array;
+}
+
 const PADDING = 4;
+const MAX_TEMPLATES = 400;
+const MAX_TEAM_NAME = 40;
+
+/** The fields the coach drew a box for, in field order. */
+export const drawnFields = (boxes: FieldBoxes): FieldKey[] => FIELD_KEYS.filter(key => boxes[key]);
 
 /** The one crop that holds every field, in pixels, padded and with even sides for ffmpeg. */
 export function unionRegion(boxes: FieldBoxes, frameWidth: number, frameHeight: number): Box | null {
@@ -47,4 +72,61 @@ export function normBoxError(value: unknown): string | null {
   const b = value as NormBox;
   if (b.w <= 0 || b.h <= 0 || b.x + b.w > 1 + 1e-9 || b.y + b.h > 1 + 1e-9) return "ERROR_SCOREBOARD_BOX";
   return null;
+}
+
+const templateError = (t: unknown): boolean => {
+  if (!t || typeof t !== "object") return true;
+  const { label, bitmap, aspect } = t as Record<string, unknown>;
+  return typeof label !== "string" || !/^\d$/.test(label)
+    || typeof aspect !== "number" || !Number.isFinite(aspect) || aspect <= 0 || aspect > 10
+    || !Array.isArray(bitmap) || bitmap.length !== GLYPH_W * GLYPH_H
+    || !bitmap.every(v => typeof v === "number" && v >= 0 && v <= 1);
+};
+
+/** Error code when a layout from the renderer can't be stored or read with, or null. */
+const plainObject = (v: unknown): v is Record<string, unknown> => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+
+export function layoutError(value: unknown): string | null {
+  if (!plainObject(value)) return "ERROR_SCOREBOARD_LAYOUT";
+  const l = value as Record<string, unknown>;
+  if (l.version !== 1 || (l.periods !== "quarters" && l.periods !== "halves")) return "ERROR_SCOREBOARD_LAYOUT";
+  if (!Number.isInteger(l.firstPeriod) || (l.firstPeriod as number) < 1 || (l.firstPeriod as number) > 4) return "ERROR_SCOREBOARD_LAYOUT";
+  const teams = l.teams;
+  if (!plainObject(teams)) return "ERROR_SCOREBOARD_LAYOUT";
+  for (const name of [teams.home, teams.away]) {
+    if (typeof name !== "string" || name.trim().length === 0 || name.length > MAX_TEAM_NAME) return "ERROR_SCOREBOARD_LAYOUT";
+  }
+  const boxes = l.boxes;
+  if (!plainObject(boxes)) return "ERROR_SCOREBOARD_LAYOUT";
+  if (Object.keys(boxes).some(k => !FIELD_KEYS.includes(k as FieldKey))) return "ERROR_SCOREBOARD_LAYOUT";
+  if (!boxes.home || !boxes.away) return "ERROR_SCOREBOARD_LAYOUT";
+  for (const box of Object.values(boxes)) if (box !== undefined && normBoxError(box)) return "ERROR_SCOREBOARD_BOX";
+  const templates = l.templates;
+  if (!plainObject(templates)) return "ERROR_SCOREBOARD_LAYOUT";
+  for (const [key, list] of Object.entries(templates)) {
+    if (!FIELD_KEYS.includes(key as FieldKey) || !Array.isArray(list) || list.length > MAX_TEMPLATES) return "ERROR_SCOREBOARD_LAYOUT";
+    if (list.some(templateError)) return "ERROR_SCOREBOARD_LAYOUT";
+  }
+  return null;
+}
+
+/** A layout that passed `layoutError`, with only the fields the app reads, so nothing else gets stored. */
+export function cleanLayout(layout: ScoreboardLayout): ScoreboardLayout {
+  const box = (b: NormBox): NormBox => ({ x: b.x, y: b.y, w: b.w, h: b.h });
+  const boxes: FieldBoxes = {};
+  const templates: ScoreboardLayout["templates"] = {};
+  for (const key of FIELD_KEYS) {
+    const b = layout.boxes[key];
+    if (b) boxes[key] = box(b);
+    const list = layout.templates[key];
+    if (list) templates[key] = list.map(t => ({ label: t.label, bitmap: [...t.bitmap], aspect: t.aspect }));
+  }
+  return {
+    version: 1,
+    boxes,
+    teams: { home: layout.teams.home.trim(), away: layout.teams.away.trim() },
+    periods: layout.periods,
+    firstPeriod: layout.firstPeriod,
+    templates,
+  };
 }

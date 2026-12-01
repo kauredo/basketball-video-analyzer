@@ -460,6 +460,92 @@
     "library": {
       "searchPlaceholder": "Išči v knjižnici"
     },
+    "scoreboard": {
+      "open": "Preberi rezultat",
+      "experimental": "Preizkusno",
+      "title": "Preberi rezultat",
+      "step": "Korak {{n}} od {{total}}",
+      "loading": "Nalaganje…",
+      "back": "Nazaj",
+      "homeDefault": "Domači",
+      "awayDefault": "Gostje",
+      "categoryDescription": "Ustvarila funkcija Preberi rezultat",
+      "note": "Iz rezultata: na uri za napad je ostalo {{seconds}} s.",
+      "cutDone": "Posnetki iz rezultata: {{n}}",
+      "fields": {
+        "home": "Točke domačih",
+        "away": "Točke gostov",
+        "clock": "Ura tekme",
+        "shot": "Ura za napad"
+      },
+      "boxes": {
+        "intro": "Izberite polje in na sliki povlecite okvir okoli njega. Potrebna sta samo oba rezultata. Okvirji morajo ostati na mestu, zato to deluje z rezultatom, vžganim v video, ne s semaforjem, ki ga snema kamera v gibanju.",
+        "fieldGroup": "Polje za risanje",
+        "optional": "neobvezno",
+        "frameLabel": "Slika videa. Povlecite, da narišete okvir za {{field}}.",
+        "otherFrame": "Pokaži sliko 30 s pozneje",
+        "clear": "Odstrani okvir za {{field}}",
+        "fixedHint": "Okoli številk pustite malo prostora.",
+        "homeTeam": "Ime domače ekipe",
+        "awayTeam": "Ime gostujoče ekipe",
+        "periods": "Tekma se igra v",
+        "quarters": "Četrtinah",
+        "halves": "Polčasih",
+        "firstPeriod": "Prvi video se začne v",
+        "next": "Naprej: naučite številke"
+      },
+      "teach": {
+        "intro": "Vpišite vsak okvir natanko tako, kot je prikazan na tej sliki, z dvopičjem ali vodilno ničlo (6:55, 07). Okvir pustite prazen, če ne kaže ničesar. Aplikacija se iz vaših odgovorov nauči številk in sprašuje po novih, dokler ne zna prebrati vsake vzorčne slike.",
+        "sampling": "Jemanje slik iz videov…",
+        "cropLabel": "Rezultat na tej sliki z vašimi okvirji",
+        "mismatch": "Številk v tem okvirju: {{n}}",
+        "allLearned": "Ničesar novega ni več za naučiti.",
+        "progress": "Slike, ki jih aplikacija prebere: {{learned}} od {{total}}",
+        "skip": "Preskoči sliko",
+        "nextFrame": "Naslednja slika",
+        "readNow": "Preberi videe"
+      },
+      "read": {
+        "intro": "Aplikacija prebere rezultat dvakrat na sekundo v vsakem videu tega projekta. 25-minutni video traja minuto ali dve.",
+        "progress": "Video {{n}} od {{total}}: {{percent}} %",
+        "notStarted": "Prebrano še ni nič.",
+        "start": "Preberi videe"
+      },
+      "review": {
+        "team": "Ekipa",
+        "perPossession": "{{team}}: {{value}} točke na napad (napadov: {{n}})",
+        "run": "{{team}}: delni izid {{points}}:0 od {{from}} {{clock}}",
+        "unread": "Še neprebrani videi: {{n}}.",
+        "readThem": "Preberi jih",
+        "drafts": "Predlagani posnetki: {{n}}",
+        "includeFreeThrows": "Vključi proste mete",
+        "selectAll": "Izberi vse",
+        "when": "Kdaj",
+        "value": "Met",
+        "phase": "Napad",
+        "cutting": "Rezanje posnetka {{done}} od {{total}}…",
+        "changeBoxes": "Spremeni okvirje",
+        "cut": "Izreži posnetke ({{n}})"
+      },
+      "categories": {
+        "three": "3PT",
+        "freeThrows": "Prosti meti",
+        "teamBasket": "Koš {{team}}",
+        "transition": "Tranzicija",
+        "halfCourt": "Postavljeni napad",
+        "lateClock": "Konec napada",
+        "secondChance": "Druga priložnost"
+      },
+      "errors": {
+        "load": "Prej prebranega ni bilo mogoče odpreti.",
+        "frame": "Slike tega videa ni bilo mogoče prikazati.",
+        "crops": "Slik iz videov ni bilo mogoče vzeti.",
+        "busy": "Bere se že drug video. Počakajte, da konča.",
+        "read": "Videa ni bilo mogoče prebrati.",
+        "save": "Okvirjev in številk ni bilo mogoče shraniti.",
+        "cut": "Vseh posnetkov ni bilo mogoče izrezati."
+      }
+    },
     "projects": {
       "selectProject": "Izberi projekt",
       "selectProjectTitle": "Izberi projekt",

@@ -20,6 +20,10 @@ import {
 import { MergeFiles, applyMerge } from "./shareApply";
 import { MergePlan } from "./shareMerge";
 import { readSessionSource } from "./sessionSource";
+import {
+  getScoreboardLayout, getScoreboardReadings, migrateScoreboard, saveScoreboardLayout, saveScoreboardReading,
+} from "./scoreboardStore";
+import type { ScoreboardLayout, StoredSample } from "../shared/scoreboardLayout";
 
 let db: Database.Database;
 
@@ -151,6 +155,7 @@ export const setupDatabase = () => {
       console.log("Dropped UNIQUE on projects.video_path");
     }
     migrateProjectVideos(db);
+    migrateScoreboard(db);
     migrateClipColumns();
     migrateAnnotationColumns();
     const backfilled = addPermanentIds(db);
@@ -910,6 +915,17 @@ export const createProject = (
 export const inProjectTransaction = <T>(operation: () => T): T => db.transaction(operation)();
 
 export const getProjectVideos = (projectId: number) => listProjectVideos(db, projectId);
+
+export const getProjectScoreboard = (projectId: number) => ({
+  layout: getScoreboardLayout(db, projectId),
+  readings: getScoreboardReadings(db, projectId),
+});
+
+export const saveProjectScoreboardLayout = (projectId: number, layout: ScoreboardLayout) =>
+  saveScoreboardLayout(db, projectId, layout);
+
+export const saveProjectScoreboardReading = (projectVideoId: number, samples: StoredSample[]) =>
+  saveScoreboardReading(db, projectVideoId, samples);
 
 export const addProjectVideo = (projectId: number, videoPath: string, videoName: string, uid?: string) =>
   insertProjectVideo(db, projectId, videoPath, videoName, uid);

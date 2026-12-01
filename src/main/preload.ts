@@ -1,5 +1,6 @@
 import type { ProjectVideo } from "./projectVideos";
 import type { OpenSharedResult, ReviewSelections } from "../shared/shareReview";
+import type { FieldBoxes, ScoreboardCrop, ScoreboardData, ScoreboardLayout, StoredSample } from "../shared/scoreboardLayout";
 import { contextBridge, ipcRenderer } from "electron";
 
 export interface ShareProgress {
@@ -182,6 +183,18 @@ export interface ElectronAPI {
   cancelConvert: () => Promise<void>;
   onConvertProgress: (callback: (data: { name: string; percent: number | null; seconds: number } | null) => void) => void;
 
+  // Read the scoreboard
+  getScoreboard: (projectId: number) => Promise<ScoreboardData>;
+  saveScoreboardLayout: (projectId: number, layout: ScoreboardLayout) => Promise<boolean>;
+  getScoreboardFrame: (projectId: number, projectVideoId: number, time: number) =>
+    Promise<{ dataUrl: string; width: number; height: number; time: number }>;
+  getScoreboardCrops: (projectId: number, boxes: FieldBoxes, count: number) => Promise<ScoreboardCrop[]>;
+  readScoreboard: (projectId: number, projectVideoId: number) =>
+    Promise<{ status: "done"; samples: StoredSample[] } | { status: "cancelled" }>;
+  cancelScoreboardRead: () => Promise<void>;
+  /** Returns a function that stops listening. */
+  onScoreboardProgress: (callback: (data: { projectVideoId: number; percent: number }) => void) => () => void;
+
   // Open shared project
   openSharedProject: () => Promise<OpenSharedResult | null>;
   finishSharedProject: (copyVideos: boolean) => Promise<OpenSharedResult>;
@@ -328,6 +341,21 @@ const electronAPI: ElectronAPI = {
   cancelConvert: () => ipcRenderer.invoke("cancel-convert"),
   onConvertProgress: callback => {
     ipcRenderer.on("convert-progress", (_event, data) => callback(data));
+  },
+
+  getScoreboard: projectId => ipcRenderer.invoke("scoreboard-get", projectId),
+  saveScoreboardLayout: (projectId, layout) => ipcRenderer.invoke("scoreboard-save-layout", projectId, layout),
+  getScoreboardFrame: (projectId, projectVideoId, time) =>
+    ipcRenderer.invoke("scoreboard-frame", projectId, projectVideoId, time),
+  getScoreboardCrops: (projectId, boxes, count) => ipcRenderer.invoke("scoreboard-crops", projectId, boxes, count),
+  readScoreboard: (projectId, projectVideoId) => ipcRenderer.invoke("scoreboard-read", projectId, projectVideoId),
+  cancelScoreboardRead: () => ipcRenderer.invoke("scoreboard-cancel"),
+  onScoreboardProgress: callback => {
+    const listener = (_event: Electron.IpcRendererEvent, data: { projectVideoId: number; percent: number }) => callback(data);
+    ipcRenderer.on("scoreboard-progress", listener);
+    return () => {
+      ipcRenderer.removeListener("scoreboard-progress", listener);
+    };
   },
 
   // Open shared project

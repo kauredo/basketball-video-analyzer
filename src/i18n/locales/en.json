@@ -430,6 +430,92 @@
     "library": {
       "searchPlaceholder": "Search library"
     },
+    "scoreboard": {
+      "open": "Read the scoreboard",
+      "experimental": "Experimental",
+      "title": "Read the scoreboard",
+      "step": "Step {{n}} of {{total}}",
+      "loading": "Loading…",
+      "back": "Back",
+      "homeDefault": "Home",
+      "awayDefault": "Away",
+      "categoryDescription": "Made by Read the scoreboard",
+      "note": "From the scoreboard: {{seconds}} s left on the shot clock.",
+      "cutDone": "Clips cut from the scoreboard: {{n}}",
+      "fields": {
+        "home": "Home score",
+        "away": "Away score",
+        "clock": "Game clock",
+        "shot": "Shot clock"
+      },
+      "boxes": {
+        "intro": "Pick a field, then drag a box around it on the frame. Only the two scores are needed. The boxes have to stay put, so this works with a score graphic burned into the video, not a scoreboard filmed by a moving camera.",
+        "fieldGroup": "Field to draw",
+        "optional": "optional",
+        "frameLabel": "Video frame. Drag to draw the box for {{field}}.",
+        "otherFrame": "Show a frame 30 s later",
+        "clear": "Remove the box for {{field}}",
+        "fixedHint": "Leave a little space around the digits.",
+        "homeTeam": "Home team name",
+        "awayTeam": "Away team name",
+        "periods": "Game played in",
+        "quarters": "Quarters",
+        "halves": "Halves",
+        "firstPeriod": "First video starts in",
+        "next": "Next: teach the digits"
+      },
+      "teach": {
+        "intro": "Type each box exactly as it shows in this frame, with any colon or leading zero (6:55, 07). Leave a box empty when it shows nothing. The app learns the digits from your answers and asks about new ones until it can read every sample frame.",
+        "sampling": "Taking frames from the videos…",
+        "cropLabel": "The score bug in this frame, with your boxes",
+        "mismatch": "Digits in this box: {{n}}",
+        "allLearned": "Nothing new left to teach.",
+        "progress": "Frames the app can read: {{learned}} of {{total}}",
+        "skip": "Skip frame",
+        "nextFrame": "Next frame",
+        "readNow": "Read the videos"
+      },
+      "read": {
+        "intro": "The app reads the bug twice a second in every video of this project. A 25-minute video takes a minute or two.",
+        "progress": "Video {{n}} of {{total}}: {{percent}}%",
+        "notStarted": "Nothing has been read yet.",
+        "start": "Read the videos"
+      },
+      "review": {
+        "team": "Team",
+        "perPossession": "{{team}}: {{value}} points per possession ({{n}} possessions)",
+        "run": "{{team}} {{points}}-0 run from {{from}} {{clock}}",
+        "unread": "Videos not read yet: {{n}}.",
+        "readThem": "Read them",
+        "drafts": "Draft clips: {{n}}",
+        "includeFreeThrows": "Include free throws",
+        "selectAll": "Select all",
+        "when": "When",
+        "value": "Shot",
+        "phase": "Possession",
+        "cutting": "Cutting clip {{done}} of {{total}}…",
+        "changeBoxes": "Change the boxes",
+        "cut": "Cut clips ({{n}})"
+      },
+      "categories": {
+        "three": "3PT",
+        "freeThrows": "Free throws",
+        "teamBasket": "{{team}} basket",
+        "transition": "Transition",
+        "halfCourt": "Half court",
+        "lateClock": "Late clock",
+        "secondChance": "Second chance"
+      },
+      "errors": {
+        "load": "Couldn't open what was read before.",
+        "frame": "Couldn't show a frame of this video.",
+        "crops": "Couldn't take frames from the videos.",
+        "busy": "Another video is being read. Wait for it to finish.",
+        "read": "Couldn't read the video.",
+        "save": "Couldn't save the boxes and digits.",
+        "cut": "Couldn't cut every clip."
+      }
+    },
     "projects": {
       "selectProject": "Select Project",
       "selectProjectTitle": "Select project",

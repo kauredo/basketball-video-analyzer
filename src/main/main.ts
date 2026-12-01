@@ -44,6 +44,9 @@ import {
   updateProjectLastOpened,
   renameProject,
   getProjectVideos,
+  getProjectScoreboard,
+  saveProjectScoreboardLayout,
+  saveProjectScoreboardReading,
   addProjectVideo,
   getProjectVideoPaths,
   inProjectTransaction,
@@ -80,6 +83,9 @@ import { safeFolderName } from "../shared/safeFolderName";
 import { hasVideoExtension, PICKER_EXTENSIONS } from "../shared/videoPath";
 import { convertArgs, parseProbe, playablePlan, progressSeconds, ProbedVideo } from "./playable";
 import { isInsideDir } from "./insideDir";
+import { FIELD_KEYS, readFrame } from "../shared/scoreboardGlyphs";
+import { type FieldBoxes, type ScoreboardCrop, type ScoreboardLayout, type StoredSample, cleanLayout, fieldBoxes, layoutError, normBoxError, unionRegion } from "../shared/scoreboardLayout";
+import { RawFrames, SAMPLES_PER_SECOND, cropFilter, cropTimes, cropsPerVideo, sampleFilter } from "./scoreboardFrames";
 import { RECORDING_ALREADY_IN_PROJECT } from "./relink";
 import { removeProjectVideosDir } from "./projectVideosDir";
 import { createPickedPaths } from "./pickedPaths";
@@ -2455,6 +2461,8 @@ const whileSenderLives = <T>(sender: Electron.WebContents, work: () => Promise<T
 // Closing the window quits the app. A share or import still running is
 // cancelled first, and the quit waits until it has removed what it copied.
 app.on("before-quit", event => {
+  // A scoreboard read writes nothing until it finishes, so it can just stop.
+  cancelScoreboardRead();
   // A conversion stopped by the quit would leave its .part file behind.
   if (conversion) {
     event.preventDefault();
@@ -2472,6 +2480,219 @@ app.on("before-quit", event => {
 const sendProgress = (sender: Electron.WebContents, channel: string, progress: unknown) => {
   if (!sender.isDestroyed()) sender.send(channel, progress);
 };
+
+// Read the scoreboard. The renderer names a project video by its id and main
+// looks up the path, so the renderer never sends one.
+const scoreboardVideo = (projectId: unknown, projectVideoId: unknown) => {
+  if (!validProjectId(projectId) || !getProjectById(projectId) || !Number.isSafeInteger(projectVideoId)) {
+    throw new Error("ERROR_INVALID_INPUT");
+  }
+  const videos = getProjectVideos(projectId);
+  const index = videos.findIndex(video => video.id === projectVideoId);
+  const inputPath = index >= 0 ? allowedInputPath(videos[index].video_path) : null;
+  if (!inputPath) throw new Error("ERROR_FILE_NOT_FOUND");
+  return { video: videos[index], index, inputPath };
+};
+
+const scoreboardProbe = async (inputPath: string) => {
+  const probe = await probeVideo(inputPath);
+  if (!probe?.width || !probe.height) throw new Error("ERROR_SCOREBOARD_READ");
+  return { width: probe.width, height: probe.height, duration: probe.durationSeconds };
+};
+
+// stdout of a short ffmpeg run that writes one frame. A file on a stalled
+// drive can hang it, so it gives up after a while, and it never holds more
+// than one frame's worth.
+const FRAME_TIMEOUT_MS = 30_000;
+const MAX_FRAME_BYTES = 16 * 1024 * 1024;
+
+const ffmpegStdout = (args: string[]): Promise<Buffer> =>
+  new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    let bytes = 0;
+    const child = spawn(ffmpegPath, ["-hide_banner", "-nostdin", "-v", "error", ...args]);
+    const timer = setTimeout(() => child.kill(), FRAME_TIMEOUT_MS);
+    child.stdout.on("data", (data: Buffer) => {
+      bytes += data.length;
+      if (bytes > MAX_FRAME_BYTES) child.kill();
+      else chunks.push(data);
+    });
+    child.on("error", () => {
+      clearTimeout(timer);
+      reject(new Error("ERROR_SCOREBOARD_READ"));
+    });
+    child.on("close", code => {
+      clearTimeout(timer);
+      if (code === 0 && bytes <= MAX_FRAME_BYTES) resolve(Buffer.concat(chunks));
+      else reject(new Error("ERROR_SCOREBOARD_READ"));
+    });
+  });
+
+const scoreboardBoxesError = (boxes: unknown): boolean => {
+  if (!boxes || typeof boxes !== "object") return true;
+  const entries = Object.entries(boxes);
+  return entries.length === 0
+    || entries.some(([key, box]) => !(FIELD_KEYS as string[]).includes(key) || normBoxError(box) !== null);
+};
+
+ipcMain.handle("scoreboard-frame", async (_event, projectId: unknown, projectVideoId: unknown, time: unknown) => {
+  const { inputPath } = scoreboardVideo(projectId, projectVideoId);
+  if (typeof time !== "number" || !Number.isFinite(time) || time < 0) throw new Error("ERROR_INVALID_INPUT");
+  const { width, height, duration } = await scoreboardProbe(inputPath);
+  // "Show a frame 30 s later" can run past the end; it starts over from the top.
+  const at = duration && duration > 1 ? time % (duration - 1) : 0;
+  const jpeg = await ffmpegStdout([
+    "-ss", String(at), ...FILE_INPUT_ONLY, "-i", inputPath, "-frames:v", "1",
+    "-vf", "scale='min(1280,iw)':-2", "-f", "image2pipe", "-vcodec", "mjpeg", "-q:v", "4", "pipe:1",
+  ]);
+  if (jpeg.length === 0) throw new Error("ERROR_SCOREBOARD_READ");
+  return { dataUrl: `data:image/jpeg;base64,${jpeg.toString("base64")}`, width, height, time: at };
+});
+
+const MAX_SCOREBOARD_CROPS = 48;
+// A score bug is a strip of the frame; a region bigger than this is not one.
+const MAX_REGION_SHARE = 0.25;
+let takingCrops = false;
+
+// Grayscale crops of the bug from across the project's videos, for teaching the digits.
+ipcMain.handle("scoreboard-crops", async (_event, projectId: unknown, boxes: unknown, count: unknown) => {
+  if (!validProjectId(projectId) || !getProjectById(projectId) || scoreboardBoxesError(boxes)) throw new Error("ERROR_INVALID_INPUT");
+  if (!Number.isInteger(count) || (count as number) < 1 || (count as number) > MAX_SCOREBOARD_CROPS) throw new Error("ERROR_INVALID_INPUT");
+  if (takingCrops || scoreboardRead) throw new Error("ERROR_SCOREBOARD_BUSY");
+  takingCrops = true;
+  try {
+    return await scoreboardCrops(projectId, boxes as FieldBoxes, count as number);
+  } finally {
+    takingCrops = false;
+  }
+});
+
+const scoreboardCrops = async (projectId: number, boxes: FieldBoxes, count: number): Promise<ScoreboardCrop[]> => {
+  const videos = getProjectVideos(projectId);
+  const perVideo = cropsPerVideo(count, videos.length);
+  const crops: ScoreboardCrop[] = [];
+  for (const [index, video] of videos.entries()) {
+    if (crops.length >= count) break;
+    const inputPath = allowedInputPath(video.video_path);
+    if (!inputPath) continue;
+    // One recording that won't open shouldn't stop the others teaching.
+    const probe = await scoreboardProbe(inputPath).catch(() => null);
+    if (!probe) continue;
+    const { width, height, duration } = probe;
+    const region = unionRegion(boxes, width, height);
+    if (!region || !duration) continue;
+    if (region.w * region.h > MAX_REGION_SHARE * width * height) throw new Error("ERROR_SCOREBOARD_BOX");
+    for (const t of cropTimes(duration, perVideo)) {
+      if (crops.length >= count) break;
+      const data = await ffmpegStdout([
+        "-ss", String(t), ...FILE_INPUT_ONLY, "-i", inputPath, "-frames:v", "1",
+        "-vf", cropFilter(region), "-f", "rawvideo", "pipe:1",
+      ]).catch(() => null);
+      if (data && data.length === region.w * region.h) {
+        crops.push({ video: index, t, frameWidth: width, frameHeight: height, width: region.w, height: region.h, data: new Uint8Array(data) });
+      }
+    }
+  }
+  return crops;
+};
+
+ipcMain.handle("scoreboard-get", (_event, projectId: unknown) => {
+  if (!validProjectId(projectId) || !getProjectById(projectId)) throw new Error("ERROR_INVALID_INPUT");
+  return getProjectScoreboard(projectId);
+});
+
+ipcMain.handle("scoreboard-save-layout", (_event, projectId: unknown, layout: unknown) => {
+  if (!validProjectId(projectId) || !getProjectById(projectId)) throw new Error("ERROR_INVALID_INPUT");
+  const error = layoutError(layout);
+  if (error) throw new Error(error);
+  saveProjectScoreboardLayout(projectId, cleanLayout(layout as ScoreboardLayout));
+  return true;
+});
+
+// The one video being read now, so Cancel, closing the window and quitting can stop it.
+// The slot is taken before the probe, so a Cancel pressed then still counts.
+let scoreboardRead: { process: ChildProcess | null; cancelled: boolean } | null = null;
+
+const cancelScoreboardRead = () => {
+  if (!scoreboardRead) return;
+  scoreboardRead.cancelled = true;
+  scoreboardRead.process?.kill();
+};
+
+ipcMain.handle("scoreboard-cancel", () => cancelScoreboardRead());
+
+// Reads every half second of one video with the project's stored layout, and
+// stores the readings. Nothing is stored when it's cancelled or fails.
+ipcMain.handle("scoreboard-read", async (event, projectId: unknown, projectVideoId: unknown) => {
+  const { video, inputPath } = scoreboardVideo(projectId, projectVideoId);
+  const layout = getProjectScoreboard(projectId as number).layout;
+  if (!layout) throw new Error("ERROR_SCOREBOARD_LAYOUT");
+  if (scoreboardRead || takingCrops) throw new Error("ERROR_SCOREBOARD_BUSY");
+  const current: { process: ChildProcess | null; cancelled: boolean } = { process: null, cancelled: false };
+  scoreboardRead = current;
+  const release = () => {
+    if (scoreboardRead === current) scoreboardRead = null;
+  };
+  let probe: Awaited<ReturnType<typeof scoreboardProbe>>;
+  try {
+    probe = await scoreboardProbe(inputPath);
+  } catch (error) {
+    release();
+    throw error;
+  }
+  const { width, height, duration } = probe;
+  const region = unionRegion(layout.boxes, width, height);
+  if (!region || current.cancelled) {
+    release();
+    if (current.cancelled) return { status: "cancelled" as const };
+    throw new Error("ERROR_SCOREBOARD_LAYOUT");
+  }
+  const boxes = fieldBoxes(layout.boxes, region, width, height);
+
+  const sender = event.sender;
+  const child = spawn(ffmpegPath, [
+    "-hide_banner", "-nostdin", "-v", "error", ...FILE_INPUT_ONLY, "-i", inputPath,
+    "-an", "-vf", sampleFilter(region), "-f", "rawvideo", "pipe:1",
+  ]);
+  current.process = child;
+  sender.once("destroyed", cancelScoreboardRead);
+
+  return new Promise<{ status: "done"; samples: StoredSample[] } | { status: "cancelled" }>((resolve, reject) => {
+    const frames = new RawFrames(region.w * region.h);
+    const samples: StoredSample[] = [];
+    let percent = -1;
+    child.stdout.on("data", (chunk: Buffer) => {
+      for (const data of frames.push(chunk)) {
+        const t = samples.length / SAMPLES_PER_SECOND;
+        const r = readFrame({ width: region.w, height: region.h, data }, boxes, layout.templates);
+        samples.push([t, r.home, r.away, r.clock, r.shot]);
+        const next = duration ? Math.min(99, Math.floor((t / duration) * 100)) : null;
+        if (next !== null && next > percent) {
+          percent = next;
+          sendProgress(sender, "scoreboard-progress", { projectVideoId: video.id, percent });
+        }
+      }
+    });
+    let settled = false;
+    const finish = (error: Error | null) => {
+      if (settled) return;
+      settled = true;
+      release();
+      sender.removeListener("destroyed", cancelScoreboardRead);
+      if (current.cancelled) return resolve({ status: "cancelled" });
+      if (error) return reject(error);
+      try {
+        saveProjectScoreboardReading(video.id, samples);
+        resolve({ status: "done", samples });
+      } catch (saveError) {
+        console.error("Couldn't store a scoreboard reading:", saveError);
+        reject(new Error("ERROR_SCOREBOARD_READ"));
+      }
+    };
+    child.on("error", () => finish(new Error("ERROR_SCOREBOARD_READ")));
+    child.on("close", code => finish(code === 0 ? null : new Error("ERROR_SCOREBOARD_READ")));
+  });
+});
 
 // The sizes behind "Include game videos (X GB)" and the total a share copies,
 // counted as share-project's plan counts them so the progress total matches.
