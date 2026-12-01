@@ -17,6 +17,7 @@ import { formatVideoTime } from "../utils/format";
 import { Court } from "./Court";
 import { ClipDrawings, Player } from "../../types/global";
 import { errorCode, withCause } from "../utils/errors";
+import { QUARTERS } from "../../shared/quarters";
 
 interface Category {
   id: number;
@@ -481,7 +482,7 @@ export const ClipCreator: React.FC<ClipCreatorProps> = ({
       <div className={styles.quarterSelector} role="group" aria-label={t("app.clips.creator.quarter")}>
         <h4>{t("app.clips.creator.quarter")}</h4>
         <div className={styles.quarterButtons}>
-          {["Q1", "Q2", "Q3", "Q4", "OT"].map(q => (
+          {QUARTERS.map(q => (
             <button
               key={q}
               type="button"

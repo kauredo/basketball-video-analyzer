@@ -1,0 +1,260 @@
+[
+{
+"video": 1,
+"t": 24.5,
+"team": "away",
+"pts": 3
+},
+{
+"video": 1,
+"t": 92.0,
+"team": "away",
+"pts": 2
+},
+{
+"video": 1,
+"t": 111.5,
+"team": "home",
+"pts": 2
+},
+{
+"video": 1,
+"t": 134.0,
+"team": "away",
+"pts": 2
+},
+{
+"video": 1,
+"t": 187.0,
+"team": "home",
+"pts": 2
+},
+{
+"video": 1,
+"t": 312.0,
+"team": "away",
+"pts": 2
+},
+{
+"video": 1,
+"t": 474.0,
+"team": "home",
+"pts": 3
+},
+{
+"video": 1,
+"t": 592.0,
+"team": "home",
+"pts": 3
+},
+{
+"video": 1,
+"t": 634.0,
+"team": "home",
+"pts": 2
+},
+{
+"video": 1,
+"t": 640.0,
+"team": "away",
+"pts": 2
+},
+{
+"video": 1,
+"t": 663.0,
+"team": "home",
+"pts": 2
+},
+{
+"video": 1,
+"t": 845.5,
+"team": "home",
+"pts": 2
+},
+{
+"video": 1,
+"t": 1070.0,
+"team": "away",
+"pts": 3
+},
+{
+"video": 2,
+"t": 241.0,
+"team": "home",
+"pts": 2
+},
+{
+"video": 2,
+"t": 390.5,
+"team": "home",
+"pts": 2
+},
+{
+"video": 2,
+"t": 555.0,
+"team": "away",
+"pts": 2
+},
+{
+"video": 2,
+"t": 694.5,
+"team": "home",
+"pts": 2
+},
+{
+"video": 2,
+"t": 996.0,
+"team": "away",
+"pts": 2
+},
+{
+"video": 2,
+"t": 1022.0,
+"team": "home",
+"pts": 3
+},
+{
+"video": 3,
+"t": 51.0,
+"team": "away",
+"pts": 2
+},
+{
+"video": 3,
+"t": 184.0,
+"team": "away",
+"pts": 2
+},
+{
+"video": 3,
+"t": 255.5,
+"team": "home",
+"pts": 2
+},
+{
+"video": 3,
+"t": 282.0,
+"team": "away",
+"pts": 2
+},
+{
+"video": 3,
+"t": 308.5,
+"team": "home",
+"pts": 3
+},
+{
+"video": 3,
+"t": 733.5,
+"team": "away",
+"pts": 3
+},
+{
+"video": 3,
+"t": 785.0,
+"team": "away",
+"pts": 3
+},
+{
+"video": 3,
+"t": 836.5,
+"team": "home",
+"pts": 2
+},
+{
+"video": 3,
+"t": 855.5,
+"team": "away",
+"pts": 3
+},
+{
+"video": 3,
+"t": 876.0,
+"team": "home",
+"pts": 2
+},
+{
+"video": 3,
+"t": 1080.5,
+"team": "home",
+"pts": 3
+},
+{
+"video": 3,
+"t": 1125.5,
+"team": "home",
+"pts": 2
+},
+{
+"video": 3,
+"t": 1203.5,
+"team": "home",
+"pts": 3
+},
+{
+"video": 3,
+"t": 1214.5,
+"team": "away",
+"pts": 2
+},
+{
+"video": 4,
+"t": 113.0,
+"team": "home",
+"pts": 3
+},
+{
+"video": 4,
+"t": 359.5,
+"team": "home",
+"pts": 2
+},
+{
+"video": 4,
+"t": 378.0,
+"team": "away",
+"pts": 2
+},
+{
+"video": 4,
+"t": 398.0,
+"team": "home",
+"pts": 3
+},
+{
+"video": 4,
+"t": 450.5,
+"team": "away",
+"pts": 2
+},
+{
+"video": 4,
+"t": 467.0,
+"team": "home",
+"pts": 2
+},
+{
+"video": 4,
+"t": 486.0,
+"team": "away",
+"pts": 3
+},
+{
+"video": 4,
+"t": 932.5,
+"team": "away",
+"pts": 2
+},
+{
+"video": 4,
+"t": 957.0,
+"team": "home",
+"pts": 2
+},
+{
+"video": 4,
+"t": 1197.5,
+"team": "home",
+"pts": 2
+}
+]

@@ -240,8 +240,7 @@ export function buildTimeline(samples: Sample[], options: { firstPeriod: number 
 };
 export function draftClips(plays: Play[], options: { includeFreeThrows: boolean }): DraftClip[];
 export function periodLabel(period: number, periods: "quarters" | "halves"): string;   // "Q3", "H2", "OT"
-export function quarterValue(period: number, periods: "quarters" | "halves"): "Q1" | "Q2" | "Q3" | "Q4" | "OT" | null;
-export function formatGameClock(seconds: number): string; // "6:55", "0:09"
+export function quarterValue(period: number | null, periods: "quarters" | "halves"): "Q1" | "Q2" | "Q3" | "Q4" | "OT" | null;
 ```
 
 `QUARTERS = ["Q1","Q2","Q3","Q4","OT"] as const` moves to `src/shared/quarters.ts`
@@ -301,7 +300,7 @@ right quarter and categories.
 On mark-in, when `stateAt` returns a period for the active video and time, set
 `currentQuarter` to its `quarterValue` (the coach can still change it before
 cutting). Both default titles (`App.tsx:777-781`, `ClipCreator.tsx:237-242`)
-use `formatGameClock(clock)` in place of the video time when `stateAt` has a
+use `formatDuration(clock)` in place of the video time when `stateAt` has a
 clock. Pure lookup lives in Stage 2's `stateAt`; Stage 4 adds a test for the
 title helper in `src/renderer/utils/`.
 
@@ -374,8 +373,8 @@ title when marking in during the third quarter of the real game.
 - **Errors.** `ERROR_SCOREBOARD_READ` and `ERROR_SCOREBOARD_BUSY` get
   messages in `src/renderer/utils/errors.ts` and all 11 locales.
 - **Shared helpers.** `formatDuration` (`src/renderer/utils/format.ts:8`)
-  already gives `6:55`; Stage 2 imports the same logic by moving it to
-  `src/shared/format.ts` and re-exporting it from the renderer file.
+  already gives `6:55`, and only the renderer formats a game clock, so it is
+  used as it is and Stage 2 has no formatter.
   `QUARTERS` replaces the copies at `ClipCreator.tsx:484` and
   `StatsDashboard.tsx:146` and `:384`.
 - **Stage 4 wiring.** App holds the built timeline for the open project, and
