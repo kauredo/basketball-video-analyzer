@@ -10,6 +10,7 @@ import { CourtClipDetail } from "./CourtClipDetail";
 import { courtSvg, courtSvgHeight, CourtLegendItem, MARKER_SHAPES, markerPath, MarkerShape } from "../../shared/courtSvg";
 import { svgToPng } from "../utils/svgToPng";
 import { withCause } from "../utils/errors";
+import { QUARTERS } from "../../shared/quarters";
 import { formatDuration } from "../utils/format";
 import { DEFAULT_CATEGORY_COLOR } from "../utils/constants";
 import {
@@ -143,7 +144,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
 
   // Clips per quarter, in game order (unset quarters grouped last)
   const byQuarter = useMemo(() => {
-    const order = ["Q1", "Q2", "Q3", "Q4", "OT"];
+    const order: readonly string[] = QUARTERS;
     const counts = new Map<string, number>();
     let noQuarter = 0;
     clips.forEach(c => {
@@ -381,7 +382,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
     clips.forEach(c => {
       if (c.quarter) set.add(c.quarter);
     });
-    const canonical = ["Q1", "Q2", "Q3", "Q4", "OT"];
+    const canonical: readonly string[] = QUARTERS;
     return [
       ...canonical.filter(q => set.has(q)),
       ...[...set].filter(q => !canonical.includes(q)),
