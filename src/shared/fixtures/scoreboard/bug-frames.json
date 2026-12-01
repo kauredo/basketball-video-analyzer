@@ -1,0 +1,415 @@
+{
+ "note": "Each frame is the four field crops in this order, each w*h bytes of 8-bit gray, cut from the 820x110 bug at these boxes.",
+ "fields": {
+  "home": {
+   "x": 228,
+   "y": 16,
+   "w": 77,
+   "h": 60
+  },
+  "away": {
+   "x": 520,
+   "y": 16,
+   "w": 76,
+   "h": 60
+  },
+  "clock": {
+   "x": 670,
+   "y": 16,
+   "w": 75,
+   "h": 60
+  },
+  "shot": {
+   "x": 750,
+   "y": 16,
+   "w": 64,
+   "h": 60
+  }
+ },
+ "frames": [
+  {
+   "role": "teach",
+   "source": "02/01292.png",
+   "home": "12",
+   "away": "13",
+   "clock": "3:18",
+   "shot": "19"
+  },
+  {
+   "role": "teach",
+   "source": "05/00063.png",
+   "home": "54",
+   "away": "54",
+   "clock": "9:46",
+   "shot": "24"
+  },
+  {
+   "role": "teach",
+   "source": "05/00732.png",
+   "home": "60",
+   "away": "56",
+   "clock": "7:02",
+   "shot": "20"
+  },
+  {
+   "role": "teach",
+   "source": "04/00029.png",
+   "home": "37",
+   "away": "29",
+   "clock": "9:54",
+   "shot": "18"
+  },
+  {
+   "role": "teach",
+   "source": "03/01463.png",
+   "home": "28",
+   "away": "27",
+   "clock": "4:13",
+   "shot": "13"
+  },
+  {
+   "role": "teach",
+   "source": "05/02361.png",
+   "home": "69",
+   "away": "68",
+   "clock": "1:04",
+   "shot": "16"
+  },
+  {
+   "role": "teach",
+   "source": "02/00035.png",
+   "home": "0",
+   "away": "0",
+   "clock": "9:51",
+   "shot": "15"
+  },
+  {
+   "role": "teach",
+   "source": "02/00328.png",
+   "home": "2",
+   "away": "7",
+   "clock": "8:05",
+   "shot": "17"
+  },
+  {
+   "role": "test",
+   "source": "01/00102.png",
+   "home": "0",
+   "away": "0",
+   "clock": "10:00",
+   "shot": "24"
+  },
+  {
+   "role": "test",
+   "source": "02/00168.png",
+   "home": "0",
+   "away": "3",
+   "clock": "9:10",
+   "shot": "24"
+  },
+  {
+   "role": "test",
+   "source": "02/00418.png",
+   "home": "4",
+   "away": "7",
+   "clock": "7:38",
+   "shot": "20"
+  },
+  {
+   "role": "test",
+   "source": "02/00632.png",
+   "home": "4",
+   "away": "9",
+   "clock": "6:39",
+   "shot": "21"
+  },
+  {
+   "role": "test",
+   "source": "02/00834.png",
+   "home": "4",
+   "away": "9",
+   "clock": "5:40",
+   "shot": "14"
+  },
+  {
+   "role": "test",
+   "source": "02/01048.png",
+   "home": "7",
+   "away": "9",
+   "clock": "4:17",
+   "shot": "7"
+  },
+  {
+   "role": "test",
+   "source": "02/01310.png",
+   "home": "12",
+   "away": "13",
+   "clock": "3:09",
+   "shot": "10"
+  },
+  {
+   "role": "test",
+   "source": "02/01536.png",
+   "home": "14",
+   "away": "14",
+   "clock": "2:32",
+   "shot": "24"
+  },
+  {
+   "role": "test",
+   "source": "02/01786.png",
+   "home": "17",
+   "away": "17",
+   "clock": "1:34",
+   "shot": "20"
+  },
+  {
+   "role": "test",
+   "source": "03/00129.png",
+   "home": "17",
+   "away": "21",
+   "clock": "9:22",
+   "shot": "2"
+  },
+  {
+   "role": "test",
+   "source": "03/00355.png",
+   "home": "17",
+   "away": "23",
+   "clock": "8:54",
+   "shot": "24"
+  },
+  {
+   "role": "test",
+   "source": "03/00569.png",
+   "home": "19",
+   "away": "23",
+   "clock": "7:51",
+   "shot": "16"
+  },
+  {
+   "role": "test",
+   "source": "03/00795.png",
+   "home": "21",
+   "away": "24",
+   "clock": "7:07",
+   "shot": "20"
+  },
+  {
+   "role": "test",
+   "source": "03/01029.png",
+   "home": "23",
+   "away": "25",
+   "clock": "5:52",
+   "shot": "23"
+  },
+  {
+   "role": "test",
+   "source": "03/01243.png",
+   "home": "23",
+   "away": "27",
+   "clock": "4:45",
+   "shot": "24"
+  },
+  {
+   "role": "test",
+   "source": "03/01493.png",
+   "home": "28",
+   "away": "27",
+   "clock": "4:02",
+   "shot": "17"
+  },
+  {
+   "role": "test",
+   "source": "03/01707.png",
+   "home": "29",
+   "away": "27",
+   "clock": "3:42",
+   "shot": "8"
+  },
+  {
+   "role": "test",
+   "source": "03/01909.png",
+   "home": "29",
+   "away": "27",
+   "clock": "2:56",
+   "shot": "7"
+  },
+  {
+   "role": "test",
+   "source": "03/02145.png",
+   "home": "32",
+   "away": "29",
+   "clock": "1:37",
+   "shot": "8"
+  },
+  {
+   "role": "test",
+   "source": "03/02371.png",
+   "home": "34",
+   "away": "29",
+   "clock": "1:10",
+   "shot": "6"
+  },
+  {
+   "role": "test",
+   "source": "04/00207.png",
+   "home": "37",
+   "away": "31",
+   "clock": "8:45",
+   "shot": "3"
+  },
+  {
+   "role": "test",
+   "source": "04/00445.png",
+   "home": "37",
+   "away": "35",
+   "clock": "7:31",
+   "shot": "17"
+  },
+  {
+   "role": "test",
+   "source": "04/00712.png",
+   "home": "42",
+   "away": "38",
+   "clock": "6:26",
+   "shot": "24"
+  },
+  {
+   "role": "test",
+   "source": "04/00926.png",
+   "home": "42",
+   "away": "39",
+   "clock": "6:10",
+   "shot": "24"
+  },
+  {
+   "role": "test",
+   "source": "04/01128.png",
+   "home": "42",
+   "away": "39",
+   "clock": "5:12",
+   "shot": "15"
+  },
+  {
+   "role": "test",
+   "source": "04/01342.png",
+   "home": "42",
+   "away": "42",
+   "clock": "4:30",
+   "shot": "14"
+  },
+  {
+   "role": "test",
+   "source": "04/01556.png",
+   "home": "42",
+   "away": "45",
+   "clock": "3:50",
+   "shot": "15"
+  },
+  {
+   "role": "test",
+   "source": "04/01815.png",
+   "home": "46",
+   "away": "51",
+   "clock": "2:34",
+   "shot": "20"
+  },
+  {
+   "role": "test",
+   "source": "04/02017.png",
+   "home": "46",
+   "away": "51",
+   "clock": "1:47",
+   "shot": "19"
+  },
+  {
+   "role": "test",
+   "source": "05/00023.png",
+   "home": "54",
+   "away": "54",
+   "clock": "9:59",
+   "shot": "23"
+  },
+  {
+   "role": "test",
+   "source": "05/00237.png",
+   "home": "57",
+   "away": "54",
+   "clock": "8:51",
+   "shot": "12"
+  },
+  {
+   "role": "test",
+   "source": "05/00439.png",
+   "home": "56",
+   "away": "54",
+   "clock": "7:56",
+   "shot": "14"
+  },
+  {
+   "role": "test",
+   "source": "05/00677.png",
+   "home": "58",
+   "away": "56",
+   "clock": "7:29",
+   "shot": "24"
+  },
+  {
+   "role": "test",
+   "source": "05/00927.png",
+   "home": "63",
+   "away": "60",
+   "clock": "5:25",
+   "shot": "12"
+  },
+  {
+   "role": "test",
+   "source": "05/01156.png",
+   "home": "65",
+   "away": "63",
+   "clock": "5:10",
+   "shot": "24"
+  },
+  {
+   "role": "test",
+   "source": "05/01358.png",
+   "home": "65",
+   "away": "63",
+   "clock": "4:02",
+   "shot": "24"
+  },
+  {
+   "role": "test",
+   "source": "05/01572.png",
+   "home": "65",
+   "away": "65",
+   "clock": "3:43",
+   "shot": "18"
+  },
+  {
+   "role": "test",
+   "source": "05/01774.png",
+   "home": "65",
+   "away": "65",
+   "clock": "3:18",
+   "shot": "19"
+  },
+  {
+   "role": "test",
+   "source": "05/02022.png",
+   "home": "68",
+   "away": "67",
+   "clock": "1:57",
+   "shot": "12"
+  },
+  {
+   "role": "test",
+   "source": "05/02236.png",
+   "home": "68",
+   "away": "68",
+   "clock": "1:10",
+   "shot": "1"
+  }
+ ]
+}
