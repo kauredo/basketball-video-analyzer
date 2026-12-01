@@ -65,17 +65,18 @@ interface Row extends Sample { homeS: number | null; awayS: number | null; perio
 // A bigger jump is the bug coming back after being hidden, or a new
 // recording that starts later in the game, not a play.
 const MAX_STEP = 3;
-// A misread tens digit (66 as 76) can hold for HOLD samples, and scores never
-// come back down, so a jump bigger than a basket has to hold for 5 s.
+// A misread tens digit (66 as 76) can hold for HOLD samples, so a jump bigger
+// than a basket has to hold for 5 s. So does a lower score: the table taking
+// back a basket, or zeroing a score it tested before the game.
 const JUMP_HOLD = 10;
 
-/** Scores only go up, and only once a new value holds for HOLD samples. Null until the first one does. */
+/** A new value counts once it holds for HOLD samples, or JUMP_HOLD for a big jump or a drop. Null until the first one does. */
 const stabilise = (rows: Sample[], key: "home" | "away"): (number | null)[] => {
   let current: number | null = null;
   return rows.map((r, i) => {
     const value = r[key];
-    if (value !== null && value !== current && (current === null || value > current)) {
-      const hold = current !== null && value - current > MAX_STEP ? JUMP_HOLD : HOLD;
+    if (value !== null && value !== current) {
+      const hold = current !== null && (value - current > MAX_STEP || value < current) ? JUMP_HOLD : HOLD;
       let holds = true;
       for (let j = i; j < Math.min(i + hold, rows.length); j++) if (rows[j][key] !== value) holds = false;
       if (holds) current = value;
@@ -87,9 +88,11 @@ const stabilise = (rows: Sample[], key: "home" | "away"): (number | null)[] => {
 /**
  * A new period starts when the game clock jumps up by more than a minute and
  * the next readings carry on from the new value, so one misread digit doesn't
- * start a period.
+ * start a period. Some bugs also run that clock as a pregame countdown or a
+ * break timer, so a stretch between jumps where neither score moves is a
+ * break, with no period.
  */
-const inferPeriods = (rows: Sample[], firstPeriod: number): (number | null)[] => {
+const inferPeriods = (rows: Sample[], firstPeriod: number, scores: Array<{ home: number | null; away: number | null }>): (number | null)[] => {
   const clocks = rows.map((r, i) => ({ i, c: r.clock })).filter((x): x is { i: number; c: number } => x.c !== null);
   if (clocks.length === 0) return rows.map(() => null);
   const startsAt = new Set<number>();
@@ -106,11 +109,16 @@ const inferPeriods = (rows: Sample[], firstPeriod: number): (number | null)[] =>
     }
     last = c;
   }
+  const starts = [0, ...[...startsAt].sort((x, y) => x - y), rows.length];
+  const out: (number | null)[] = new Array(rows.length).fill(null);
   let period = firstPeriod;
-  return rows.map((_, i) => {
-    if (startsAt.has(i)) period++;
-    return period;
-  });
+  for (let k = 0; k + 1 < starts.length; k++) {
+    const seen = scores.slice(starts[k], starts[k + 1]).filter(s => s.home !== null && s.away !== null);
+    const first = seen[0], last = seen[seen.length - 1];
+    if (!first || (first.home === last.home && first.away === last.away)) continue;
+    out.fill(period++, starts[k], starts[k + 1]);
+  }
+  return out;
 };
 
 const mode = (values: number[]): number | null => {
@@ -132,7 +140,7 @@ export function buildTimeline(samples: Sample[], options: { firstPeriod: number 
   const sorted = [...samples].sort((a, b) => a.video - b.video || a.t - b.t);
   const homeS = stabilise(sorted, "home");
   const awayS = stabilise(sorted, "away");
-  const period = inferPeriods(sorted, options.firstPeriod);
+  const period = inferPeriods(sorted, options.firstPeriod, sorted.map((_, i) => ({ home: homeS[i], away: awayS[i] })));
   const rows: Row[] = sorted.map((r, i) => ({ ...r, homeS: homeS[i], awayS: awayS[i], period: period[i] }));
   const hasClock = rows.some(r => r.clock !== null);
   const hasShot = rows.some(r => r.shot !== null);
@@ -164,6 +172,15 @@ export function buildTimeline(samples: Sample[], options: { firstPeriod: number 
       const after = team === "home" ? r.homeS : r.awayS;
       if (before !== null && after !== null && after > before && after - before <= MAX_STEP) {
         changes.push({ i, scoreI: i, team, pts: after - before });
+      }
+      // A correction takes the points back off the team's latest baskets.
+      let back = before !== null && after !== null && after < before ? before - after : 0;
+      for (let k = changes.length - 1; k >= 0 && back > 0; k--) {
+        if (changes[k].team !== team) continue;
+        const taken = Math.min(back, changes[k].pts);
+        changes[k].pts -= taken;
+        back -= taken;
+        if (changes[k].pts === 0) changes.splice(k, 1);
       }
     }
   }

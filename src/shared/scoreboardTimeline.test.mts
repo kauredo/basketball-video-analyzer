@@ -102,7 +102,7 @@ test("a 30 s shot clock with a 20 s reset tags a second chance", () => {
 });
 
 test("a game in halves is labelled H1, H2 and leaves the quarter empty", () => {
-  const samples = synth([{ secs: 10, clock: 1200 }, { secs: 10, clock: 5 }, { secs: 10, clock: 1200, stopped: true }, { secs: 5 }]);
+  const samples = synth([{ secs: 10, clock: 1200 }, { secs: 10, home: 2 }, { secs: 10, clock: 5 }, { secs: 10, clock: 1200, stopped: true }, { secs: 10, away: 2 }]);
   const timeline = buildTimeline(samples, { firstPeriod: 1 });
   assert.deepEqual(timeline.periods.map(p => periodLabel(p.period, "halves")), ["H1", "H2"]);
   assert.equal(quarterValue(2, "halves"), null);
@@ -111,7 +111,7 @@ test("a game in halves is labelled H1, H2 and leaves the quarter empty", () => {
 });
 
 test("a single misread clock doesn't start a period", () => {
-  const samples = synth([{ secs: 10, clock: 300 }]);
+  const samples = synth([{ secs: 10, clock: 300 }, { secs: 10, home: 2 }]);
   samples[6] = { ...samples[6], clock: 480 };
   assert.equal(buildTimeline(samples, { firstPeriod: 2 }).periods.length, 1);
 });
@@ -192,8 +192,38 @@ test("a run is seven or more unanswered points, including one that ends the game
 
 test("the first score the bug shows, and a later recording's start, are not plays", () => {
   const first = synth([{ secs: 10, home: 34, away: 30 }, { secs: 10, home: 36 }]);
-  const second = synth([{ secs: 10, home: 50 }]).map(s => ({ ...s, video: 1, home: 58 }));
+  const second = synth([{ secs: 10, home: 50 }]).map(s => ({ ...s, video: 1, home: 58, away: 30 }));
   const { plays, final } = buildTimeline([...first, ...second], { firstPeriod: 3 });
   assert.deepEqual(plays.map(p => [p.team, p.pts]), [["home", 2]]);
   assert.deepEqual(final, { home: 58, away: 30 });
+});
+
+test("a countdown before the game and a break timer between quarters aren't periods", () => {
+  // Some bugs run the game clock as a pregame countdown and a break timer, so it
+  // jumps up at each of those as it does at the start of a quarter.
+  const samples = synth([
+    { secs: 30, clock: 30 }, // pregame countdown
+    { secs: 40, clock: 100 }, { secs: 60, home: 2 }, // Q1
+    { secs: 90, clock: 90 }, // break
+    { secs: 40, clock: 100 }, { secs: 60, away: 3 }, // Q2
+  ]);
+  const timeline = buildTimeline(samples, { firstPeriod: 1 });
+  assert.deepEqual(timeline.periods, [{ period: 1, home: 2, away: 0 }, { period: 2, home: 2, away: 3 }]);
+  assert.deepEqual(timeline.plays.map(p => p.period), [1, 2]);
+  assert.equal(timeline.stateAt(0, 10)?.period, null);
+});
+
+test("a score the table tests before the game and takes back isn't a basket", () => {
+  // The second game's bug showed 2-0 for 15 s before tip-off, then 0-0 again.
+  const samples = synth([{ secs: 20 }, { secs: 15, home: 2 }, { secs: 20, home: 0 }, { secs: 20, home: 2 }, { secs: 10 }]);
+  const timeline = buildTimeline(samples, { firstPeriod: 1 });
+  assert.deepEqual(timeline.plays.map(p => [p.t, p.team, p.kind]), [[55, "home", "2PT"]]);
+  assert.deepEqual(timeline.final, { home: 2, away: 0 });
+});
+
+test("a three the table corrects to a two is a two", () => {
+  const samples = synth([{ secs: 20, away: 10 }, { secs: 15, away: 13 }, { secs: 20, away: 12 }]);
+  const timeline = buildTimeline(samples, { firstPeriod: 1 });
+  assert.deepEqual(timeline.plays.map(p => [p.t, p.kind]), [[20, "2PT"]]);
+  assert.deepEqual(timeline.final, { home: 0, away: 12 });
 });
