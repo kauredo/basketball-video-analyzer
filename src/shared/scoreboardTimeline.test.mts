@@ -144,6 +144,20 @@ test("a score misread for one sample, or read lower, is ignored", () => {
   assert.deepEqual(timeline.final, { home: 17, away: 0 });
 });
 
+test("a score misread higher than a basket for a moment doesn't stick", () => {
+  // The real game read 66 as 76 for three samples late in Q4, and finished 76-70.
+  const samples = synth([{ secs: 10, home: 66 }, { secs: 1.5, home: 76 }, { secs: 10, home: 66 }, { secs: 10, home: 68 }]);
+  const timeline = buildTimeline(samples, { firstPeriod: 1 });
+  assert.deepEqual(timeline.plays.map(p => p.kind), ["2PT"]);
+  assert.deepEqual(timeline.final, { home: 68, away: 0 });
+});
+
+test("a jump that holds, like the bug coming back later in the game, is taken", () => {
+  const timeline = buildTimeline(synth([{ secs: 10, home: 20 }, { secs: 10, home: 31 }]), { firstPeriod: 1 });
+  assert.equal(timeline.plays.length, 0);
+  assert.deepEqual(timeline.final, { home: 31, away: 0 });
+});
+
 test("two points with the clock stopped are free throws; typed in steps while it runs, one basket", () => {
   // The clock stops at the foul, well before the free throws go in.
   const stopped = synth([{ secs: 20 }, { secs: 15, stopped: true }, { secs: 15, home: 2, stopped: true }]);

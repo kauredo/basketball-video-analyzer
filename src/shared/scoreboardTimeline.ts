@@ -61,24 +61,28 @@ const CLIP_AFTER = 1.5;
 
 interface Row extends Sample { homeS: number | null; awayS: number | null; period: number | null }
 
+// A basket is at most 3 points, and a free-throw pair or steps add up later.
+// A bigger jump is the bug coming back after being hidden, or a new
+// recording that starts later in the game, not a play.
+const MAX_STEP = 3;
+// A misread tens digit (66 as 76) can hold for HOLD samples, and scores never
+// come back down, so a jump bigger than a basket has to hold for 5 s.
+const JUMP_HOLD = 10;
+
 /** Scores only go up, and only once a new value holds for HOLD samples. Null until the first one does. */
 const stabilise = (rows: Sample[], key: "home" | "away"): (number | null)[] => {
   let current: number | null = null;
   return rows.map((r, i) => {
     const value = r[key];
     if (value !== null && value !== current && (current === null || value > current)) {
+      const hold = current !== null && value - current > MAX_STEP ? JUMP_HOLD : HOLD;
       let holds = true;
-      for (let j = i; j < Math.min(i + HOLD, rows.length); j++) if (rows[j][key] !== value) holds = false;
+      for (let j = i; j < Math.min(i + hold, rows.length); j++) if (rows[j][key] !== value) holds = false;
       if (holds) current = value;
     }
     return current;
   });
 };
-
-// A basket is at most 3 points, and a free-throw pair or steps add up later.
-// A bigger jump is the bug coming back after being hidden, or a new
-// recording that starts later in the game, not a play.
-const MAX_STEP = 3;
 
 /**
  * A new period starts when the game clock jumps up by more than a minute and
