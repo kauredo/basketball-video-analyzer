@@ -488,6 +488,7 @@
         "sampling": "Extraction d'images des vidéos…",
         "cropLabel": "Le score sur cette image, avec vos cadres",
         "mismatch": "Chiffres dans ce cadre : {{n}}",
+        "conflict": "Ce {{typed}} ressemble à un {{known}} déjà appris. Vérifiez ce que vous avez tapé ou passez l'image.",
         "allLearned": "Plus rien de nouveau à apprendre.",
         "progress": "Images que l'application sait lire : {{learned}} sur {{total}}",
         "skip": "Passer l'image",

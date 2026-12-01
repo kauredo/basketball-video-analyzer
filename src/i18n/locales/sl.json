@@ -499,6 +499,7 @@
         "sampling": "Jemanje slik iz videov…",
         "cropLabel": "Rezultat na tej sliki z vašimi okvirji",
         "mismatch": "Številk v tem okvirju: {{n}}",
+        "conflict": "Ta {{typed}} je videti kot {{known}}, ki ste ga že naučili. Preverite, kaj ste vnesli, ali preskočite sliko.",
         "allLearned": "Ničesar novega ni več za naučiti.",
         "progress": "Slike, ki jih aplikacija prebere: {{learned}} od {{total}}",
         "skip": "Preskoči sliko",

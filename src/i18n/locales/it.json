@@ -487,6 +487,7 @@
         "sampling": "Estrazione delle immagini dai video…",
         "cropLabel": "Il punteggio in questa immagine, con i tuoi riquadri",
         "mismatch": "Cifre in questo riquadro: {{n}}",
+        "conflict": "Questo {{typed}} sembra un {{known}} che hai già insegnato. Controlla cosa hai scritto o salta l'immagine.",
         "allLearned": "Non c'è più niente di nuovo da insegnare.",
         "progress": "Immagini che l'app sa leggere: {{learned}} di {{total}}",
         "skip": "Salta immagine",

@@ -493,6 +493,7 @@
         "sampling": "Imami kadrai iš vaizdo įrašų…",
         "cropLabel": "Rezultatas šiame kadre su jūsų rėmeliais",
         "mismatch": "Skaitmenų šiame rėmelyje: {{n}}",
+        "conflict": "Šis {{typed}} atrodo kaip jau išmokytas {{known}}. Patikrinkite, ką įvedėte, arba praleiskite kadrą.",
         "allLearned": "Nebeliko nieko naujo išmokyti.",
         "progress": "Kadrai, kuriuos programa nuskaito: {{learned}} iš {{total}}",
         "skip": "Praleisti kadrą",

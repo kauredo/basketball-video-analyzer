@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   type Box, type FieldKey, type Glyph, type GrayImage, type Template,
-  labelGlyphs, mergeTemplates, nextFrameToTeach, segmentField, unknownGlyphs,
+  conflictingDigit, labelGlyphs, mergeTemplates, nextFrameToTeach, segmentField, unknownGlyphs,
 } from "../../shared/scoreboardGlyphs";
 import { type FieldBoxes, drawnFields, fieldBoxes, unionRegion } from "../../shared/scoreboardLayout";
 import { explainError } from "../utils/errors";
@@ -35,7 +35,7 @@ export const ScoreboardTeach: React.FC<ScoreboardTeachProps> = ({ projectId, box
   const [taught, setTaught] = useState(0);
   const [templates, setTemplates] = useState<Templates>({});
   const [typed, setTyped] = useState<Partial<Record<FieldKey, string>>>({});
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, number>>>({});
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -100,13 +100,15 @@ export const ScoreboardTeach: React.FC<ScoreboardTeachProps> = ({ projectId, box
   const submitFrame = () => {
     if (current === null || !crops) return;
     const c = crops[current];
-    const errors: Partial<Record<FieldKey, number>> = {};
+    const errors: Partial<Record<FieldKey, string>> = {};
     const learned: Templates = {};
     for (const key of fields) {
       const glyphs = c.glyphs[key] ?? [];
       const result = labelGlyphs(glyphs, typed[key] ?? "");
-      if (result) learned[key] = result;
-      else errors[key] = glyphs.filter(g => !g.separator).length;
+      const conflict = result && conflictingDigit(templates[key] ?? [], result);
+      if (!result) errors[key] = t("app.scoreboard.teach.mismatch", { n: glyphs.filter(g => !g.separator).length });
+      else if (conflict) errors[key] = t("app.scoreboard.teach.conflict", conflict);
+      else learned[key] = result;
     }
     setFieldErrors(errors);
     if (Object.keys(errors).length) return;
@@ -143,7 +145,7 @@ export const ScoreboardTeach: React.FC<ScoreboardTeachProps> = ({ projectId, box
                   onKeyDown={e => e.key === "Enter" && submitFrame()}
                 />
                 {fieldErrors[key] !== undefined && (
-                  <span className={styles.error}>{t("app.scoreboard.teach.mismatch", { n: fieldErrors[key] })}</span>
+                  <span className={styles.error}>{fieldErrors[key]}</span>
                 )}
               </label>
             ))}

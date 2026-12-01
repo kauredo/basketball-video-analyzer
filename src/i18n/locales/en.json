@@ -469,6 +469,7 @@
         "sampling": "Taking frames from the videos…",
         "cropLabel": "The score bug in this frame, with your boxes",
         "mismatch": "Digits in this box: {{n}}",
+        "conflict": "This {{typed}} looks like a {{known}} you taught before. Check what you typed, or skip the frame.",
         "allLearned": "Nothing new left to teach.",
         "progress": "Frames the app can read: {{learned}} of {{total}}",
         "skip": "Skip frame",

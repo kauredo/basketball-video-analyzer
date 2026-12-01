@@ -493,6 +493,7 @@
         "sampling": "Uzimanje slika iz videa…",
         "cropLabel": "Rezultat na ovoj slici, sa vašim okvirima",
         "mismatch": "Cifara u ovom okviru: {{n}}",
+        "conflict": "Ova {{typed}} izgleda kao {{known}} koju ste već naučili. Proverite šta ste uneli ili preskočite sliku.",
         "allLearned": "Nema više ničeg novog za učenje.",
         "progress": "Slike koje aplikacija može da pročita: {{learned}} od {{total}}",
         "skip": "Preskoči sliku",

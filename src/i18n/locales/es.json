@@ -487,6 +487,7 @@
         "sampling": "Sacando imágenes de los vídeos…",
         "cropLabel": "El marcador en esta imagen, con tus recuadros",
         "mismatch": "Números en este recuadro: {{n}}",
+        "conflict": "Este {{typed}} se parece a un {{known}} que ya enseñaste. Revisa lo que escribiste o salta la imagen.",
         "allLearned": "No queda nada nuevo que enseñar.",
         "progress": "Imágenes que la aplicación puede leer: {{learned}} de {{total}}",
         "skip": "Saltar imagen",

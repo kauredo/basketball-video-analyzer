@@ -487,6 +487,7 @@
         "sampling": "Bilder aus den Videos werden geholt…",
         "cropLabel": "Die Anzeige auf diesem Bild, mit deinen Rahmen",
         "mismatch": "Ziffern in diesem Rahmen: {{n}}",
+        "conflict": "Diese {{typed}} sieht aus wie eine {{known}}, die du schon beigebracht hast. Prüfe deine Eingabe oder überspringe das Bild.",
         "allLearned": "Es gibt nichts Neues mehr beizubringen.",
         "progress": "Bilder, die die App lesen kann: {{learned}} von {{total}}",
         "skip": "Bild überspringen",

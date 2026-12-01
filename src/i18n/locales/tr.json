@@ -488,6 +488,7 @@
         "sampling": "Videolardan kareler alınıyor…",
         "cropLabel": "Bu karedeki skor, kutularınızla",
         "mismatch": "Bu kutudaki rakam sayısı: {{n}}",
+        "conflict": "Bu {{typed}}, daha önce öğrettiğiniz bir {{known}} gibi görünüyor. Yazdığınızı kontrol edin veya kareyi atlayın.",
         "allLearned": "Öğretilecek yeni bir şey kalmadı.",
         "progress": "Uygulamanın okuyabildiği kareler: {{learned}} / {{total}}",
         "skip": "Kareyi atla",
