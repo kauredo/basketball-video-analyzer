@@ -213,7 +213,7 @@ test("a blank field is typed empty and teaches nothing", () => {
 });
 
 test("a digit typed as a different number than the same shape taught before is a conflict", () => {
-  // Frame 39 shows 56; Vision's value for it was 57, from the sample after the score changed.
+  // Frame 39 shows 56; Vision read the home score as 57 for that whole stretch of Q4.
   const glyphsOf = (home: string) => {
     const img = fieldImage(meta.frames.findIndex(f => f.home === home), "home");
     return segmentField(img, whole(img));
