@@ -448,6 +448,93 @@
     "library": {
       "searchPlaceholder": "Cerca nella libreria"
     },
+    "scoreboard": {
+      "open": "Leggi il punteggio",
+      "experimental": "Sperimentale",
+      "title": "Leggi il punteggio",
+      "step": "Passo {{n}} di {{total}}",
+      "loading": "Caricamento…",
+      "back": "Indietro",
+      "homeDefault": "Casa",
+      "awayDefault": "Ospiti",
+      "categoryDescription": "Creata da Leggi il punteggio",
+      "note": "Dal punteggio: restavano {{seconds}} s sul cronometro dei 24.",
+      "cutDone": "Clip tagliate dal punteggio: {{n}}",
+      "fields": {
+        "home": "Punti casa",
+        "away": "Punti ospiti",
+        "clock": "Cronometro di gara",
+        "shot": "Cronometro dei 24"
+      },
+      "boxes": {
+        "intro": "Scegli un campo, poi trascina un riquadro intorno a esso sull'immagine. Servono solo i due punteggi. I riquadri devono restare fermi, quindi funziona con un punteggio impresso nel video, non con un tabellone ripreso da una telecamera che si muove.",
+        "fieldGroup": "Campo da disegnare",
+        "optional": "facoltativo",
+        "frameLabel": "Immagine del video. Trascina per disegnare il riquadro di {{field}}.",
+        "otherFrame": "Mostra un'immagine 30 s dopo",
+        "clear": "Togli il riquadro di {{field}}",
+        "fixedHint": "Lascia un po' di spazio intorno alle cifre.",
+        "homeTeam": "Nome della squadra di casa",
+        "awayTeam": "Nome della squadra ospite",
+        "periods": "Partita giocata in",
+        "quarters": "Quarti",
+        "halves": "Tempi",
+        "firstPeriod": "Il primo video inizia nel",
+        "next": "Avanti: insegna le cifre"
+      },
+      "teach": {
+        "intro": "Scrivi ogni riquadro così come appare in questa immagine, con i due punti o lo zero iniziale (6:55, 07). Lascia vuoto un riquadro che non mostra niente. L'app impara le cifre dalle tue risposte e chiede di quelle nuove finché sa leggere tutte le immagini di prova.",
+        "sampling": "Estrazione delle immagini dai video…",
+        "cropLabel": "Il punteggio in questa immagine, con i tuoi riquadri",
+        "mismatch": "Cifre in questo riquadro: {{n}}",
+        "conflict": "Questo {{typed}} sembra un {{known}} che hai già insegnato. Controlla cosa hai scritto o salta l'immagine.",
+        "allLearned": "Non c'è più niente di nuovo da insegnare.",
+        "progress": "Immagini che l'app sa leggere: {{learned}} di {{total}}",
+        "skip": "Salta immagine",
+        "nextFrame": "Immagine successiva",
+        "readNow": "Leggi i video"
+      },
+      "read": {
+        "intro": "L'app legge il punteggio due volte al secondo in tutti i video di questo progetto. Un video di 25 minuti richiede uno o due minuti.",
+        "progress": "Video {{n}} di {{total}}: {{percent}}%",
+        "notStarted": "Non è stato ancora letto nulla.",
+        "start": "Leggi i video"
+      },
+      "review": {
+        "team": "Squadra",
+        "perPossession": "{{team}}: {{value}} punti per possesso ({{n}} possessi)",
+        "run": "{{team}}: parziale di {{points}}-0 da {{from}} {{clock}}",
+        "unread": "Video non ancora letti: {{n}}.",
+        "readThem": "Leggili",
+        "drafts": "Clip proposte: {{n}}",
+        "includeFreeThrows": "Includi i tiri liberi",
+        "selectAll": "Seleziona tutte",
+        "when": "Quando",
+        "value": "Tiro",
+        "phase": "Possesso",
+        "cutting": "Taglio della clip {{done}} di {{total}}…",
+        "changeBoxes": "Cambia i riquadri",
+        "cut": "Taglia le clip ({{n}})"
+      },
+      "categories": {
+        "three": "3PT",
+        "freeThrows": "Tiri liberi",
+        "teamBasket": "Canestro {{team}}",
+        "transition": "Transizione",
+        "halfCourt": "Attacco schierato",
+        "lateClock": "Fine dei 24",
+        "secondChance": "Seconda opportunità"
+      },
+      "errors": {
+        "load": "Impossibile aprire ciò che è stato letto prima.",
+        "frame": "Impossibile mostrare un'immagine di questo video.",
+        "crops": "Impossibile estrarre immagini dai video.",
+        "busy": "Un altro video è in lettura. Aspetta che finisca.",
+        "read": "Impossibile leggere il video.",
+        "save": "Impossibile salvare i riquadri e le cifre.",
+        "cut": "Impossibile tagliare tutte le clip."
+      }
+    },
     "projects": {
       "selectProject": "Seleziona progetto",
       "selectProjectTitle": "Seleziona progetto",

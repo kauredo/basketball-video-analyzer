@@ -450,6 +450,93 @@
     "library": {
       "searchPlaceholder": "Pesquisar na biblioteca"
     },
+    "scoreboard": {
+      "open": "Ler o marcador",
+      "experimental": "Experimental",
+      "title": "Ler o marcador",
+      "step": "Passo {{n}} de {{total}}",
+      "loading": "A carregar…",
+      "back": "Voltar",
+      "homeDefault": "Casa",
+      "awayDefault": "Fora",
+      "categoryDescription": "Criada por Ler o marcador",
+      "note": "Do marcador: faltavam {{seconds}} s no relógio de lançamento.",
+      "cutDone": "Clips cortados a partir do marcador: {{n}}",
+      "fields": {
+        "home": "Pontos da casa",
+        "away": "Pontos de fora",
+        "clock": "Relógio de jogo",
+        "shot": "Relógio de lançamento"
+      },
+      "boxes": {
+        "intro": "Escolhe um campo e arrasta uma caixa à volta dele na imagem. Só os dois resultados são precisos. As caixas não podem mexer-se, por isso isto funciona com um marcador gravado no vídeo, não com um placard filmado por uma câmara em movimento.",
+        "fieldGroup": "Campo a desenhar",
+        "optional": "opcional",
+        "frameLabel": "Imagem do vídeo. Arrasta para desenhar a caixa de {{field}}.",
+        "otherFrame": "Mostrar uma imagem 30 s depois",
+        "clear": "Tirar a caixa de {{field}}",
+        "fixedHint": "Deixa um pouco de espaço à volta dos números.",
+        "homeTeam": "Nome da equipa da casa",
+        "awayTeam": "Nome da equipa de fora",
+        "periods": "Jogo dividido em",
+        "quarters": "Períodos",
+        "halves": "Partes",
+        "firstPeriod": "O primeiro vídeo começa em",
+        "next": "Seguinte: ensinar os números"
+      },
+      "teach": {
+        "intro": "Escreve cada caixa tal como aparece nesta imagem, com os dois pontos ou o zero à esquerda (6:55, 07). Deixa a caixa vazia quando não mostra nada. A aplicação aprende os números com as tuas respostas e pergunta pelos novos até conseguir ler todas as imagens de amostra.",
+        "sampling": "A tirar imagens dos vídeos…",
+        "cropLabel": "O marcador nesta imagem, com as tuas caixas",
+        "mismatch": "Números nesta caixa: {{n}}",
+        "conflict": "Este {{typed}} parece um {{known}} que já ensinaste. Vê o que escreveste ou salta a imagem.",
+        "allLearned": "Já não há nada novo para ensinar.",
+        "progress": "Imagens que a aplicação consegue ler: {{learned}} de {{total}}",
+        "skip": "Saltar imagem",
+        "nextFrame": "Imagem seguinte",
+        "readNow": "Ler os vídeos"
+      },
+      "read": {
+        "intro": "A aplicação lê o marcador duas vezes por segundo em todos os vídeos deste projeto. Um vídeo de 25 minutos demora um ou dois minutos.",
+        "progress": "Vídeo {{n}} de {{total}}: {{percent}}%",
+        "notStarted": "Ainda não foi lido nada.",
+        "start": "Ler os vídeos"
+      },
+      "review": {
+        "team": "Equipa",
+        "perPossession": "{{team}}: {{value}} pontos por posse ({{n}} posses)",
+        "run": "{{team}}: parcial de {{points}}-0 a partir de {{from}} {{clock}}",
+        "unread": "Vídeos ainda por ler: {{n}}.",
+        "readThem": "Ler agora",
+        "drafts": "Clips propostos: {{n}}",
+        "includeFreeThrows": "Incluir lances livres",
+        "selectAll": "Selecionar todos",
+        "when": "Quando",
+        "value": "Lançamento",
+        "phase": "Posse",
+        "cutting": "A cortar o clip {{done}} de {{total}}…",
+        "changeBoxes": "Mudar as caixas",
+        "cut": "Cortar clips ({{n}})"
+      },
+      "categories": {
+        "three": "3PT",
+        "freeThrows": "Lances livres",
+        "teamBasket": "Cesto {{team}}",
+        "transition": "Transição",
+        "halfCourt": "Ataque organizado",
+        "lateClock": "Fim do relógio",
+        "secondChance": "Segunda oportunidade"
+      },
+      "errors": {
+        "load": "Não foi possível abrir o que foi lido antes.",
+        "frame": "Não foi possível mostrar uma imagem deste vídeo.",
+        "crops": "Não foi possível tirar imagens dos vídeos.",
+        "busy": "Já está a ser lido outro vídeo. Espera que acabe.",
+        "read": "Não foi possível ler o vídeo.",
+        "save": "Não foi possível guardar as caixas e os números.",
+        "cut": "Não foi possível cortar todos os clips."
+      }
+    },
     "projects": {
       "selectProject": "Selecionar Projeto",
       "selectProjectTitle": "Selecionar projeto",

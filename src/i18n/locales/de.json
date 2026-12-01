@@ -448,6 +448,93 @@
     "library": {
       "searchPlaceholder": "Bibliothek durchsuchen"
     },
+    "scoreboard": {
+      "open": "Spielstand lesen",
+      "experimental": "Experimentell",
+      "title": "Spielstand lesen",
+      "step": "Schritt {{n}} von {{total}}",
+      "loading": "Wird geladen…",
+      "back": "Zurück",
+      "homeDefault": "Heim",
+      "awayDefault": "Gast",
+      "categoryDescription": "Erstellt von Spielstand lesen",
+      "note": "Laut Anzeige: noch {{seconds}} s auf der Wurfuhr.",
+      "cutDone": "Aus dem Spielstand geschnittene Clips: {{n}}",
+      "fields": {
+        "home": "Punkte Heim",
+        "away": "Punkte Gast",
+        "clock": "Spieluhr",
+        "shot": "Wurfuhr"
+      },
+      "boxes": {
+        "intro": "Wähle ein Feld und zieh auf dem Bild einen Rahmen darum. Nur die beiden Spielstände sind nötig. Die Rahmen müssen an ihrem Platz bleiben, also funktioniert das mit einer ins Video eingeblendeten Anzeige, nicht mit einer Anzeigetafel, die eine bewegte Kamera filmt.",
+        "fieldGroup": "Feld zum Zeichnen",
+        "optional": "optional",
+        "frameLabel": "Videobild. Ziehen, um den Rahmen für {{field}} zu zeichnen.",
+        "otherFrame": "Ein Bild 30 s später zeigen",
+        "clear": "Rahmen für {{field}} entfernen",
+        "fixedHint": "Lass etwas Platz um die Ziffern.",
+        "homeTeam": "Name des Heimteams",
+        "awayTeam": "Name des Gastteams",
+        "periods": "Gespielt in",
+        "quarters": "Vierteln",
+        "halves": "Halbzeiten",
+        "firstPeriod": "Das erste Video beginnt im",
+        "next": "Weiter: Ziffern beibringen"
+      },
+      "teach": {
+        "intro": "Tippe jeden Rahmen so ab, wie er auf diesem Bild steht, mit Doppelpunkt oder führender Null (6:55, 07). Lass einen Rahmen leer, wenn er nichts zeigt. Die App lernt die Ziffern aus deinen Antworten und fragt nach neuen, bis sie jedes Beispielbild lesen kann.",
+        "sampling": "Bilder aus den Videos werden geholt…",
+        "cropLabel": "Die Anzeige auf diesem Bild, mit deinen Rahmen",
+        "mismatch": "Ziffern in diesem Rahmen: {{n}}",
+        "conflict": "Diese {{typed}} sieht aus wie eine {{known}}, die du schon beigebracht hast. Prüfe deine Eingabe oder überspringe das Bild.",
+        "allLearned": "Es gibt nichts Neues mehr beizubringen.",
+        "progress": "Bilder, die die App lesen kann: {{learned}} von {{total}}",
+        "skip": "Bild überspringen",
+        "nextFrame": "Nächstes Bild",
+        "readNow": "Videos lesen"
+      },
+      "read": {
+        "intro": "Die App liest die Anzeige zweimal pro Sekunde in jedem Video dieses Projekts. Ein 25-Minuten-Video dauert ein bis zwei Minuten.",
+        "progress": "Video {{n}} von {{total}}: {{percent}} %",
+        "notStarted": "Noch nichts gelesen.",
+        "start": "Videos lesen"
+      },
+      "review": {
+        "team": "Team",
+        "perPossession": "{{team}}: {{value}} Punkte pro Ballbesitz ({{n}} Ballbesitze)",
+        "run": "{{team}}: {{points}}:0-Lauf ab {{from}} {{clock}}",
+        "unread": "Noch nicht gelesene Videos: {{n}}.",
+        "readThem": "Jetzt lesen",
+        "drafts": "Clip-Vorschläge: {{n}}",
+        "includeFreeThrows": "Freiwürfe einbeziehen",
+        "selectAll": "Alle auswählen",
+        "when": "Wann",
+        "value": "Wurf",
+        "phase": "Ballbesitz",
+        "cutting": "Clip {{done}} von {{total}} wird geschnitten…",
+        "changeBoxes": "Rahmen ändern",
+        "cut": "Clips schneiden ({{n}})"
+      },
+      "categories": {
+        "three": "3PT",
+        "freeThrows": "Freiwürfe",
+        "teamBasket": "Korb {{team}}",
+        "transition": "Transition",
+        "halfCourt": "Set-Angriff",
+        "lateClock": "Ende der Wurfuhr",
+        "secondChance": "Zweite Chance"
+      },
+      "errors": {
+        "load": "Das zuvor Gelesene ließ sich nicht öffnen.",
+        "frame": "Kein Bild aus diesem Video verfügbar.",
+        "crops": "Aus den Videos ließen sich keine Bilder holen.",
+        "busy": "Ein anderes Video wird gerade gelesen. Warte, bis es fertig ist.",
+        "read": "Das Video ließ sich nicht lesen.",
+        "save": "Rahmen und Ziffern ließen sich nicht speichern.",
+        "cut": "Nicht alle Clips ließen sich schneiden."
+      }
+    },
     "projects": {
       "selectProject": "Projekt auswählen",
       "selectProjectTitle": "Projekt auswählen",

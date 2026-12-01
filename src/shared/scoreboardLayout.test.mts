@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fieldBoxes, normBoxError, unionRegion } from "./scoreboardLayout.ts";
+import { cleanLayout, fieldBoxes, layoutError, normBoxError, unionRegion } from "./scoreboardLayout.ts";
 
 const boxes = {
   home: { x: 778 / 1920, y: 986 / 1080, w: 77 / 1920, h: 60 / 1080 },
@@ -39,4 +39,41 @@ test("boxes from the renderer must be fractions of the frame", () => {
   assert.equal(normBoxError({ x: 0, y: 0, w: 0, h: 0.1 }), "ERROR_SCOREBOARD_BOX");
   assert.equal(normBoxError({ x: "0", y: 0, w: 0.1, h: 0.1 }), "ERROR_SCOREBOARD_BOX");
   assert.equal(normBoxError(null), "ERROR_SCOREBOARD_BOX");
+});
+
+const layout = {
+  version: 1,
+  boxes: { home: { x: 0.1, y: 0.9, w: 0.05, h: 0.05 }, away: { x: 0.3, y: 0.9, w: 0.05, h: 0.05 } },
+  teams: { home: "Home", away: "Away" },
+  periods: "quarters",
+  firstPeriod: 1,
+  templates: { home: [{ label: "7", aspect: 0.6, bitmap: new Array(216).fill(0.5) }] },
+};
+
+test("a layout from the renderer is checked field by field", () => {
+  assert.equal(layoutError(layout), null);
+  assert.equal(layoutError({ ...layout, boxes: { home: layout.boxes.home } }), "ERROR_SCOREBOARD_LAYOUT");
+  assert.equal(layoutError({ ...layout, boxes: { ...layout.boxes, score: layout.boxes.home } }), "ERROR_SCOREBOARD_LAYOUT");
+  assert.equal(layoutError({ ...layout, boxes: { ...layout.boxes, shot: { x: 2, y: 0, w: 0.1, h: 0.1 } } }), "ERROR_SCOREBOARD_BOX");
+  assert.equal(layoutError({ ...layout, teams: { home: "", away: "Away" } }), "ERROR_SCOREBOARD_LAYOUT");
+  assert.equal(layoutError({ ...layout, firstPeriod: 7 }), "ERROR_SCOREBOARD_LAYOUT");
+  assert.equal(layoutError({ ...layout, periods: "thirds" }), "ERROR_SCOREBOARD_LAYOUT");
+  assert.equal(layoutError({ ...layout, templates: { home: [{ label: "x", aspect: 0.6, bitmap: [] }] } }), "ERROR_SCOREBOARD_LAYOUT");
+  assert.equal(layoutError({ ...layout, templates: { home: new Array(401).fill(layout.templates.home[0]) } }), "ERROR_SCOREBOARD_LAYOUT");
+  assert.equal(layoutError("layout"), "ERROR_SCOREBOARD_LAYOUT");
+});
+
+test("arrays don't pass for objects, and a stored layout keeps only known fields", () => {
+  assert.equal(layoutError({ ...layout, templates: [] }), "ERROR_SCOREBOARD_LAYOUT");
+  assert.equal(layoutError({ ...layout, teams: ["Home", "Away"] }), "ERROR_SCOREBOARD_LAYOUT");
+  const padded = {
+    ...layout, extra: "x".repeat(1000),
+    boxes: { ...layout.boxes, home: { ...layout.boxes.home, note: "x" } },
+    templates: { home: [{ ...layout.templates.home[0], blob: "x" }] },
+  };
+  assert.equal(layoutError(padded), null);
+  const clean = cleanLayout(padded as never);
+  assert.deepEqual(Object.keys(clean).sort(), ["boxes", "firstPeriod", "periods", "teams", "templates", "version"]);
+  assert.deepEqual(Object.keys(clean.boxes.home!), ["x", "y", "w", "h"]);
+  assert.deepEqual(Object.keys(clean.templates.home![0]), ["label", "bitmap", "aspect"]);
 });

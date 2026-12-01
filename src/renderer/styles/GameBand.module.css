@@ -60,8 +60,12 @@
   pointer-events: none;
 }
 
-.addGameBtn {
+.scoreboardBtn {
   margin-left: auto;
+}
+
+.scoreboardBtn,
+.addGameBtn {
   height: 28px;
   display: inline-flex;
   align-items: center;
@@ -77,16 +81,27 @@
   transition: background-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
 }
 
+.experimental {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.scoreboardBtn:hover:not(:disabled),
 .addGameBtn:hover:not(:disabled) {
   background: var(--bg-quaternary);
   color: var(--text-primary);
 }
 
+.scoreboardBtn:disabled,
 .addGameBtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
+.scoreboardBtn:focus-visible,
 .addGameBtn:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: 2px;

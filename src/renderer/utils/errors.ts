@@ -59,3 +59,11 @@ export function withCause(message: string, error: unknown): string {
   const stem = message.replace(/[.\s]+$/, "");
   return `${stem}. ${cause}`;
 }
+
+/**
+ * `message`, with the cause appended only when it is worth reading: the app's
+ * own codes (ERROR_*) say nothing to a coach, an errno or a SQLite message does.
+ */
+export function explainError(message: string, error: unknown): string {
+  return errorCode(error) ? message : withCause(message, error);
+}

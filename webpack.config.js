@@ -11,6 +11,9 @@ module.exports = (env, argv) => {
     devtool: isDevelopment ? "source-map" : false,
     resolve: {
       extensions: [".tsx", ".ts", ".js"],
+      // Shared modules import each other as .ts so Node's tests can run them;
+      // ts-loader rewrites those to .js, which only exist as .ts here.
+      extensionAlias: { ".js": [".ts", ".js"] },
     },
     module: {
       rules: [

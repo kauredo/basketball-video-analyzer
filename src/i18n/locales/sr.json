@@ -454,6 +454,93 @@
     "library": {
       "searchPlaceholder": "Pretraži biblioteku"
     },
+    "scoreboard": {
+      "open": "Pročitaj rezultat",
+      "experimental": "Eksperimentalno",
+      "title": "Pročitaj rezultat",
+      "step": "Korak {{n}} od {{total}}",
+      "loading": "Učitavanje…",
+      "back": "Nazad",
+      "homeDefault": "Domaćin",
+      "awayDefault": "Gost",
+      "categoryDescription": "Napravila funkcija Pročitaj rezultat",
+      "note": "Iz rezultata: na satu za napad ostalo je {{seconds}} s.",
+      "cutDone": "Klipovi iz rezultata: {{n}}",
+      "fields": {
+        "home": "Poeni domaćina",
+        "away": "Poeni gosta",
+        "clock": "Sat utakmice",
+        "shot": "Sat za napad"
+      },
+      "boxes": {
+        "intro": "Izaberite polje, pa na slici prevucite okvir oko njega. Potrebna su samo dva rezultata. Okviri moraju da ostanu na mestu, pa ovo radi sa rezultatom utisnutim u video, a ne sa semaforom koji snima kamera u pokretu.",
+        "fieldGroup": "Polje za crtanje",
+        "optional": "opciono",
+        "frameLabel": "Slika iz videa. Prevucite da nacrtate okvir za {{field}}.",
+        "otherFrame": "Prikaži sliku 30 s kasnije",
+        "clear": "Ukloni okvir za {{field}}",
+        "fixedHint": "Ostavite malo prostora oko cifara.",
+        "homeTeam": "Ime domaće ekipe",
+        "awayTeam": "Ime gostujuće ekipe",
+        "periods": "Utakmica se igra u",
+        "quarters": "Četvrtinama",
+        "halves": "Poluvremenima",
+        "firstPeriod": "Prvi video počinje u",
+        "next": "Dalje: naučite cifre"
+      },
+      "teach": {
+        "intro": "Upišite svaki okvir tačno onako kako se vidi na ovoj slici, sa dvotačkom ili nulom na početku (6:55, 07). Ostavite okvir prazan ako ništa ne prikazuje. Aplikacija iz vaših odgovora uči cifre i pita za nove dok ne može da pročita svaku probnu sliku.",
+        "sampling": "Uzimanje slika iz videa…",
+        "cropLabel": "Rezultat na ovoj slici, sa vašim okvirima",
+        "mismatch": "Cifara u ovom okviru: {{n}}",
+        "conflict": "Ova {{typed}} izgleda kao {{known}} koju ste već naučili. Proverite šta ste uneli ili preskočite sliku.",
+        "allLearned": "Nema više ničeg novog za učenje.",
+        "progress": "Slike koje aplikacija može da pročita: {{learned}} od {{total}}",
+        "skip": "Preskoči sliku",
+        "nextFrame": "Sledeća slika",
+        "readNow": "Pročitaj videe"
+      },
+      "read": {
+        "intro": "Aplikacija čita rezultat dva puta u sekundi u svakom videu ovog projekta. Video od 25 minuta traje minut ili dva.",
+        "progress": "Video {{n}} od {{total}}: {{percent}}%",
+        "notStarted": "Još ništa nije pročitano.",
+        "start": "Pročitaj videe"
+      },
+      "review": {
+        "team": "Ekipa",
+        "perPossession": "{{team}}: {{value}} poena po napadu (napada: {{n}})",
+        "run": "{{team}}: serija {{points}}:0 od {{from}} {{clock}}",
+        "unread": "Nepročitani videi: {{n}}.",
+        "readThem": "Pročitaj ih",
+        "drafts": "Predloženi klipovi: {{n}}",
+        "includeFreeThrows": "Uključi slobodna bacanja",
+        "selectAll": "Izaberi sve",
+        "when": "Kada",
+        "value": "Šut",
+        "phase": "Napad",
+        "cutting": "Sečenje klipa {{done}} od {{total}}…",
+        "changeBoxes": "Promeni okvire",
+        "cut": "Iseci klipove ({{n}})"
+      },
+      "categories": {
+        "three": "3PT",
+        "freeThrows": "Slobodna bacanja",
+        "teamBasket": "Koš {{team}}",
+        "transition": "Tranzicija",
+        "halfCourt": "Postavljeni napad",
+        "lateClock": "Kraj napada",
+        "secondChance": "Druga prilika"
+      },
+      "errors": {
+        "load": "Nije moguće otvoriti ono što je ranije pročitano.",
+        "frame": "Nije moguće prikazati sliku iz ovog videa.",
+        "crops": "Nije moguće uzeti slike iz videa.",
+        "busy": "Već se čita drugi video. Sačekajte da se završi.",
+        "read": "Nije moguće pročitati video.",
+        "save": "Nije moguće sačuvati okvire i cifre.",
+        "cut": "Nije moguće iseći sve klipove."
+      }
+    },
     "projects": {
       "selectProject": "Izaberi projekat",
       "selectProjectTitle": "Izaberi projekat",

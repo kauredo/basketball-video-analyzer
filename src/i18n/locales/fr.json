@@ -449,6 +449,93 @@
     "library": {
       "searchPlaceholder": "Rechercher dans la bibliothèque"
     },
+    "scoreboard": {
+      "open": "Lire le tableau de score",
+      "experimental": "Expérimental",
+      "title": "Lire le tableau de score",
+      "step": "Étape {{n}} sur {{total}}",
+      "loading": "Chargement…",
+      "back": "Retour",
+      "homeDefault": "Domicile",
+      "awayDefault": "Extérieur",
+      "categoryDescription": "Créée par Lire le tableau de score",
+      "note": "D'après le score : il restait {{seconds}} s aux 24 secondes.",
+      "cutDone": "Clips coupés depuis le score : {{n}}",
+      "fields": {
+        "home": "Score domicile",
+        "away": "Score extérieur",
+        "clock": "Chrono du match",
+        "shot": "Chrono des tirs"
+      },
+      "boxes": {
+        "intro": "Choisissez un champ, puis tracez un cadre autour sur l'image. Seuls les deux scores sont nécessaires. Les cadres doivent rester fixes : cela fonctionne avec un score incrusté dans la vidéo, pas avec un tableau filmé par une caméra qui bouge.",
+        "fieldGroup": "Champ à tracer",
+        "optional": "facultatif",
+        "frameLabel": "Image de la vidéo. Faites glisser pour tracer le cadre de {{field}}.",
+        "otherFrame": "Montrer une image 30 s plus tard",
+        "clear": "Retirer le cadre de {{field}}",
+        "fixedHint": "Laissez un peu d'espace autour des chiffres.",
+        "homeTeam": "Nom de l'équipe à domicile",
+        "awayTeam": "Nom de l'équipe à l'extérieur",
+        "periods": "Match joué en",
+        "quarters": "Quart-temps",
+        "halves": "Mi-temps",
+        "firstPeriod": "La première vidéo commence en",
+        "next": "Suivant : apprendre les chiffres"
+      },
+      "teach": {
+        "intro": "Tapez chaque cadre tel qu'il apparaît sur cette image, avec les deux-points ou le zéro initial (6:55, 07). Laissez un cadre vide s'il n'affiche rien. L'application apprend les chiffres grâce à vos réponses et vous interroge sur les nouveaux jusqu'à savoir lire toutes les images d'exemple.",
+        "sampling": "Extraction d'images des vidéos…",
+        "cropLabel": "Le score sur cette image, avec vos cadres",
+        "mismatch": "Chiffres dans ce cadre : {{n}}",
+        "conflict": "Ce {{typed}} ressemble à un {{known}} déjà appris. Vérifiez ce que vous avez tapé ou passez l'image.",
+        "allLearned": "Plus rien de nouveau à apprendre.",
+        "progress": "Images que l'application sait lire : {{learned}} sur {{total}}",
+        "skip": "Passer l'image",
+        "nextFrame": "Image suivante",
+        "readNow": "Lire les vidéos"
+      },
+      "read": {
+        "intro": "L'application lit le score deux fois par seconde dans toutes les vidéos de ce projet. Une vidéo de 25 minutes prend une à deux minutes.",
+        "progress": "Vidéo {{n}} sur {{total}} : {{percent}} %",
+        "notStarted": "Rien n'a encore été lu.",
+        "start": "Lire les vidéos"
+      },
+      "review": {
+        "team": "Équipe",
+        "perPossession": "{{team}} : {{value}} points par possession ({{n}} possessions)",
+        "run": "{{team}} : série de {{points}}-0 à partir de {{from}} {{clock}}",
+        "unread": "Vidéos pas encore lues : {{n}}.",
+        "readThem": "Les lire",
+        "drafts": "Clips proposés : {{n}}",
+        "includeFreeThrows": "Inclure les lancers francs",
+        "selectAll": "Tout sélectionner",
+        "when": "Quand",
+        "value": "Tir",
+        "phase": "Possession",
+        "cutting": "Découpe du clip {{done}} sur {{total}}…",
+        "changeBoxes": "Modifier les cadres",
+        "cut": "Couper les clips ({{n}})"
+      },
+      "categories": {
+        "three": "3PT",
+        "freeThrows": "Lancers francs",
+        "teamBasket": "Panier {{team}}",
+        "transition": "Transition",
+        "halfCourt": "Attaque placée",
+        "lateClock": "Fin de possession",
+        "secondChance": "Deuxième chance"
+      },
+      "errors": {
+        "load": "Impossible d'ouvrir ce qui a été lu avant.",
+        "frame": "Impossible d'afficher une image de cette vidéo.",
+        "crops": "Impossible d'extraire des images des vidéos.",
+        "busy": "Une autre vidéo est en cours de lecture. Attendez qu'elle se termine.",
+        "read": "Impossible de lire la vidéo.",
+        "save": "Impossible d'enregistrer les cadres et les chiffres.",
+        "cut": "Impossible de couper tous les clips."
+      }
+    },
     "projects": {
       "selectProject": "Sélectionner un projet",
       "selectProjectTitle": "Sélectionner un projet",

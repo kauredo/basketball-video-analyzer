@@ -10,10 +10,11 @@ interface GameBandProps {
   disabled: boolean;
   onSwitch: (recording: ProjectVideo) => void;
   onAdd: () => void;
+  onReadScoreboard: () => void;
 }
 
 /** The band over the film: which game recording is open, and Add game. */
-export const GameBand: React.FC<GameBandProps> = ({ recordings, activeId, disabled, onSwitch, onAdd }) => {
+export const GameBand: React.FC<GameBandProps> = ({ recordings, activeId, disabled, onSwitch, onAdd, onReadScoreboard }) => {
   const { t } = useTranslation();
   return (
     <div className={styles.gameBand}>
@@ -31,6 +32,10 @@ export const GameBand: React.FC<GameBandProps> = ({ recordings, activeId, disabl
       >
         {recordings.map(video => <option key={video.id} value={video.id}>{video.video_name}</option>)}
       </SelectField>
+      <button type="button" className={styles.scoreboardBtn} onClick={onReadScoreboard} disabled={disabled}>
+        {t("app.scoreboard.open")}
+        <span className={styles.experimental}>{t("app.scoreboard.experimental")}</span>
+      </button>
       <button type="button" className={styles.addGameBtn} onClick={onAdd} disabled={disabled}>
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M12 5v14M5 12h14" />

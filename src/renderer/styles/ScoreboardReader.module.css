@@ -1,0 +1,557 @@
+@import "./variables.css";
+
+/* Pinned near the top so the title and buttons stay put as the steps change height. */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-overlay);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 6vh;
+  z-index: var(--z-modal);
+}
+
+.modal {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color-hover);
+  width: min(760px, 92vw);
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay {
+    animation: scrimIn var(--t-pop) var(--ease);
+  }
+
+  .modal {
+    animation: dialogIn var(--t-pop) var(--ease);
+  }
+
+  @keyframes scrimIn {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialogIn {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  min-height: 56px;
+  padding: 0 10px 0 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.header h3 {
+  margin: 0;
+  margin-right: auto;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: var(--font-weight-display);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  border: 1px solid currentColor;
+  padding: 1px 6px;
+}
+
+.stepCount {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.closeButton {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: var(--font-size-lg);
+  cursor: pointer;
+  border-radius: var(--radius-md);
+  width: var(--button-height);
+  height: var(--button-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.closeButton:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.closeButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.content {
+  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  overflow-y: auto;
+}
+
+.intro {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  max-width: 62ch;
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+}
+
+/* Boxes */
+
+.fieldPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+}
+
+.fieldChip {
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  background: transparent;
+  border: 1px solid var(--border-color-hover);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  transition: border-color var(--t-quick) var(--ease), color var(--t-quick) var(--ease);
+}
+
+.fieldChip:hover {
+  color: var(--text-primary);
+}
+
+.fieldChipActive {
+  border-color: var(--color-accent);
+  color: var(--text-primary);
+}
+
+.dot,
+.dotDone {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid var(--text-secondary);
+}
+
+.dotDone {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.optional {
+  color: var(--text-secondary);
+  opacity: 0.8;
+}
+
+.frame {
+  position: relative;
+  background: var(--bg-main);
+  aspect-ratio: 16 / 9;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.framePlaceholder {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.box {
+  position: absolute;
+  border: 1px solid var(--text-primary);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+}
+
+.box span {
+  position: absolute;
+  bottom: 100%;
+  left: -1px;
+  padding: 0 4px;
+  font-size: 11px;
+  line-height: 14px;
+  white-space: nowrap;
+  background: var(--bg-main);
+  color: var(--text-primary);
+}
+
+.boxActive {
+  border-color: var(--color-accent);
+}
+
+.boxActive span {
+  background: var(--color-accent);
+  color: var(--on-accent);
+}
+
+.frameTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.frameTools .hint {
+  margin-left: auto;
+}
+
+.linkButton {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-accent);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.linkButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--spacing-sm) var(--spacing-md);
+}
+
+.settings label,
+.typeField {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.settings input,
+.settings select,
+.typeField input {
+  height: 32px;
+  padding: 0 8px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color-hover);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+/* Teach */
+
+.crop {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  background: var(--bg-main);
+}
+
+.typeRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--spacing-sm) var(--spacing-md);
+}
+
+.typeField input {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--font-size-md);
+}
+
+.typeField input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.done {
+  margin: 0;
+  color: var(--color-success-ink);
+  font-size: var(--font-size-sm);
+}
+
+/* Read */
+
+.bar {
+  height: 6px;
+  background: var(--track);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transition: width var(--t-quick) var(--ease);
+}
+
+/* Review */
+
+.scoreline {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: var(--spacing-md);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+}
+
+.scoreline strong {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1;
+  font-weight: var(--font-weight-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash {
+  color: var(--text-secondary);
+  font-size: 28px;
+}
+
+.periodTable {
+  border-collapse: collapse;
+  align-self: center;
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.periodTable th,
+.periodTable td {
+  padding: 2px 12px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.periodTable tbody th {
+  text-align: left;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+.periodTable td {
+  font-family: var(--font-mono);
+  color: var(--text-primary);
+}
+
+.facts {
+  margin: 0;
+  padding-left: 1.2em;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-relaxed);
+}
+
+.draftHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  border-top: 1px solid var(--border-color);
+  padding-top: var(--spacing-md);
+}
+
+.draftHead h4 {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-primary);
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--text-primary);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+.checkbox input,
+.draftList input {
+  accent-color: var(--color-primary);
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+}
+
+.draftList {
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+}
+
+.draftList table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-xs);
+}
+
+.draftList th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-tertiary);
+  text-align: left;
+  font-weight: var(--font-weight-medium);
+  color: var(--text-secondary);
+}
+
+.draftList th,
+.draftList td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border-color);
+  color: var(--text-primary);
+}
+
+.draftList th:first-child,
+.draftList td:first-child {
+  width: 1rem;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-danger-ink);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+}
+
+.progressLabel {
+  margin: var(--spacing-xs) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  border-top: 1px solid var(--border-color);
+  padding-top: var(--spacing-md);
+}
+
+.cancelButton,
+.primaryButton {
+  height: var(--button-height);
+  padding: 0 var(--spacing-lg);
+  border-radius: var(--radius-md);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.leading {
+  margin-right: auto;
+}
+
+.cancelButton {
+  background: var(--bg-quaternary);
+  border: 1px solid var(--border-color-light);
+  color: var(--text-secondary);
+}
+
+.cancelButton:hover:not(:disabled) {
+  border-color: var(--border-color-hover);
+  color: var(--text-primary);
+}
+
+.primaryButton {
+  background: var(--color-primary);
+  border: 1px solid transparent;
+  color: var(--on-primary);
+}
+
+.primaryButton:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+}
+
+.cancelButton:disabled,
+.primaryButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.closeButton:focus-visible,
+.fieldChip:focus-visible,
+.linkButton:focus-visible,
+.settings input:focus-visible,
+.settings select:focus-visible,
+.typeField input:focus-visible,
+.checkbox input:focus-visible,
+.draftList input:focus-visible,
+.cancelButton:focus-visible,
+.primaryButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
+}

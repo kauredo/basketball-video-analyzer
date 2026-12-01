@@ -1,4 +1,5 @@
 import type { OpenSharedResult, ReviewSelections } from "../shared/shareReview";
+import type { FieldBoxes, ScoreboardCrop, ScoreboardData, ScoreboardLayout, StoredSample } from "../shared/scoreboardLayout";
 
 export interface Category {
   id?: number;
@@ -219,6 +220,18 @@ export interface ElectronAPI {
   convertProjectVideo: (videoPath: string) => Promise<string | null>;
   cancelConvert: () => Promise<void>;
   onConvertProgress: (callback: (data: { name: string; percent: number | null; seconds: number } | null) => void) => void;
+
+  // Read the scoreboard
+  getScoreboard: (projectId: number) => Promise<ScoreboardData>;
+  saveScoreboardLayout: (projectId: number, layout: ScoreboardLayout) => Promise<boolean>;
+  getScoreboardFrame: (projectId: number, projectVideoId: number, time: number) =>
+    Promise<{ dataUrl: string; width: number; height: number; time: number }>;
+  getScoreboardCrops: (projectId: number, boxes: FieldBoxes, count: number) => Promise<ScoreboardCrop[]>;
+  readScoreboard: (projectId: number, projectVideoId: number) =>
+    Promise<{ status: "done"; samples: StoredSample[] } | { status: "cancelled" }>;
+  cancelScoreboardRead: () => Promise<void>;
+  /** Returns a function that stops listening. */
+  onScoreboardProgress: (callback: (data: { projectVideoId: number; percent: number }) => void) => () => void;
 
   // Open shared project
   openSharedProject: () => Promise<OpenSharedResult | null>;

@@ -449,6 +449,93 @@
     "library": {
       "searchPlaceholder": "Kütüphanede ara"
     },
+    "scoreboard": {
+      "open": "Skor tabelasını oku",
+      "experimental": "Deneysel",
+      "title": "Skor tabelasını oku",
+      "step": "Adım {{n}} / {{total}}",
+      "loading": "Yükleniyor…",
+      "back": "Geri",
+      "homeDefault": "Ev sahibi",
+      "awayDefault": "Deplasman",
+      "categoryDescription": "Skor tabelasını oku tarafından oluşturuldu",
+      "note": "Skordan: hücum saatinde {{seconds}} sn kalmıştı.",
+      "cutDone": "Skordan kesilen klipler: {{n}}",
+      "fields": {
+        "home": "Ev sahibi skoru",
+        "away": "Deplasman skoru",
+        "clock": "Maç saati",
+        "shot": "Hücum saati"
+      },
+      "boxes": {
+        "intro": "Bir alan seçin, sonra görüntüde çevresine bir kutu çizin. Yalnızca iki skor gerekir. Kutular yerinde kalmalı; bu yüzden videoya gömülü bir skorla çalışır, hareketli bir kameranın çektiği tabela ile çalışmaz.",
+        "fieldGroup": "Çizilecek alan",
+        "optional": "isteğe bağlı",
+        "frameLabel": "Video karesi. {{field}} kutusunu çizmek için sürükleyin.",
+        "otherFrame": "30 sn sonraki kareyi göster",
+        "clear": "{{field}} kutusunu kaldır",
+        "fixedHint": "Rakamların çevresinde biraz boşluk bırakın.",
+        "homeTeam": "Ev sahibi takım adı",
+        "awayTeam": "Deplasman takımı adı",
+        "periods": "Maç şöyle oynanır:",
+        "quarters": "Çeyrekler",
+        "halves": "Devreler",
+        "firstPeriod": "İlk video şununla başlar:",
+        "next": "Sonraki: rakamları öğret"
+      },
+      "teach": {
+        "intro": "Her kutuyu bu karede göründüğü gibi, iki nokta ya da baştaki sıfırla yazın (6:55, 07). Hiçbir şey göstermeyen kutuyu boş bırakın. Uygulama rakamları cevaplarınızdan öğrenir ve her örnek kareyi okuyabilene kadar yenilerini sorar.",
+        "sampling": "Videolardan kareler alınıyor…",
+        "cropLabel": "Bu karedeki skor, kutularınızla",
+        "mismatch": "Bu kutudaki rakam sayısı: {{n}}",
+        "conflict": "Bu {{typed}}, daha önce öğrettiğiniz bir {{known}} gibi görünüyor. Yazdığınızı kontrol edin veya kareyi atlayın.",
+        "allLearned": "Öğretilecek yeni bir şey kalmadı.",
+        "progress": "Uygulamanın okuyabildiği kareler: {{learned}} / {{total}}",
+        "skip": "Kareyi atla",
+        "nextFrame": "Sonraki kare",
+        "readNow": "Videoları oku"
+      },
+      "read": {
+        "intro": "Uygulama bu projedeki her videoda skoru saniyede iki kez okur. 25 dakikalık bir video bir iki dakika sürer.",
+        "progress": "Video {{n}} / {{total}}: %{{percent}}",
+        "notStarted": "Henüz hiçbir şey okunmadı.",
+        "start": "Videoları oku"
+      },
+      "review": {
+        "team": "Takım",
+        "perPossession": "{{team}}: hücum başına {{value}} sayı ({{n}} hücum)",
+        "run": "{{team}}: {{from}} {{clock}} itibarıyla {{points}}-0 seri",
+        "unread": "Henüz okunmayan videolar: {{n}}.",
+        "readThem": "Şimdi oku",
+        "drafts": "Önerilen klipler: {{n}}",
+        "includeFreeThrows": "Serbest atışları dahil et",
+        "selectAll": "Tümünü seç",
+        "when": "Ne zaman",
+        "value": "Atış",
+        "phase": "Hücum",
+        "cutting": "Klip kesiliyor: {{done}} / {{total}}…",
+        "changeBoxes": "Kutuları değiştir",
+        "cut": "Klipleri kes ({{n}})"
+      },
+      "categories": {
+        "three": "3PT",
+        "freeThrows": "Serbest atışlar",
+        "teamBasket": "{{team}} sayısı",
+        "transition": "Geçiş hücumu",
+        "halfCourt": "Set hücumu",
+        "lateClock": "Hücum sonu",
+        "secondChance": "İkinci şans"
+      },
+      "errors": {
+        "load": "Daha önce okunanlar açılamadı.",
+        "frame": "Bu videonun bir karesi gösterilemedi.",
+        "crops": "Videolardan kare alınamadı.",
+        "busy": "Başka bir video okunuyor. Bitmesini bekleyin.",
+        "read": "Video okunamadı.",
+        "save": "Kutular ve rakamlar kaydedilemedi.",
+        "cut": "Tüm klipler kesilemedi."
+      }
+    },
     "projects": {
       "selectProject": "Proje Seç",
       "selectProjectTitle": "Proje seç",
