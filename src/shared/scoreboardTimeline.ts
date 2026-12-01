@@ -145,13 +145,22 @@ export function buildTimeline(samples: Sample[], options: { firstPeriod: number 
   const hasClock = rows.some(r => r.clock !== null);
   const hasShot = rows.some(r => r.shot !== null);
 
-  // Shot-clock rises: the new value holds on the next sample.
+  // Shot-clock rises: the new value holds on the next reading. A digit the
+  // coach never taught leaves a sample unread (23 right after a reset to 24),
+  // so look up to 1.5 s either side.
+  const nearShot = (i: number, step: number): number | null => {
+    for (let j = i + step, n = 0; n < 3 && j >= 0 && j < rows.length && rows[j].video === rows[i].video; j += step, n++) {
+      if (rows[j].shot !== null) return rows[j].shot;
+    }
+    return null;
+  };
   const rises: { i: number; value: number }[] = [];
   for (let i = 1; i < rows.length; i++) {
-    if (rows[i].video !== rows[i - 1].video) continue;
-    const s0 = rows[i - 1].shot, s1 = rows[i].shot;
-    const next = i + 1 < rows.length && rows[i + 1].video === rows[i].video ? rows[i + 1].shot : s1;
-    if (s0 !== null && s1 !== null && next !== null && s1 - s0 >= 3 && Math.abs(next - s1) <= 1) rises.push({ i, value: s1 });
+    const s1 = rows[i].shot;
+    if (s1 === null || rows[i - 1].shot === s1) continue;
+    const s0 = nearShot(i, -1);
+    const next = i + 1 < rows.length && rows[i + 1].video === rows[i].video ? nearShot(i, 1) : s1;
+    if (s0 !== null && next !== null && s1 - s0 >= 3 && next <= s1 && s1 - next <= 2) rises.push({ i, value: s1 });
   }
   const full = mode(rises.map(r => r.value).filter(v => v >= 20)) ?? 24;
   const resets: Reset[] = [];

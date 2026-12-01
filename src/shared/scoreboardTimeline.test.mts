@@ -227,3 +227,15 @@ test("a three the table corrects to a two is a two", () => {
   assert.deepEqual(timeline.plays.map(p => [p.t, p.kind]), [[20, "2PT"]]);
   assert.deepEqual(timeline.final, { home: 0, away: 12 });
 });
+
+test("a shot clock digit left untaught doesn't hide the resets", () => {
+  // On the second game 23 read as nothing (no 3 taught), and so did the frame
+  // the shot clock changed in: 12, nothing, 24, 24, nothing, nothing, 22.
+  const samples = synth([
+    { secs: 10, home: 0 }, { secs: 12, home: 2, shot: 24 }, { secs: 12, away: 2, shot: 24 }, { secs: 12, home: 4, shot: 24 }, { secs: 5 },
+  ]);
+  const counted = buildTimeline(samples, { firstPeriod: 1 }).possessions;
+  const blind = samples.map((s, i) => (s.shot === 23 || (i > 0 && s.shot === 24 && samples[i - 1].shot! < 24) ? { ...s, shot: null } : s));
+  assert.deepEqual(buildTimeline(blind, { firstPeriod: 1 }).possessions, counted);
+  assert.ok(counted && counted.home + counted.away >= 3);
+});
