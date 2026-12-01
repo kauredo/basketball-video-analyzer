@@ -472,6 +472,7 @@
         "optional": "facoltativo",
         "frameLabel": "Immagine del video. Trascina per disegnare il riquadro di {{field}}.",
         "otherFrame": "Mostra un'immagine 30 s dopo",
+        "zoom": "Zoom",
         "clear": "Togli il riquadro di {{field}}",
         "fixedHint": "Lascia un po' di spazio intorno alle cifre.",
         "homeTeam": "Nome della squadra di casa",

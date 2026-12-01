@@ -472,6 +472,7 @@
         "optional": "optional",
         "frameLabel": "Videobild. Ziehen, um den Rahmen für {{field}} zu zeichnen.",
         "otherFrame": "Ein Bild 30 s später zeigen",
+        "zoom": "Zoom",
         "clear": "Rahmen für {{field}} entfernen",
         "fixedHint": "Lass etwas Platz um die Ziffern.",
         "homeTeam": "Name des Heimteams",

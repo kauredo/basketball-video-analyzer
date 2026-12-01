@@ -478,6 +478,7 @@
         "optional": "opciono",
         "frameLabel": "Slika iz videa. Prevucite da nacrtate okvir za {{field}}.",
         "otherFrame": "Prikaži sliku 30 s kasnije",
+        "zoom": "Uvećanje",
         "clear": "Ukloni okvir za {{field}}",
         "fixedHint": "Ostavite malo prostora oko cifara.",
         "homeTeam": "Ime domaće ekipe",

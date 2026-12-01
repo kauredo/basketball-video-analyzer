@@ -472,6 +472,7 @@
         "optional": "opcional",
         "frameLabel": "Imagen del vídeo. Arrastra para dibujar el recuadro de {{field}}.",
         "otherFrame": "Mostrar una imagen 30 s después",
+        "zoom": "Zoom",
         "clear": "Quitar el recuadro de {{field}}",
         "fixedHint": "Deja un poco de espacio alrededor de los números.",
         "homeTeam": "Nombre del equipo local",

@@ -182,6 +182,16 @@
   opacity: 0.8;
 }
 
+.frameViewport {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--bg-main);
+}
+
+.frameViewport[data-zoomed="true"] {
+  overflow: auto;
+}
+
 .frame {
   position: relative;
   background: var(--bg-main);
@@ -240,6 +250,24 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-md);
+}
+
+.zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.zoom span {
+  margin-right: 2px;
+}
+
+.zoom .fieldChip {
+  height: 26px;
+  padding: 0 8px;
+  font-variant-numeric: tabular-nums;
 }
 
 .frameTools .hint {
