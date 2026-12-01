@@ -25,7 +25,9 @@ fi
 fetch() {
   local filename="${1##*/}"
   if [[ ! -f "$sources/$filename" ]]; then
-    curl --fail --location --retry 3 "$1" -o "$sources/$filename.part"
+    # GitHub's release CDN sometimes answers a burst of runners with HTTP 618,
+    # which plain --retry does not treat as retryable.
+    curl --fail --location --retry 3 --retry-all-errors --retry-delay 10 "$1" -o "$sources/$filename.part"
     mv "$sources/$filename.part" "$sources/$filename"
   fi
   (cd "$sources" && printf '%s  %s\n' "$2" "$filename" | "${checksum[@]}" -c -)
@@ -39,8 +41,7 @@ fetch "https://code.videolan.org/videolan/x264/-/archive/${x264#x264-}/$x264.tar
 # release asset on GitHub is the same tarball.
 fetch "https://github.com/madler/zlib/releases/download/v${zlib#zlib-}/$zlib.tar.gz" \
   02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
-# downloads.videolan.org refuses CI runners (HTTP 618). The GitLab archive of
-# the tag has the same tree as the release tarball.
+# The GitLab archive of the tag has the same tree as the release tarball.
 fetch "https://code.videolan.org/videolan/dav1d/-/archive/${dav1d#dav1d-}/$dav1d.tar.gz" \
   76ad07ab121d68407b64a6f50f540c90ca0b066d178bdc9adbea14acf4ce25a9
 
