@@ -39,8 +39,10 @@ fetch "https://code.videolan.org/videolan/x264/-/archive/${x264#x264-}/$x264.tar
 # release asset on GitHub is the same tarball.
 fetch "https://github.com/madler/zlib/releases/download/v${zlib#zlib-}/$zlib.tar.gz" \
   02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
-fetch "https://downloads.videolan.org/pub/videolan/dav1d/${dav1d#dav1d-}/$dav1d.tar.xz" \
-  ca96b1d0ba3f01f55de7231d775892b64994ba061aaeeaaa4f662a390b3abf9e
+# downloads.videolan.org refuses CI runners (HTTP 618). The GitLab archive of
+# the tag has the same tree as the release tarball.
+fetch "https://code.videolan.org/videolan/dav1d/-/archive/${dav1d#dav1d-}/$dav1d.tar.gz" \
+  76ad07ab121d68407b64a6f50f540c90ca0b066d178bdc9adbea14acf4ce25a9
 
 jobs="$(getconf _NPROCESSORS_ONLN)"
 prefix="$work/deps"
@@ -101,5 +103,5 @@ make -j "$jobs"
 /bin/cp -f "$work/$zlib/LICENSE" "$output/zlib-LICENSE"
 /bin/cp -f "$work/$dav1d/COPYING" "$output/dav1d-COPYING"
 /bin/cp -f LICENSE.md "$output/FFmpeg-LICENSE.md"
-tar -czf "$output/ffmpeg-source.tar.gz" -C "$sources" "$ffmpeg.tar.xz" "$x264.tar.gz" "$zlib.tar.gz" "$dav1d.tar.xz" \
+tar -czf "$output/ffmpeg-source.tar.gz" -C "$sources" "$ffmpeg.tar.xz" "$x264.tar.gz" "$zlib.tar.gz" "$dav1d.tar.gz" \
   -C "$(dirname "$script")" build-ffmpeg.sh -C "$output" FFmpeg-COPYING x264-COPYING zlib-LICENSE dav1d-COPYING FFmpeg-LICENSE.md
