@@ -9,6 +9,9 @@ export interface ProbedVideo {
   video: string | null;
   /** Codec of the first audio stream. */
   audio: string | null;
+  /** Size of the first video stream as the player shows it, after any rotation. */
+  width: number | null;
+  height: number | null;
 }
 
 export type PlayablePlan =
@@ -31,6 +34,15 @@ export const parseProbe = (stderr: string): ProbedVideo => {
     const line = streams.find(s => s.includes(`: ${type}: `) && !s.includes("(attached pic)"));
     return line ? new RegExp(`: ${type}: ([\\w-]+)`).exec(line)?.[1] ?? null : null;
   };
+  const lines = stderr.split("\n");
+  const videoLine = lines.findIndex(l => /^\s*Stream #0:/.test(l) && l.includes(": Video: ") && !l.includes("(attached pic)"));
+  const size = videoLine >= 0 ? /, (\d{2,5})x(\d{2,5})[\s,\[]/.exec(lines[videoLine] + " ") : null;
+  // A phone video stored on its side carries a display matrix in its side data.
+  const sideData = videoLine >= 0 ? lines.slice(videoLine + 1).findIndex(l => /^\s*Stream #/.test(l)) : -1;
+  const own = videoLine >= 0 ? lines.slice(videoLine + 1, sideData >= 0 ? videoLine + 1 + sideData : undefined) : [];
+  const rotation = own.map(l => /rotation of (-?[\d.]+) degrees/.exec(l)).find(Boolean);
+  const quarterTurn = rotation ? Math.round(Math.abs(Number(rotation[1])) / 90) % 2 === 1 : false;
+  const [w, h] = size ? [Number(size[1]), Number(size[2])] : [null, null];
   return {
     container: input?.[1].replace(/,$/, "") ?? "",
     durationSeconds: duration
@@ -38,6 +50,8 @@ export const parseProbe = (stderr: string): ProbedVideo => {
       : null,
     video: codec("Video"),
     audio: codec("Audio"),
+    width: quarterTurn ? h : w,
+    height: quarterTurn ? w : h,
   };
 };
 

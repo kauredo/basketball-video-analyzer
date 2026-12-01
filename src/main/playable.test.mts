@@ -16,8 +16,23 @@ const AAC = "Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 128 kb
 
 test("parses container, duration and the first video and audio codecs", () => {
   assert.deepEqual(probe("mpegts", H264, "Audio: ac3 (AC-3 / 0x332D4341), 48000 Hz"), {
-    container: "mpegts", durationSeconds: 5525.5, video: "h264", audio: "ac3",
+    container: "mpegts", durationSeconds: 5525.5, video: "h264", audio: "ac3", width: 1920, height: 1080,
   });
+});
+
+test("the frame size is the one the player shows", () => {
+  const sar = probe(MP4, "Video: h264 (High) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1280x720 [SAR 1:1 DAR 16:9], 30 fps");
+  assert.deepEqual([sar.width, sar.height], [1280, 720]);
+  const phone = parseProbe([
+    `Input #0, ${MP4}, from 'phone':`,
+    "  Duration: 00:01:00.00, start: 0.000000, bitrate: 975 kb/s",
+    `  Stream #0:0[0x1](und): ${H264}`,
+    "      Side data:",
+    "        displaymatrix: rotation of -90.00 degrees",
+    `  Stream #0:1[0x2](und): ${AAC}`,
+  ].join("\n"));
+  assert.deepEqual([phone.width, phone.height], [1080, 1920]);
+  assert.deepEqual([probe(MP4, AAC).width, probe(MP4, AAC).height], [null, null]);
 });
 
 test("cover art is not the video stream", () => {
