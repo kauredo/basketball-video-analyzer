@@ -249,3 +249,22 @@ test("a blank box with only compression noise in it has no glyphs", () => {
   assert.deepEqual(segmentField(img, whole(img)), []);
   assert.deepEqual(labelGlyphs(segmentField(img, whole(img)), ""), []);
 });
+
+test("a clock digit only the other clock was taught is read from that clock's", () => {
+  // The second game's teaching frames never showed a 3 or a 5 on the shot clock;
+  // its game clock, in the same font, had both. Without them the shot clock read
+  // a missing digit as the nearest one it knew, or not at all.
+  const templates = learn();
+  let right = 0, total = 0;
+  meta.frames.forEach((frame, i) => {
+    if (frame.role !== "test") return;
+    for (const digit of new Set(shown("shot", frame.shot))) {
+      const without = { ...templates, shot: templates.shot.filter(t => t.label !== digit) };
+      if (!without.clock.some(t => t.label === digit)) continue;
+      const img = fieldImage(i, "shot");
+      total++;
+      if (readFrame(img, { shot: whole(img) }, without).shot === parseShot(frame.shot)) right++;
+    }
+  });
+  assert.ok(total >= 10 && right / total >= 0.9, `${right}/${total}`);
+});

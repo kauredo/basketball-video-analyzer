@@ -395,9 +395,16 @@ export interface FrameReading { home: number | null; away: number | null; clock:
 export function readFrame(
   img: GrayImage, boxes: Partial<Record<FieldKey, Box>>, templates: Partial<Record<FieldKey, Template[]>>,
 ): FrameReading {
+  // Bugs draw both clocks in one font, and teaching can miss a digit on one of
+  // them, so a digit a clock was never taught comes from the other clock.
+  const other: Partial<Record<FieldKey, FieldKey>> = { clock: "shot", shot: "clock" };
   const read = (field: FieldKey) => {
     const box = boxes[field];
-    return box ? readField(img, box, templates[field] ?? []) : null;
+    if (!box) return null;
+    const own = templates[field] ?? [];
+    const twin = other[field];
+    const borrowed = twin ? (templates[twin] ?? []).filter(t => !own.some(o => o.label === t.label)) : [];
+    return readField(img, box, [...own, ...borrowed]);
   };
   return { home: parseScore(read("home")), away: parseScore(read("away")), clock: parseClock(read("clock")), shot: parseShot(read("shot")) };
 }
