@@ -144,9 +144,9 @@ const ffmpegSection = app => {
   const platform = `${process.platform}-${process.arch}`;
   const source = `${SOURCE}/releases/download/v${app.version}/ffmpeg-source-${platform}.tar.gz`;
 
-  return section("FFmpeg, x264 and zlib", `
+  return section("FFmpeg, x264, dav1d and zlib", `
 The app runs FFmpeg as a separate program to cut and convert video. FFmpeg
-includes statically linked x264 and zlib and is licensed under the GNU General Public
+includes statically linked x264, dav1d and zlib and is licensed under the GNU General Public
 License, version 3 or later. The release build recipe is scripts/build-ffmpeg.sh
 in the app's source repository.
 
@@ -157,7 +157,7 @@ in the app's source repository.
 Corresponding Source for FFmpeg and its bundled libraries,
 including the build script: ${source}
 
-${["FFmpeg-LICENSE.md", "FFmpeg-COPYING", "x264-COPYING", "zlib-LICENSE"]
+${["FFmpeg-LICENSE.md", "FFmpeg-COPYING", "x264-COPYING", "dav1d-COPYING", "zlib-LICENSE"]
   .map(file => readFileSync(join(dir, file), "utf8").trim()).join("\n\n")}
 `);
 };
