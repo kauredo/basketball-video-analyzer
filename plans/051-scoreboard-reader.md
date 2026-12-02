@@ -435,6 +435,24 @@ same stack:
 - [#137](https://github.com/kauredo/basketball-video-analyzer/pull/137): each
   draft in the review list can be watched before it is cut.
 
-Left open: reading on the main thread (a whole game read in 42 s with the
-window responsive), and second chances from putbacks, which the shot clock
-alone can't show.
+All six merged on 2026-12-01 and shipped in 1.19.0.
+
+## The two follow-ups, checked on 2026-12-02 and not built
+
+**Reading off the main thread.** Measured in the packaged app on the CDC
+game: five videos, 10,775 samples, a cheap IPC call every 50 ms during the
+read. 1.19.0, matching on main: 42.6 s, IPC wait p95 1 ms, max 10 ms. A
+`worker_threads` build: 41.9 s, p95 1 ms, max 2 ms, and the same samples.
+ffmpeg decoding sets the pace, and matching runs between stdout chunks in
+slices too short to hold anything up. The worker build is on the local branch
+`perf/scoreboard-worker` (it loads from `app.asar` fine). Revisit only if a
+slow machine shows main blocked during a read.
+
+**Second chances from putbacks.** The bug can't show them. Of the six
+putbacks and offensive-rebound scores the video review found in the CDC game
+(`fg-reviewed.json` ids 4, 6, 14, 40, 42, 45), only id 14 has a shot-clock
+reset before it, and the reader tags that one Second chance. The other five
+came with more than 14 s on the shot clock, and FIBA resets it to 14 only
+when it is lower, so the clock runs straight through the rebound (id 4: 22,
+21, 20 down to 17 at the basket). Telling those apart takes the video, which
+`docs/auto-tagging-research.md` already ruled out for the app.
