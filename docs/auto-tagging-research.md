@@ -1,8 +1,8 @@
 # Auto-tagging game film: what worked on a real game
 
-Research from 1 December 2026, on the CDC/AAUBI vs CN Natação game (5 videos, one per quarter, 90 minutes, 1080p from a phone in the stands). The goal was to find plays and patterns automatically, then check which parts the app could do itself, offline, on all three platforms.
+Research from 1 December 2026, on one real club game (5 videos, one per quarter, 90 minutes, 1080p from a phone in the stands). The goal was to find plays and patterns automatically, then check which parts the app could do itself, offline, on all three platforms.
 
-The scripts are in `~/Movies/Basketball/CDC-AAUBI vs CN Natacao 2026-11-29/analysis/scripts/`, and the results are in the `report.md` next to them.
+The scripts and a `report.md` with the results are kept outside the repo, next to the game's videos.
 
 ## What was tried
 

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 import { type Sample, buildTimeline, draftClips, periodLabel, quarterValue } from "./scoreboardTimeline.ts";
 
-// The whole of CDC/AAUBI 73-70 CN Natação (29 Nov 2026, five videos) as Apple
+// The whole of a real club game that ended 73-70 (five videos) as Apple
 // Vision read its score bug, and the 43 field goals confirmed on the video.
 const dir = new URL("./fixtures/scoreboard/", import.meta.url);
 const num = (s: string) => (s === "" ? null : Number(s));

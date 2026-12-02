@@ -7,12 +7,12 @@ const play: Play = {
   video: 0, t: 100, team: "home", pts: 3, kind: "3PT", period: 3, clock: 415, shotLeft: 2,
   phase: "late clock", home: 40, away: 38,
 };
-const teams = { home: "CDC/AAUBI", away: "CN Natação" };
+const teams = { home: "Lions", away: "Eagles" };
 
 test("a draft's title names the period, game clock, team and value", () => {
-  assert.equal(draftTitle(play, "quarters", teams), "Q3 6:55 CDC/AAUBI 3PT");
-  assert.equal(draftTitle({ ...play, period: 2 }, "halves", teams), "H2 6:55 CDC/AAUBI 3PT");
-  assert.equal(draftTitle({ ...play, period: null, clock: null, team: "away", kind: "FT" }, "quarters", teams), "CN Natação FT");
+  assert.equal(draftTitle(play, "quarters", teams), "Q3 6:55 Lions 3PT");
+  assert.equal(draftTitle({ ...play, period: 2 }, "halves", teams), "H2 6:55 Lions 3PT");
+  assert.equal(draftTitle({ ...play, period: null, clock: null, team: "away", kind: "FT" }, "quarters", teams), "Eagles FT");
 });
 
 test("tags: the team, then how the possession went, then 3PT", () => {
@@ -43,12 +43,12 @@ test("new categories take the colours the project doesn't use yet", () => {
 
 test("existing top-level categories are reused; the rest are created once each", () => {
   const plan = categoryPlan(
-    ["CDC/AAUBI basket", "Transition", " transition ", "3PT"],
+    ["Lions basket", "Transition", " transition ", "3PT"],
     [{ id: 1, name: "Transition", color: "#A" }, { id: 2, name: "3PT", color: "#B", parent_id: 9 }],
     ["#A", "#C", "#D"],
   );
   assert.deepEqual([...plan.existing], [["transition", 1]]);
-  assert.deepEqual(plan.create, [{ name: "CDC/AAUBI basket", color: "#C" }, { name: "3PT", color: "#D" }]);
+  assert.deepEqual(plan.create, [{ name: "Lions basket", color: "#C" }, { name: "3PT", color: "#D" }]);
 });
 
 test("no swatches, no colours; no layout, no game", () => {

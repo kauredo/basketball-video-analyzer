@@ -45,7 +45,7 @@ test("new team names keep the readings; new boxes or digits drop them", () => {
   const db = setup();
   saveScoreboardLayout(db, 1, layout);
   saveScoreboardReading(db, 1, [[0, 0, 0, 600, 24]]);
-  saveScoreboardLayout(db, 1, { ...layout, teams: { home: "CDC/AAUBI", away: "CN Natação" } });
+  saveScoreboardLayout(db, 1, { ...layout, teams: { home: "Lions", away: "Eagles" } });
   assert.equal(Object.keys(getScoreboardReadings(db, 1)).length, 1);
   saveScoreboardLayout(db, 1, { ...layout, boxes: { ...layout.boxes, shot: { x: 0.5, y: 0.9, w: 0.04, h: 0.05 } } });
   assert.equal(Object.keys(getScoreboardReadings(db, 1)).length, 0);
