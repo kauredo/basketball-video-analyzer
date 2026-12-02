@@ -14,7 +14,7 @@ export const draftTags = (play: Play): DraftTag[] => {
   return tags;
 };
 
-/** "Q3 6:55 CDC/AAUBI 3PT", without the clock when the bug has none. */
+/** "Q3 6:55 Lions 3PT", without the clock when the bug has none. */
 export const draftTitle = (play: Play, periods: Periods, teams: Record<Team, string>): string =>
   [
     play.period !== null ? periodLabel(play.period, periods) : null,

@@ -26,8 +26,7 @@
 ## Why this matters
 
 Many club streams burn a score bug into the video: both scores, the game
-clock, often the shot clock. A prototype on a real game (CDC/AAUBI 73-70 CN
-Natação, 29 Nov 2026, five videos) read the bug on all 10,775 half-second
+clock, often the shot clock. A prototype on a real club game (five videos, 73-70) read the bug on all 10,775 half-second
 samples, matched every quarter score, and turned the readings into every
 basket with its value, team, quarter, game clock and how the possession went.
 The prototype used Apple Vision and Python, which the app can't ship. This plan
@@ -168,7 +167,7 @@ renderer already holds in `recordings`. A draft maps back to
 ## Fixtures
 
 Made once from the prototype's files, which live outside the repo at
-`~/Movies/Basketball/CDC-AAUBI vs CN Natacao 2026-11-29/analysis/data/` and the
+`<game folder>/analysis/data/` and the
 crops at `<session scratchpad>/analysis/bugs/<01..05>/NNNNN.png` (820x110 PNGs
 of `crop=820:110:550:970` at 2 fps, frame N is at t = (N-1)/2 s; the full path
 and the regeneration command are under Executor decisions). Commit the
@@ -346,7 +345,7 @@ title when marking in during the third quarter of the real game.
 - **Draft clips.** `start = max(0, t - 9)`, `end = min(duration, t + 1.5)`,
   with `draftClips` taking the video durations. Title
   `"<period label> <game clock> <team> <2PT|3PT|FT>"`, for example
-  `Q3 6:55 CDC/AAUBI 3PT`, without the clock part when there is none.
+  `Q3 6:55 Lions 3PT`, without the clock part when there is none.
   Categories: team basket on every play, then the phase, then 3PT for threes;
   free throws get team basket and Free throws.
 - **Category names** come from i18n at creation time and match an existing
@@ -386,11 +385,11 @@ title when marking in during the third quarter of the real game.
   `src/renderer/utils/clipTitle.ts`, with its test.
 - **Fixtures.** 44 frames where Vision read all four fields: the 4 teaching
   frames are chosen greedily to cover the most digits per field, and 40 are
-  spread evenly over the five videos. Team mapping: CDC/AAUBI is home (left
-  of the bug), CN Natação is away. The crops live at
+  spread evenly over the five videos. Team mapping: the team on the left of
+  the bug is home. The crops live at
   `/private/tmp/claude-501/-Users-kauredo-code-personal-basketball-video-analyzer/3ee8731c-6dcf-49dd-a05c-737547c7a328/scratchpad/analysis/bugs/`;
   if that is gone, regenerate them from the five videos in
-  `~/Movies/Basketball/CDC-AAUBI vs CN Natacao 2026-11-29/` with
+  `<game folder>/` with
   `ffmpeg -i <video> -vf fps=2,crop=820:110:550:970 <dir>/%05d.png`.
 
 ## Scope
@@ -435,6 +434,24 @@ same stack:
 - [#137](https://github.com/kauredo/basketball-video-analyzer/pull/137): each
   draft in the review list can be watched before it is cut.
 
-Left open: reading on the main thread (a whole game read in 42 s with the
-window responsive), and second chances from putbacks, which the shot clock
-alone can't show.
+All six merged on 2026-12-01 and shipped in 1.19.0.
+
+## The two follow-ups, checked on 2026-12-02 and not built
+
+**Reading off the main thread.** Measured in the packaged app on the real
+game: five videos, 10,775 samples, a cheap IPC call every 50 ms during the
+read. 1.19.0, matching on main: 42.6 s, IPC wait p95 1 ms, max 10 ms. A
+`worker_threads` build: 41.9 s, p95 1 ms, max 2 ms, and the same samples.
+ffmpeg decoding sets the pace, and matching runs between stdout chunks in
+slices too short to hold anything up. The worker build is on the local branch
+`perf/scoreboard-worker` (it loads from `app.asar` fine). Revisit only if a
+slow machine shows main blocked during a read.
+
+**Second chances from putbacks.** The bug can't show them. Of the six
+putbacks and offensive-rebound scores the video review found in the real game
+(`fg-reviewed.json` ids 4, 6, 14, 40, 42, 45), only id 14 has a shot-clock
+reset before it, and the reader tags that one Second chance. The other five
+came with more than 14 s on the shot clock, and FIBA resets it to 14 only
+when it is lower, so the clock runs straight through the rebound (id 4: 22,
+21, 20 down to 17 at the basket). Telling those apart takes the video, which
+`docs/auto-tagging-research.md` already ruled out for the app.

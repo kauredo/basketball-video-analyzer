@@ -141,6 +141,15 @@ Perfect for building "Opponent Scouting" projects with reusable category presets
 - **Stats Dashboard**: Clip counts and durations broken down by category, player, and quarter
 - **Court Map**: Each located clip is a dot on the court. Click a dot to play that clip inside Stats, looped at 0.5x or 1x, step to the previous or next clip in the same category, or open it in the main video
 
+### 🏀 Read the Scoreboard (experimental)
+
+- **A draft clip for every basket**: If the stream burns a score graphic into the video, the **Read the scoreboard** button above the video reads it twice a second and lists every basket with its quarter, game clock, team, and 2PT, 3PT or free throw. Watch any draft, untick the ones you don't want, and cut the rest in one go
+- **Any score graphic**: Draw a box around each score, and around the game clock and shot clock if you want them. Then type what a few frames show, and the app learns that graphic's digits. It handles quarters or halves, and any shot-clock length
+- **Possession tags**: With a shot clock, each basket is tagged Transition, Half court, Late clock or Second chance (after a partial shot-clock reset), with points per possession and scoring runs
+- **Hand-cut clips too**: Once a game is read, clips you mark yourself get the game clock filled in, and the quarter too when the game is played in quarters
+- **Fixed boxes only**: the boxes stay where you draw them, so a scoreboard filmed by a moving camera won't work
+- **On your computer**: the reading and the cutting run locally, like the rest of the app
+
 ### 🪟 Workspace Layout
 
 - **Layout Presets**: Tag, Study, and Scout in the header set the panel sizes and clip list width in one click. After you resize by hand the preset shows a dot, and clicking it again restores its sizes

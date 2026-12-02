@@ -21,7 +21,7 @@ import {
   unknownGlyphs,
 } from "./scoreboardGlyphs.ts";
 
-// 48 frames of a real bug (CDC/AAUBI vs CN Natação, 29 Nov 2026), each stored
+// 48 frames of a real bug (a real club game), each stored
 // as its four field crops, with the values Apple Vision read from them.
 const dir = new URL("./fixtures/scoreboard/", import.meta.url);
 const meta = JSON.parse(readFileSync(new URL("bug-frames.json", dir), "utf8")) as {
