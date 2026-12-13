@@ -94,7 +94,7 @@ interface ClipLibraryProps {
 /** Allow room for both clip actions and the table's fixed-width fields. */
 const TABLE_MIN_PANEL_WIDTH = 822;
 
-export const ClipLibrary: React.FC<ClipLibraryProps> = ({
+export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
   onRefresh,
   currentProject,
   onClipsChanged,
@@ -1029,4 +1029,4 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = ({
       )}
     </div>
   );
-};
+});

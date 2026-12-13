@@ -47,7 +47,8 @@ const WIDTH_CLASS: Record<ListWidth, string> = {
 interface TimelineProps {
   clips: Clip[];
   categories: Category[];
-  currentTime: number;
+  getTime: () => number;
+  subscribeTime: (listener: (time: number) => void) => () => void;
   videoDuration: number;
   markInTime: number | null;
   markOutTime: number | null;
@@ -57,10 +58,11 @@ interface TimelineProps {
   onListWidthChange: (width: ListWidth) => void;
 }
 
-export const Timeline: React.FC<TimelineProps> = ({
+export const Timeline: React.FC<TimelineProps> = React.memo(({
   clips,
   categories,
-  currentTime,
+  getTime,
+  subscribeTime,
   videoDuration,
   markInTime,
   markOutTime,
@@ -74,6 +76,48 @@ export const Timeline: React.FC<TimelineProps> = ({
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState<number | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Move the two playhead indicators directly via DOM refs on video timeupdate
+  // so normal playback causes zero React re-renders in Timeline. Only update
+  // re-render during an active mark (Mark In set, Mark Out not yet set) so the
+  // live mark band and auto-zoom stay in sync.
+  const isMarking = markInTime !== null && markOutTime === null;
+  const isMarkingRef = useRef(isMarking);
+  isMarkingRef.current = isMarking;
+  const liveTimeRef = useRef(getTime());
+  const [, setMarkingTime] = useState(0);
+  const rulerPlayheadRef = useRef<HTMLDivElement>(null);
+  const playheadOverlayRef = useRef<HTMLDivElement>(null);
+  const durationRef = useRef(videoDuration);
+  durationRef.current = videoDuration;
+
+  const applyPlayheadDom = useCallback((time: number) => {
+    const dur = durationRef.current;
+    const pct = dur > 0 ? (time / dur) * 100 : 0;
+    if (rulerPlayheadRef.current) {
+      rulerPlayheadRef.current.style.left = `${pct}%`;
+    }
+    if (playheadOverlayRef.current) {
+      playheadOverlayRef.current.style.left = `calc(var(--lane-label) + (100% - var(--lane-label)) * ${pct / 100})`;
+    }
+  }, []);
+
+  useEffect(() => {
+    applyPlayheadDom(liveTimeRef.current);
+    return subscribeTime(time => {
+      liveTimeRef.current = time;
+      applyPlayheadDom(time);
+      if (isMarkingRef.current) {
+        setMarkingTime(time);
+      }
+    });
+  }, [subscribeTime, applyPlayheadDom]);
+
+  useEffect(() => {
+    applyPlayheadDom(liveTimeRef.current);
+  }, [videoDuration, listWidth, applyPlayheadDom]);
+
+  const currentTime = liveTimeRef.current;
 
   const tree = useMemo(() => categoryTree(categories), [categories]);
   // A parent filter takes in its subcategories' clips, as the side panel does.
@@ -232,7 +276,8 @@ export const Timeline: React.FC<TimelineProps> = ({
     const fresh = clips.filter(clip => !previous.has(clip.id));
     if (fresh.length !== 1) return;
     setJustCreated(fresh[0].id);
-    setTimeout(() => setJustCreated(null), 240);
+    const timer = window.setTimeout(() => setJustCreated(null), 240);
+    return () => clearTimeout(timer);
   }, [clips]);
 
   // Format time for display
@@ -615,8 +660,9 @@ export const Timeline: React.FC<TimelineProps> = ({
                   )}
                   {videoDuration > 0 && (
                     <div
+                      ref={rulerPlayheadRef}
                       className={styles.rulerPlayhead}
-                      style={{ left: `${percentOf(currentTime)}%` }}
+                      style={{ left: `${percentOf(liveTimeRef.current)}%` }}
                       aria-hidden="true"
                     />
                   )}
@@ -706,8 +752,9 @@ export const Timeline: React.FC<TimelineProps> = ({
               )}
               {videoDuration > 0 && (
                 <div
+                  ref={playheadOverlayRef}
                   className={styles.playheadOverlay}
-                  style={acrossTrack(currentTime, currentTime)}
+                  style={acrossTrack(liveTimeRef.current, liveTimeRef.current)}
                   aria-hidden="true"
                 />
               )}
@@ -718,4 +765,4 @@ export const Timeline: React.FC<TimelineProps> = ({
       </div>
     </div>
   );
-};
+});

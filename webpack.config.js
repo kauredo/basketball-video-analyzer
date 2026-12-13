@@ -20,7 +20,20 @@ module.exports = (env, argv) => {
         {
           test: /\.ts(x?)$/,
           include: /src/,
-          use: [{ loader: "ts-loader" }],
+          use: [
+            {
+              loader: "ts-loader",
+              options: {
+                compilerOptions: {
+                  // Preserve ES module syntax so webpack can tree-shake large
+                  // icon libraries such as @fortawesome/free-solid-svg-icons.
+                  module: "esnext",
+                  declaration: false,
+                  sourceMap: isDevelopment,
+                },
+              },
+            },
+          ],
         },
         {
           test: /\.woff2?$/,

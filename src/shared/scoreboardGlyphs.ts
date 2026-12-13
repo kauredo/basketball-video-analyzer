@@ -25,7 +25,7 @@ const SAME_TEMPLATE = 0.02;
 // levels on a blank Stramatel shot clock, against 90 for its dim digits.
 const MIN_CONTRAST = 40;
 
-const otsu = (histogram: number[], total: number): number => {
+const otsu = (histogram: ArrayLike<number>, total: number): number => {
   let sum = 0;
   for (let i = 0; i < 256; i++) sum += i * histogram[i];
   let sumBelow = 0, below = 0, best = 0, threshold = 127;
@@ -62,33 +62,44 @@ const clampBox = (img: GrayImage, box: Box): Box => {
  * similar digits apart better than the hard mask does.
  */
 const textMask = (img: GrayImage, box: Box): { mask: Uint8Array; soft: Float32Array } => {
-  const histogram = new Array<number>(256).fill(0);
-  for (let y = 0; y < box.h; y++) {
-    const row = (box.y + y) * img.width + box.x;
-    for (let x = 0; x < box.w; x++) histogram[img.data[row + x]]++;
+  const histogram = new Uint32Array(256);
+  const imgData = img.data;
+  const imgWidth = img.width;
+  const bw = box.w;
+  const bh = box.h;
+  const bx = box.x;
+  const by = box.y;
+  for (let y = 0; y < bh; y++) {
+    const row = (by + y) * imgWidth + bx;
+    for (let x = 0; x < bw; x++) histogram[imgData[row + x]]++;
   }
-  const total = box.w * box.h;
+  const total = bw * bh;
   const threshold = otsu(histogram, total);
   let bright = 0, brightSum = 0, darkSum = 0;
   for (let i = 0; i < 256; i++) {
+    const count = histogram[i];
+    if (count === 0) continue;
     if (i > threshold) {
-      bright += histogram[i];
-      brightSum += i * histogram[i];
-    } else darkSum += i * histogram[i];
+      bright += count;
+      brightSum += i * count;
+    } else darkSum += i * count;
   }
   const textIsBright = bright <= total - bright;
   const brightMean = bright ? brightSum / bright : 255;
   const darkMean = total - bright ? darkSum / (total - bright) : 0;
   const [bg, fg] = textIsBright ? [darkMean, brightMean] : [brightMean, darkMean];
-  const span = fg - bg || 1;
+  const invSpan = 1 / (fg - bg || 1);
   const mask = new Uint8Array(total);
   const soft = new Float32Array(total);
-  for (let y = 0; y < box.h; y++) {
-    const row = (box.y + y) * img.width + box.x;
-    for (let x = 0; x < box.w; x++) {
-      const v = img.data[row + x];
-      mask[y * box.w + x] = (v > threshold) === textIsBright ? 1 : 0;
-      soft[y * box.w + x] = Math.min(1, Math.max(0, (v - bg) / span));
+  let outIdx = 0;
+  for (let y = 0; y < bh; y++) {
+    const row = (by + y) * imgWidth + bx;
+    for (let x = 0; x < bw; x++) {
+      const v = imgData[row + x];
+      mask[outIdx] = (v > threshold) === textIsBright ? 1 : 0;
+      const s = (v - bg) * invSpan;
+      soft[outIdx] = s < 0 ? 0 : s > 1 ? 1 : s;
+      outIdx++;
     }
   }
   return { mask, soft };
@@ -96,20 +107,29 @@ const textMask = (img: GrayImage, box: Box): { mask: Uint8Array; soft: Float32Ar
 
 const resample = (mask: ArrayLike<number>, maskWidth: number, x0: number, y0: number, w: number, h: number): number[] => {
   const out = new Array<number>(GLYPH_W * GLYPH_H);
+  const xStarts = new Int32Array(GLYPH_W);
+  const xEnds = new Int32Array(GLYPH_W);
+  for (let gx = 0; gx < GLYPH_W; gx++) {
+    const xa = Math.floor(x0 + (gx * w) / GLYPH_W);
+    const xb = Math.ceil(x0 + ((gx + 1) * w) / GLYPH_W);
+    xStarts[gx] = xa;
+    xEnds[gx] = xb > xa ? xb : xa + 1;
+  }
   for (let gy = 0; gy < GLYPH_H; gy++) {
-    const ya = y0 + (gy * h) / GLYPH_H;
-    const yb = y0 + ((gy + 1) * h) / GLYPH_H;
+    const ya = Math.floor(y0 + (gy * h) / GLYPH_H);
+    const ybRaw = Math.ceil(y0 + ((gy + 1) * h) / GLYPH_H);
+    const yb = ybRaw > ya ? ybRaw : ya + 1;
+    const outRow = gy * GLYPH_W;
     for (let gx = 0; gx < GLYPH_W; gx++) {
-      const xa = x0 + (gx * w) / GLYPH_W;
-      const xb = x0 + ((gx + 1) * w) / GLYPH_W;
-      let on = 0, n = 0;
-      for (let y = Math.floor(ya); y < Math.max(Math.ceil(yb), Math.floor(ya) + 1); y++) {
-        for (let x = Math.floor(xa); x < Math.max(Math.ceil(xb), Math.floor(xa) + 1); x++) {
-          on += mask[y * maskWidth + x];
-          n++;
-        }
+      const xa = xStarts[gx];
+      const xb = xEnds[gx];
+      let on = 0;
+      for (let y = ya; y < yb; y++) {
+        const row = y * maskWidth;
+        for (let x = xa; x < xb; x++) on += mask[row + x];
       }
-      out[gy * GLYPH_W + gx] = n ? on / n : 0;
+      const n = (yb - ya) * (xb - xa);
+      out[outRow + gx] = n ? on / n : 0;
     }
   }
   return out;
@@ -251,6 +271,26 @@ export function segmentField(img: GrayImage, rawBox: Box): Glyph[] {
   });
 }
 
+const GLYPH_N = GLYPH_W * GLYPH_H;
+const CLAMPED_X = [
+  Int32Array.from({ length: GLYPH_W }, (_, x) => (x > 0 ? x - 1 : 0)),
+  Int32Array.from({ length: GLYPH_W }, (_, x) => x),
+  Int32Array.from({ length: GLYPH_W }, (_, x) => (x + 1 < GLYPH_W ? x + 1 : GLYPH_W - 1)),
+];
+
+const aspectPenalty = (a: Glyph | Template, b: Glyph | Template): number =>
+  0.3 * Math.min(1, Math.abs(Math.log(a.aspect / b.aspect)));
+
+const bitmapStats = (bitmap: number[]): { sa: number; varA: number } => {
+  let sa = 0, saa = 0;
+  for (let i = 0; i < GLYPH_N; i++) {
+    const v = bitmap[i];
+    sa += v;
+    saa += v * v;
+  }
+  return { sa, varA: saa - (sa * sa) / GLYPH_N };
+};
+
 /**
  * 0 for the same shape, 1 for unrelated ones: one minus the best normalised
  * correlation over the alignments one cell apart (cropping a glyph to its
@@ -258,26 +298,47 @@ export function segmentField(img: GrayImage, rawBox: Box): Glyph[] {
  * different width.
  */
 export function glyphDistance(a: Glyph | Template, b: Glyph | Template): number {
-  const n = GLYPH_W * GLYPH_H;
+  const shapeCost = aspectPenalty(a, b);
+  const ab = a.bitmap;
+  const bb = b.bitmap;
+  const { sa, varA } = bitmapStats(ab);
+  if (varA <= 0) return 0.5 + shapeCost;
+
   let best = -1;
   for (let dy = -1; dy <= 1; dy++) {
-    for (let dx = -1; dx <= 1; dx++) {
-      let sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
+    for (let dxi = 0; dxi < 3; dxi++) {
+      const bxMap = CLAMPED_X[dxi];
+      let sb = 0, sbb = 0, sab = 0;
       for (let y = 0; y < GLYPH_H; y++) {
-        const by = Math.min(GLYPH_H - 1, Math.max(0, y + dy));
-        for (let x = 0; x < GLYPH_W; x++) {
-          const bx = Math.min(GLYPH_W - 1, Math.max(0, x + dx));
-          const va = a.bitmap[y * GLYPH_W + x], vb = b.bitmap[by * GLYPH_W + bx];
-          sa += va; sb += vb; saa += va * va; sbb += vb * vb; sab += va * vb;
+        const by = y + dy < 0 ? 0 : y + dy >= GLYPH_H ? GLYPH_H - 1 : y + dy;
+        const aRow = y * GLYPH_W;
+        const bRow = by * GLYPH_W;
+        if (dxi === 1) {
+          for (let x = 0; x < GLYPH_W; x++) {
+            const vb = bb[bRow + x];
+            sb += vb;
+            sbb += vb * vb;
+            sab += ab[aRow + x] * vb;
+          }
+        } else {
+          for (let x = 0; x < GLYPH_W; x++) {
+            const vb = bb[bRow + bxMap[x]];
+            sb += vb;
+            sbb += vb * vb;
+            sab += ab[aRow + x] * vb;
+          }
         }
       }
-      const cov = sab - (sa * sb) / n;
-      const den = Math.sqrt((saa - (sa * sa) / n) * (sbb - (sb * sb) / n));
-      best = Math.max(best, den > 0 ? cov / den : 0);
+      const varB = sbb - (sb * sb) / GLYPH_N;
+      if (varB > 0) {
+        const corr = (sab - (sa * sb) / GLYPH_N) / Math.sqrt(varA * varB);
+        if (corr > best) best = corr;
+      } else if (best < 0) {
+        best = 0;
+      }
     }
   }
-  const shape = Math.min(1, Math.abs(Math.log(a.aspect / b.aspect)));
-  return (1 - best) / 2 + 0.3 * shape;
+  return (1 - best) / 2 + shapeCost;
 }
 
 const rounded = (bitmap: number[]) => bitmap.map(v => Math.round(v * 100) / 100);
@@ -300,7 +361,9 @@ export function labelGlyphs(glyphs: Glyph[], text: string): Template[] | null {
 export function mergeTemplates(existing: Template[], added: Template[]): Template[] {
   const out = [...existing];
   for (const t of added) {
-    if (!out.some(o => o.label === t.label && glyphDistance(o, t) < SAME_TEMPLATE)) out.push(t);
+    if (!out.some(o => o.label === t.label && aspectPenalty(o, t) < SAME_TEMPLATE && glyphDistance(o, t) < SAME_TEMPLATE)) {
+      out.push(t);
+    }
   }
   return out;
 }
@@ -312,7 +375,9 @@ export function mergeTemplates(existing: Template[], added: Template[]): Templat
  */
 export function conflictingDigit(existing: Template[], added: Template[]): { typed: string; known: string } | null {
   for (const t of added) {
-    const other = existing.find(o => o.label !== t.label && glyphDistance(o, t) <= KNOWN_DISTANCE);
+    const other = existing.find(
+      o => o.label !== t.label && aspectPenalty(o, t) <= KNOWN_DISTANCE && glyphDistance(o, t) <= KNOWN_DISTANCE,
+    );
     if (other) return { typed: t.label, known: other.label };
   }
   return null;
@@ -320,7 +385,9 @@ export function conflictingDigit(existing: Template[], added: Template[]): { typ
 
 /** Glyphs no learned digit is close to: what the coach still has to teach. */
 export function unknownGlyphs(glyphs: Glyph[], templates: Template[]): number {
-  return glyphs.filter(g => !g.separator && !templates.some(t => glyphDistance(g, t) <= KNOWN_DISTANCE)).length;
+  return glyphs.filter(
+    g => !g.separator && !templates.some(t => aspectPenalty(g, t) <= KNOWN_DISTANCE && glyphDistance(g, t) <= KNOWN_DISTANCE),
+  ).length;
 }
 
 /** The frame to ask about next: the one with the most unknown glyphs, or null when none has any. */
@@ -347,6 +414,8 @@ export function readField(img: GrayImage, box: Box, templates: Template[]): stri
     }
     let best: Template | null = null, bestDistance = MATCH_DISTANCE;
     for (const t of templates) {
+      // aspectPenalty is a strict lower bound on glyphDistance since correlation <= 1.
+      if (aspectPenalty(glyph, t) > bestDistance) continue;
       const d = glyphDistance(glyph, t);
       if (d <= bestDistance) {
         best = t;
@@ -391,20 +460,41 @@ export function parseShot(text: string | null): number | null {
 
 export interface FrameReading { home: number | null; away: number | null; clock: number | null; shot: number | null }
 
+const mergedTemplatesCache = new WeakMap<
+  Partial<Record<FieldKey, Template[]>>,
+  Record<FieldKey, Template[]>
+>();
+
+const resolveFrameTemplates = (
+  templates: Partial<Record<FieldKey, Template[]>>,
+): Record<FieldKey, Template[]> => {
+  let cached = mergedTemplatesCache.get(templates);
+  if (!cached) {
+    const clockOwn = templates.clock ?? [];
+    const shotOwn = templates.shot ?? [];
+    const clockLabels = new Set(clockOwn.map(t => t.label));
+    const shotLabels = new Set(shotOwn.map(t => t.label));
+    cached = {
+      home: templates.home ?? [],
+      away: templates.away ?? [],
+      clock: [...clockOwn, ...shotOwn.filter(t => !clockLabels.has(t.label))],
+      shot: [...shotOwn, ...clockOwn.filter(t => !shotLabels.has(t.label))],
+    };
+    mergedTemplatesCache.set(templates, cached);
+  }
+  return cached;
+};
+
 /** Every drawn field of one frame, parsed. A field with no box or no templates is null. */
 export function readFrame(
   img: GrayImage, boxes: Partial<Record<FieldKey, Box>>, templates: Partial<Record<FieldKey, Template[]>>,
 ): FrameReading {
   // Bugs draw both clocks in one font, and teaching can miss a digit on one of
   // them, so a digit a clock was never taught comes from the other clock.
-  const other: Partial<Record<FieldKey, FieldKey>> = { clock: "shot", shot: "clock" };
+  const resolved = resolveFrameTemplates(templates);
   const read = (field: FieldKey) => {
     const box = boxes[field];
-    if (!box) return null;
-    const own = templates[field] ?? [];
-    const twin = other[field];
-    const borrowed = twin ? (templates[twin] ?? []).filter(t => !own.some(o => o.label === t.label)) : [];
-    return readField(img, box, [...own, ...borrowed]);
+    return box ? readField(img, box, resolved[field]) : null;
   };
   return { home: parseScore(read("home")), away: parseScore(read("away")), clock: parseClock(read("clock")), shot: parseShot(read("shot")) };
 }
