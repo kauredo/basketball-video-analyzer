@@ -5,8 +5,18 @@ on:
     branches: [main, master]
     tags-ignore:
       - "v*"
+    paths-ignore:
+      - "docs/**"
+      - "plans/**"
+      - "*.md"
+      - "screenshot.png"
   pull_request:
     branches: [main, master]
+    paths-ignore:
+      - "docs/**"
+      - "plans/**"
+      - "*.md"
+      - "screenshot.png"
   workflow_dispatch:
 
 # A new push to a pull request cancels its older run. Rebasing a stack of PRs
@@ -33,6 +43,7 @@ jobs:
         run: npm test
 
   build:
+    needs: test
     strategy:
       matrix:
         # Linux stays on 24.04 (rpm 4.18). From rpm 4.20 on, %install runs in a
@@ -53,39 +64,25 @@ jobs:
           node-version: "22"
           cache: "npm"
 
-      # Cache node_modules with OS-specific key
-      - name: Cache node_modules
+      - name: Cache Electron binaries
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: node_modules
-          key: ${{ runner.os }}-node-${{ hashFiles('package-lock.json') }}
+          path: |
+            ${{ runner.temp }}/electron-cache
+            ${{ runner.temp }}/electron-builder-cache
+          key: ${{ runner.os }}-${{ runner.arch }}-electron-${{ hashFiles('package-lock.json') }}
           restore-keys: |
-            ${{ runner.os }}-node-
+            ${{ runner.os }}-${{ runner.arch }}-electron-
 
-      # Windows-specific setup
-      - name: Windows setup
-        if: matrix.os == 'windows-latest'
-        uses: microsoft/setup-msbuild@ede762b26a2de8d110bb5a3db4d7e0e080c0e917 # v1.3
-        with:
-          msbuild-architecture: x64
-
-      - name: Install Python
-        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
-        with:
-          python-version: "3.11"
-
-      - name: Setup Python dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install setuptools wheel
-
+      # npm ci runs postinstall (`electron-rebuild -f -w better-sqlite3`), so
+      # better-sqlite3 is compiled once for Electron's ABI here rather than twice.
       - name: Install dependencies
         env:
           YOUTUBE_DL_SKIP_DOWNLOAD: "1"
+          ELECTRON_CACHE: ${{ runner.temp }}/electron-cache
+          ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/electron-builder-cache
           npm_config_registry: "https://registry.npmjs.org/"
-        run: |
-          npm config list
-          npm ci
+        run: npm ci
 
       - name: Build FFmpeg and x264
         uses: ./.github/actions/build-ffmpeg
@@ -96,23 +93,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Rebuild native modules for the target platform
-      # better-sqlite3 is the only dependency that runs inside Electron and so
-      # the only one whose ABI has to match it. lzma-native used to be listed
-      # here too, but the Squirrel maker runs it under Node at build time, so
-      # rebuilding it against Electron was wrong as well as slow.
-      # --no makes npx use the @electron/rebuild that package-lock.json pins
-      # instead of fetching one. Without the bare --, npm keeps -f and
-      # --which-module for itself. bash because PowerShell drops that -- when
-      # it runs npx.ps1 on Windows.
-      - name: Rebuild native modules
-        shell: bash
-        run: |
-          npx --no -- electron-rebuild -f --which-module better-sqlite3
-        env:
-          ELECTRON_CACHE: ${{ github.workspace }}/.cache/electron
-          ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
-
       # npm run build, not the two sub-scripts: only the full script fires the
       # prebuild hook, and prebuild is where the locale linter runs. Calling
       # build:main and build:renderer directly is how a linter crash reached a
@@ -122,28 +102,28 @@ jobs:
 
       - name: Build for macOS
         if: runner.os == 'macOS'
-        run: |
-          npm run make
+        run: npm run make
         env:
-          DEBUG: "electron-forge:*"
+          ELECTRON_CACHE: ${{ runner.temp }}/electron-cache
+          ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/electron-builder-cache
           ELECTRON_FORGE_MAKERS: '["@electron-forge/maker-dmg","@electron-forge/maker-zip"]'
           CSC_IDENTITY_AUTO_DISCOVERY: false
 
       - name: Build for Windows
         if: matrix.os == 'windows-latest'
         shell: pwsh
-        run: |
-          npm run make
+        run: npm run make
         env:
-          DEBUG: "electron-forge:*"
+          ELECTRON_CACHE: ${{ runner.temp }}/electron-cache
+          ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/electron-builder-cache
           ELECTRON_FORGE_MAKERS: '["@electron-forge/maker-squirrel"]'
 
       - name: Build for Linux
         if: runner.os == 'Linux'
-        run: |
-          npm run make
+        run: npm run make
         env:
-          DEBUG: "electron-forge:*"
+          ELECTRON_CACHE: ${{ runner.temp }}/electron-cache
+          ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/electron-builder-cache
           ELECTRON_FORGE_MAKERS: '["@electron-forge/maker-deb","@electron-forge/maker-rpm"]'
 
       # Loads the SQLite binding that went into the packaged app with the
@@ -168,6 +148,7 @@ jobs:
           path: |
             out/make/**/*.dmg
             out/make/**/*.zip
+          compression-level: 0
           retention-days: 30
 
       - name: Upload Windows artifacts
@@ -179,6 +160,7 @@ jobs:
             out/make/**/*.exe
             out/make/**/*.nupkg
             out/make/**/*Setup.exe
+          compression-level: 0
           retention-days: 30
 
       - name: Upload Linux artifacts
@@ -189,6 +171,7 @@ jobs:
           path: |
             out/make/**/*.deb
             out/make/**/*.rpm
+          compression-level: 0
           retention-days: 30
 
       # Upload logs on failure

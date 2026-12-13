@@ -1,20 +1,50 @@
 name: Build FFmpeg and its libraries
 description: Build FFmpeg and collect the corresponding source for the runner
+inputs:
+  cache:
+    description: Reuse an FFmpeg build cached by an earlier run. Release builds pass "false" so a shipped binary is always built from the pinned, checksummed sources.
+    default: "true"
 runs:
   using: composite
   steps:
-    - if: runner.os == 'macOS'
+    - name: Cache FFmpeg build and corresponding source
+      if: inputs.cache == 'true'
+      id: ffmpeg-cache
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      with:
+        path: |
+          out/ffmpeg/ffmpeg
+          out/ffmpeg/ffmpeg.exe
+          out/ffmpeg/FFmpeg-COPYING
+          out/ffmpeg/x264-COPYING
+          out/ffmpeg/zlib-LICENSE
+          out/ffmpeg/dav1d-COPYING
+          out/ffmpeg/FFmpeg-LICENSE.md
+          out/ffmpeg/ffmpeg-source.tar.gz
+        key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/build-ffmpeg.sh', '.github/actions/build-ffmpeg/action.yml') }}
+
+    # Meson and Ninja come from PyPI through pipx. Homebrew's meson pulls in its
+    # own python@3.15, which fails to link over the runner's framework Python on
+    # macos-15-intel, and upgrading its other dependencies builds cmake from
+    # source for 25 minutes on that Tier 3 runner.
+    - if: steps.ffmpeg-cache.outputs.cache-hit != 'true' && runner.os == 'macOS'
       shell: bash
-      run: brew install meson ninja ${{ runner.arch == 'X64' && 'nasm' || '' }}
-    - if: runner.os == 'Linux'
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: "1"
+        HOMEBREW_NO_INSTALL_UPGRADE: "1"
+      run: |
+        pipx install meson
+        pipx install ninja
+        ${{ runner.arch == 'X64' && 'brew install nasm' || '' }}
+    - if: steps.ffmpeg-cache.outputs.cache-hit != 'true' && runner.os == 'Linux'
       shell: bash
       run: |
         sudo apt-get update
         sudo apt-get install -y meson ninja-build ${{ runner.arch == 'X64' && 'nasm' || '' }}
-    - if: runner.os != 'Windows'
+    - if: steps.ffmpeg-cache.outputs.cache-hit != 'true' && runner.os != 'Windows'
       shell: bash
       run: bash scripts/build-ffmpeg.sh
-    - if: runner.os == 'Windows'
+    - if: steps.ffmpeg-cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
       uses: msys2/setup-msys2@3c51bf698df1e37b2261f53cb67797b97761185c # v2
       with:
         msystem: UCRT64
@@ -26,6 +56,6 @@ runs:
           mingw-w64-ucrt-x86_64-ninja
           mingw-w64-ucrt-x86_64-nasm
           mingw-w64-ucrt-x86_64-pkgconf
-    - if: runner.os == 'Windows'
+    - if: steps.ffmpeg-cache.outputs.cache-hit != 'true' && runner.os == 'Windows'
       shell: msys2 {0}
       run: bash scripts/build-ffmpeg.sh
