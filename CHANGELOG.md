@@ -5,6 +5,15 @@ All notable changes to Basketball Video Analyzer will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.19.1] - 2026-12-13
+
+### Changed
+
+- **Smoother playback on long games.** While a video plays, the clip list and timeline no longer redraw four times a second, so marking and scrolling stay responsive with hundreds of clips.
+- **The app starts faster and is smaller.** Its interface code is about 40% smaller, and the video tools load the first time you need them.
+- **Clips finish sooner.** The thumbnail is made while the clip is cut, and cancelling a cut stops both.
+- **Reading the scoreboard is quicker,** and clip counts per category update faster on big projects.
+
 ## [1.19.0] - 2026-12-01
 
 ### Added
