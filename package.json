@@ -5,8 +5,8 @@
   "main": "dist/main/main.js",
   "scripts": {
     "start": "electron-forge start",
-    "build": "npm run build:main && npm run build:renderer",
-    "build:main": "tsc",
+    "build": "concurrently --kill-others-on-fail \"npm run build:main\" \"npm run build:renderer\"",
+    "build:main": "tsc -p tsconfig.main.json",
     "build:renderer": "webpack --mode=production",
     "dev": "concurrently \"npm run build:main\" \"npm run dev:renderer\" \"wait-on dist/main/main.js && electron-forge start\"",
     "dev:renderer": "webpack --mode=development --watch",
