@@ -196,19 +196,57 @@ const migrateClipPaths = () => {
 
     const documentsDir = app.getPath("documents");
     const userDataDir = app.getPath("userData");
-    const searchRoots = [
-      path.join(userDataDir, "clips"),
+    const currentClipsDir = path.join(userDataDir, "clips");
+    const currentPrefix = currentClipsDir.endsWith(path.sep)
+      ? currentClipsDir
+      : currentClipsDir + path.sep;
+    const legacyRoots = [
       path.join(documentsDir, "Basketball Video Analyzer", "clips"),
       path.join(documentsDir, "Basketball Clip Cutter", "clips"),
-    ];
+    ].filter((root) => fs.existsSync(root));
+    const searchRoots = [currentClipsDir, ...legacyRoots].filter((root) =>
+      fs.existsSync(root),
+    );
+    if (searchRoots.length === 0) return;
+
+    // Fast path: when no legacy clip directories exist on disk, any path already
+    // pointing into userData/clips cannot be recovered from anywhere else, so
+    // skip per-file stat syscalls on startup.
+    const hasLegacyRoots = legacyRoots.length > 0;
+    const isCurrentPath = (p: string | null | undefined) =>
+      !p || p.startsWith(currentPrefix);
+    const candidates = hasLegacyRoots
+      ? clips
+      : clips.filter(
+          (c) =>
+            !isCurrentPath(c.output_path) ||
+            !isCurrentPath(c.thumbnail_path) ||
+            !isCurrentPath(c.overlay_path),
+        );
+    if (candidates.length === 0) return;
+
+    // Index each existing directory once instead of issuing O(N) stat calls per root.
+    let rootFiles: Array<{ root: string; names: Set<string> }> | null = null;
+    const getRootFiles = () => {
+      if (!rootFiles) {
+        rootFiles = searchRoots.map((root) => {
+          try {
+            return { root, names: new Set(fs.readdirSync(root)) };
+          } catch {
+            return { root, names: new Set<string>() };
+          }
+        });
+      }
+      return rootFiles;
+    };
 
     const resolve = (storedPath: string | null | undefined): string | null => {
       if (!storedPath) return null;
+      if (!hasLegacyRoots && storedPath.startsWith(currentPrefix)) return storedPath;
       if (fs.existsSync(storedPath)) return storedPath;
       const basename = path.basename(storedPath);
-      for (const root of searchRoots) {
-        const candidate = path.join(root, basename);
-        if (fs.existsSync(candidate)) return candidate;
+      for (const { root, names } of getRootFiles()) {
+        if (names.has(basename)) return path.join(root, basename);
       }
       return null;
     };
@@ -218,7 +256,7 @@ const migrateClipPaths = () => {
     );
 
     let recovered = 0;
-    const txn = db.transaction((rows: typeof clips) => {
+    const txn = db.transaction((rows: typeof candidates) => {
       for (const clip of rows) {
         const newOutput = resolve(clip.output_path);
         const newThumbnail = resolve(clip.thumbnail_path);
@@ -240,7 +278,7 @@ const migrateClipPaths = () => {
         }
       }
     });
-    txn(clips);
+    txn(candidates);
 
     if (recovered > 0) {
       console.log(
@@ -776,11 +814,14 @@ const createTables = () => {
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_projects_video_path ON projects(video_path);
     CREATE INDEX IF NOT EXISTS idx_clips_project_id ON clips(project_id);
+    CREATE INDEX IF NOT EXISTS idx_clips_project_created ON clips(project_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_clips_video_path ON clips(video_path);
     CREATE INDEX IF NOT EXISTS idx_clips_categories ON clips(categories);
+    CREATE INDEX IF NOT EXISTS idx_categories_project_id ON categories(project_id);
     CREATE INDEX IF NOT EXISTS idx_categories_name ON categories(name);
     CREATE INDEX IF NOT EXISTS idx_players_project_id ON players(project_id);
     CREATE INDEX IF NOT EXISTS idx_annotations_project_id ON annotations(project_id);
+    CREATE INDEX IF NOT EXISTS idx_annotations_project_video ON annotations(project_id, video_path);
   `);
 
   setupKeyBindingsTable();
@@ -1068,11 +1109,21 @@ export const getCategoriesHierarchical = (
 })[] => {
   try {
     const allCategories = getCategories(projectId);
-    const parentCategories = allCategories.filter((cat) => !cat.parent_id);
+    const childrenByParent = new Map<number, Category[]>();
+    const parentCategories: Category[] = [];
+    for (const cat of allCategories) {
+      if (!cat.parent_id) {
+        parentCategories.push(cat);
+      } else {
+        const list = childrenByParent.get(cat.parent_id);
+        if (list) list.push(cat);
+        else childrenByParent.set(cat.parent_id, [cat]);
+      }
+    }
 
     return parentCategories.map((parent) => ({
       ...parent,
-      children: allCategories.filter((cat) => cat.parent_id === parent.id),
+      children: (parent.id !== undefined && childrenByParent.get(parent.id)) || [],
     }));
   } catch (error) {
     console.error("Error getting hierarchical categories:", error);

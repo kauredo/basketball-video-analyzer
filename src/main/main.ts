@@ -3,10 +3,10 @@ import { isSamePath } from "../shared/clipDrawings";
 import { app, BrowserWindow, ipcMain, dialog, shell, Menu, protocol } from "electron";
 import path from "path";
 import fs from "fs";
+import os from "os";
 import { spawn, ChildProcess } from "child_process";
-import ffmpeg from "fluent-ffmpeg";
+import type ffmpegType from "fluent-ffmpeg";
 import { randomUUID } from "crypto";
-import { setupAutoUpdater, checkForUpdates } from "./autoUpdater";
 import { fileRangeStream } from "./fileStream";
 import { nt, setNativeLanguage } from "./nativeStrings";
 import {
@@ -112,7 +112,6 @@ import {
 } from "./shareBundle";
 import { asMarkerShape, courtSvg, CourtDot, CourtLegendItem } from "../shared/courtSvg";
 import { normalizeReport, scoutingReportHtml } from "../shared/scoutingReport";
-import yazl from "yazl";
 
 // Handle Squirrel.Windows lifecycle events (install/update/uninstall). On those
 // runs Squirrel launches the app with a --squirrel-* flag; this creates or
@@ -153,7 +152,27 @@ const ffmpegPath = path.join(
   app.isPackaged ? process.resourcesPath : path.join(app.getAppPath(), "out", "ffmpeg"),
   process.platform === "win32" ? "ffmpeg.exe" : "ffmpeg"
 );
-ffmpeg.setFfmpegPath(ffmpegPath);
+
+// Lazy-load heavy main-process modules so cold startup reaches ready-to-show
+// without parsing fluent-ffmpeg, yazl, or update-electron-app upfront.
+let fluentFfmpeg: typeof ffmpegType | null = null;
+const getFfmpeg = (): typeof ffmpegType => {
+  if (!fluentFfmpeg) {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    fluentFfmpeg = require("fluent-ffmpeg") as typeof ffmpegType;
+    fluentFfmpeg.setFfmpegPath(ffmpegPath);
+  }
+  return fluentFfmpeg;
+};
+
+let autoUpdaterModule: typeof import("./autoUpdater") | null = null;
+const getAutoUpdater = () => {
+  if (!autoUpdaterModule) {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    autoUpdaterModule = require("./autoUpdater") as typeof import("./autoUpdater");
+  }
+  return autoUpdaterModule;
+};
 
 let mainWindow: BrowserWindow;
 
@@ -201,7 +220,7 @@ const createMenu = (mainWindow: BrowserWindow): void => {
               { type: "separator" },
               {
                 label: nt("checkForUpdates"),
-                click: () => checkForUpdates(mainWindow),
+                click: () => getAutoUpdater().checkForUpdates(mainWindow),
               },
               { type: "separator" },
               { role: "services" },
@@ -267,7 +286,7 @@ const createMenu = (mainWindow: BrowserWindow): void => {
           ? [
               {
                 label: nt("checkForUpdates"),
-                click: () => checkForUpdates(mainWindow),
+                click: () => getAutoUpdater().checkForUpdates(mainWindow),
               },
               { type: "separator" },
             ]
@@ -327,7 +346,7 @@ const createWindow = (): void => {
     mainWindow.show();
 
     // Setup auto-updater after window is ready
-    setupAutoUpdater(mainWindow);
+    getAutoUpdater().setupAutoUpdater(mainWindow);
   });
 
   mainWindow.on("closed", () => {
@@ -375,20 +394,26 @@ const allowedMediaPaths = new Set<string>();
 // its sender, so every read of one checks it first.
 const assertReceived = (file: string): void => assertReceivedUnchanged(path.resolve(file), getReceivedInPlace);
 
+const realDirCache = new Map<string, string>();
+const realDirCached = (dir: string): string => {
+  const cached = realDirCache.get(dir);
+  if (cached) return cached;
+  try {
+    const resolved = fs.realpathSync(path.resolve(dir));
+    realDirCache.set(dir, resolved);
+    return resolved;
+  } catch {
+    return path.resolve(dir);
+  }
+};
+
 const isAllowedMediaPath = (resolved: string): boolean => {
   if (allowedMediaPaths.has(resolved)) return true;
 
   // Compare against the real path of each base dir so a symlinked userData
   // (or /var -> /private/var on macOS) doesn't cause false negatives.
-  const realDir = (dir: string) => {
-    try {
-      return fs.realpathSync(path.resolve(dir));
-    } catch {
-      return path.resolve(dir);
-    }
-  };
   const within = (dir: string) => {
-    const base = realDir(dir);
+    const base = realDirCached(dir);
     return resolved === base || resolved.startsWith(base + path.sep);
   };
 
@@ -991,7 +1016,7 @@ ipcMain.handle(
     const overlayPath = writePngDataUrl(overlayImage, tempPngPath());
 
     return new Promise((resolve, reject) => {
-      ffmpeg(normalizedInputPath.replace(/\\/g, "/"))
+      getFfmpeg()(normalizedInputPath.replace(/\\/g, "/"))
         .inputOptions(FILE_INPUT_ONLY)
         .seekInput(time)
         .input(overlayPath.replace(/\\/g, "/"))
@@ -1020,7 +1045,7 @@ interface EncodeClipOptions {
   duration: number;
   drawings: Array<{ image: string; timestamp: number; seconds: number; pause: boolean }>;
   overlayPath: string | null;
-  onStart?: (command: ffmpeg.FfmpegCommand) => void;
+  onStart?: (command: ffmpegType.FfmpegCommand) => void;
   onProgress?: (percent: number, timemark: string) => void;
 }
 
@@ -1069,7 +1094,7 @@ const encodeClip = async ({
         "44100", // Audio sample rate - standard for video
       ];
 
-      const clipCommand = ffmpeg(inputPath).inputOptions(FILE_INPUT_ONLY);
+      const clipCommand = getFfmpeg()(inputPath).inputOptions(FILE_INPUT_ONLY);
       let addedSeconds = 0;
 
       if (clipDrawings.length > 0) {
@@ -1280,132 +1305,146 @@ ipcMain.handle(
         clipCuts.start(processId);
         mainWindow.webContents.send("clip-process-id", { processId });
 
-        // First, generate the thumbnail
-        const thumbnailCommand = ffmpeg(ffmpegInputPath).inputOptions(FILE_INPUT_ONLY);
+        // The live drawing on screen at creation covers the whole clip.
+        // It is kept next to the clip so a re-cut can burn it in again.
+        let overlayPath: string | null = null;
+        if (overlayImage) {
+          try {
+            overlayPath = writePngDataUrl(
+              overlayImage,
+              outputPath.replace(/\.mp4$/, "_overlay.png")
+            );
+          } catch (overlayError) {
+            // A bad overlay shouldn't fail the whole clip — just skip it.
+            console.error("Skipping clip overlay:", overlayError);
+          }
+        }
 
-        thumbnailCommand
-          .setStartTime(startTime)
-          .frames(1)
-          .outputOptions([
-            "-y", // Overwrite output files
-            "-q:v",
-            "2", // JPEG quality: 2-5 is high quality (1 is best, 31 is worst)
-          ])
-          .size("320x?") // 320px width, auto height to maintain aspect ratio
-          .output(ffmpegThumbnailPath)
-          .on("start", commandLine => {
-            console.log("Thumbnail FFmpeg command:", commandLine);
-            // Store the thumbnail process for potential cancellation
-            clipCuts.track(processId, "thumb", thumbnailCommand);
-          })
-          .on("error", error => {
-            console.error("Thumbnail creation error:", error);
-            console.error("Thumbnail error message:", error.message);
-            console.error("FFmpeg input path:", ffmpegInputPath);
-            console.error("FFmpeg thumbnail path:", ffmpegThumbnailPath);
-            clipCuts.finish(processId);
-            removeClipFiles(thumbnailPath);
-            reject(new Error("ERROR_THUMBNAIL_FAILED"));
-          })
-          .on("end", async () => {
-            clipCuts.untrack(processId, "thumb");
-            if (clipCuts.isCancelled(processId)) {
-              clipCuts.finish(processId);
-              removeClipFiles(thumbnailPath);
-              reject(new Error("ERROR_CLIP_CANCELLED"));
-              return;
-            }
-            console.log("Thumbnail created successfully");
-            // The live drawing on screen at creation covers the whole clip.
-            // It is kept next to the clip so a re-cut can burn it in again.
-            let overlayPath: string | null = null;
-            if (overlayImage) {
-              try {
-                overlayPath = writePngDataUrl(
-                  overlayImage,
-                  outputPath.replace(/\.mp4$/, "_overlay.png")
-                );
-              } catch (overlayError) {
-                // A bad overlay shouldn't fail the whole clip — just skip it.
-                console.error("Skipping clip overlay:", overlayError);
-              }
-            }
+        // Generate thumbnail and encode clip concurrently to overlap FFmpeg
+        // startup and input seeking. Both processes are tracked by clipCuts so
+        // cancellation or a failure in either terminates the other cleanly.
+        let stepError: Error | null = null;
+        const failOther = (err: Error) => {
+          if (!stepError) {
+            stepError = err;
+            clipCuts.cancel(processId);
+          }
+        };
 
-            console.log("Starting clip creation...");
-            encodeClip({
-              inputPath: ffmpegInputPath,
-              outputPath: ffmpegOutputPath,
-              startTime,
-              duration,
-              drawings: drawings ?? [],
-              overlayPath,
-              onStart: command => clipCuts.track(processId, "encode", command),
-              onProgress: (percent, timemark) =>
-                mainWindow.webContents.send("clip-progress", { percent, timemark }),
+        const thumbnailPromise = new Promise<void>((resThumb, rejThumb) => {
+          const thumbnailCommand = getFfmpeg()(ffmpegInputPath).inputOptions(FILE_INPUT_ONLY);
+          thumbnailCommand
+            .setStartTime(startTime)
+            .frames(1)
+            .outputOptions([
+              "-y", // Overwrite output files
+              "-q:v",
+              "2", // JPEG quality: 2-5 is high quality (1 is best, 31 is worst)
+            ])
+            .size("320x?") // 320px width, auto height to maintain aspect ratio
+            .output(ffmpegThumbnailPath)
+            .on("start", commandLine => {
+              console.log("Thumbnail FFmpeg command:", commandLine);
+              clipCuts.track(processId, "thumb", thumbnailCommand);
             })
-              .then(() => {
-                const cancelled = clipCuts.isCancelled(processId);
-                clipCuts.finish(processId);
-                if (cancelled) {
-                  removeClipFiles(outputPath, thumbnailPath, overlayPath);
-                  reject(new Error("ERROR_CLIP_CANCELLED"));
-                  return;
-                }
-                try {
-                  console.log("Clip created successfully");
-                  // Save clip to database with thumbnail path
-                  const clipData = {
-                    project_id: projectId,
-                    video_path: normalizedInputPath,
-                    output_path: outputPath,
-                    thumbnail_path: thumbnailPath,
-                    start_time: startTime,
-                    end_time: endTime,
-                    duration: duration,
-                    title: title,
-                    categories: JSON.stringify(categories),
-                    players: JSON.stringify(players || []),
-                    quarter: quarter || null,
-                    court_x: courtX ?? null,
-                    court_y: courtY ?? null,
-                    notes: notes,
-                    drawings_key: drawingsKey ?? null,
-                    overlay_path: overlayPath,
-                  };
+            .on("error", error => {
+              clipCuts.untrack(processId, "thumb");
+              if (!clipCuts.isCancelled(processId)) {
+                console.error("Thumbnail creation error:", error);
+                console.error("Thumbnail error message:", error.message);
+                console.error("FFmpeg input path:", ffmpegInputPath);
+                console.error("FFmpeg thumbnail path:", ffmpegThumbnailPath);
+                failOther(new Error("ERROR_THUMBNAIL_FAILED"));
+              }
+              rejThumb(new Error("ERROR_THUMBNAIL_FAILED"));
+            })
+            .on("end", () => {
+              clipCuts.untrack(processId, "thumb");
+              console.log("Thumbnail created successfully");
+              resThumb();
+            })
+            .run();
+        });
 
-                  const savedClip = createClip(clipData);
-                  mainWindow.webContents.send("clip-created", savedClip);
-                  resolve({
-                    success: true,
-                    clip: savedClip,
-                    outputPath: outputPath,
-                    thumbnailPath: thumbnailPath,
-                  });
-                } catch (dbError) {
-                  console.error("Database error:", dbError);
-                  removeClipFiles(outputPath, thumbnailPath, overlayPath);
-                  reject(new Error("ERROR_DATABASE_FAILED"));
-                }
-              })
-              .catch(error => {
-                // Cancel kills ffmpeg mid-encode, which lands here as an error.
-                const cancelled = clipCuts.isCancelled(processId);
-                clipCuts.finish(processId);
-                removeClipFiles(outputPath, thumbnailPath, overlayPath);
-                if (cancelled) {
-                  reject(new Error("ERROR_CLIP_CANCELLED"));
-                  return;
-                }
-                console.error("FFmpeg clip creation error:", error);
-                console.error("Error stack:", error.stack);
-                console.error("Input path:", normalizedInputPath);
-                console.error("Output path:", outputPath);
-                console.error("Start time:", startTime);
-                console.error("Duration:", duration);
-                reject(new Error(error.message === RECEIVED_VIDEO_CHANGED ? RECEIVED_VIDEO_CHANGED : "ERROR_FFMPEG_FAILED"));
-              });
-          })
-          .run();
+        console.log("Starting clip creation...");
+        const encodePromise = encodeClip({
+          inputPath: ffmpegInputPath,
+          outputPath: ffmpegOutputPath,
+          startTime,
+          duration,
+          drawings: drawings ?? [],
+          overlayPath,
+          onStart: command => clipCuts.track(processId, "encode", command),
+          onProgress: (percent, timemark) =>
+            mainWindow.webContents.send("clip-progress", { percent, timemark }),
+        }).catch(error => {
+          if (!clipCuts.isCancelled(processId)) {
+            console.error("FFmpeg clip creation error:", error);
+            console.error("Error stack:", error.stack);
+            console.error("Input path:", normalizedInputPath);
+            console.error("Output path:", outputPath);
+            console.error("Start time:", startTime);
+            console.error("Duration:", duration);
+            failOther(
+              new Error(
+                error.message === RECEIVED_VIDEO_CHANGED
+                  ? RECEIVED_VIDEO_CHANGED
+                  : "ERROR_FFMPEG_FAILED"
+              )
+            );
+          }
+          throw error;
+        });
+
+        Promise.allSettled([thumbnailPromise, encodePromise]).then(results => {
+          const cancelled = clipCuts.isCancelled(processId);
+          clipCuts.finish(processId);
+          if (stepError) {
+            removeClipFiles(outputPath, thumbnailPath, overlayPath);
+            reject(stepError);
+            return;
+          }
+          if (cancelled || results.some(r => r.status === "rejected")) {
+            removeClipFiles(outputPath, thumbnailPath, overlayPath);
+            reject(new Error(cancelled ? "ERROR_CLIP_CANCELLED" : "ERROR_FFMPEG_FAILED"));
+            return;
+          }
+          try {
+            console.log("Clip created successfully");
+            // Save clip to database with thumbnail path
+            const clipData = {
+              project_id: projectId,
+              video_path: normalizedInputPath,
+              output_path: outputPath,
+              thumbnail_path: thumbnailPath,
+              start_time: startTime,
+              end_time: endTime,
+              duration: duration,
+              title: title,
+              categories: JSON.stringify(categories),
+              players: JSON.stringify(players || []),
+              quarter: quarter || null,
+              court_x: courtX ?? null,
+              court_y: courtY ?? null,
+              notes: notes,
+              drawings_key: drawingsKey ?? null,
+              overlay_path: overlayPath,
+            };
+
+            const savedClip = createClip(clipData);
+            mainWindow.webContents.send("clip-created", savedClip);
+            resolve({
+              success: true,
+              clip: savedClip,
+              outputPath: outputPath,
+              thumbnailPath: thumbnailPath,
+            });
+          } catch (dbError) {
+            console.error("Database error:", dbError);
+            removeClipFiles(outputPath, thumbnailPath, overlayPath);
+            reject(new Error("ERROR_DATABASE_FAILED"));
+          }
+        });
       } catch (error) {
         console.error("Error cutting video clip:", error);
         reject(error);
@@ -2127,6 +2166,8 @@ ipcMain.handle(
     );
 
     const rows = projectClipRows(projectId, clips);
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const yazl = require("yazl") as typeof import("yazl");
     const zip = new yazl.ZipFile();
     // Video is already compressed; deflating it again only costs time.
     entries.forEach(entry => zip.addFile(entry.source, entry.name, { compress: false }));
@@ -2582,15 +2623,33 @@ const scoreboardCrops = async (projectId: number, boxes: FieldBoxes, count: numb
     const region = unionRegion(boxes, width, height);
     if (!region || !duration) continue;
     if (region.w * region.h > MAX_REGION_SHARE * width * height) throw new Error("ERROR_SCOREBOARD_BOX");
-    for (const t of cropTimes(duration, perVideo)) {
-      if (crops.length >= count) break;
-      const data = await ffmpegStdout([
-        "-ss", String(t), ...FILE_INPUT_ONLY, "-i", inputPath, "-frames:v", "1",
-        "-vf", cropFilter(region), "-f", "rawvideo", "pipe:1",
-      ]).catch(() => null);
-      if (data && data.length === region.w * region.h) {
-        crops.push({ video: index, t, frameWidth: width, frameHeight: height, width: region.w, height: region.h, data: new Uint8Array(data) });
-      }
+    const remaining = count - crops.length;
+    const times = cropTimes(duration, perVideo).slice(0, remaining);
+    const filter = cropFilter(region);
+    const expectedBytes = region.w * region.h;
+    const concurrency = Math.min(4, Math.max(1, os.cpus().length), times.length);
+    const fetched = new Array<ScoreboardCrop | null>(times.length).fill(null);
+    let nextIdx = 0;
+    await Promise.all(
+      Array.from({ length: concurrency }, async () => {
+        while (nextIdx < times.length) {
+          const i = nextIdx++;
+          const t = times[i];
+          const data = await ffmpegStdout([
+            "-ss", String(t), ...FILE_INPUT_ONLY, "-i", inputPath, "-frames:v", "1",
+            "-vf", filter, "-f", "rawvideo", "pipe:1",
+          ]).catch(() => null);
+          if (data && data.length === expectedBytes) {
+            fetched[i] = {
+              video: index, t, frameWidth: width, frameHeight: height,
+              width: region.w, height: region.h, data: new Uint8Array(data),
+            };
+          }
+        }
+      }),
+    );
+    for (const crop of fetched) {
+      if (crop && crops.length < count) crops.push(crop);
     }
   }
   return crops;
