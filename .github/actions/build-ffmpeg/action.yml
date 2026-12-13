@@ -23,9 +23,19 @@ runs:
           out/ffmpeg/ffmpeg-source.tar.gz
         key: ffmpeg-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/build-ffmpeg.sh', '.github/actions/build-ffmpeg/action.yml') }}
 
+    # Meson and Ninja come from PyPI through pipx. Homebrew's meson pulls in its
+    # own python@3.15, which fails to link over the runner's framework Python on
+    # macos-15-intel, and upgrading its other dependencies builds cmake from
+    # source for 25 minutes on that Tier 3 runner.
     - if: steps.ffmpeg-cache.outputs.cache-hit != 'true' && runner.os == 'macOS'
       shell: bash
-      run: brew install meson ninja ${{ runner.arch == 'X64' && 'nasm' || '' }}
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: "1"
+        HOMEBREW_NO_INSTALL_UPGRADE: "1"
+      run: |
+        pipx install meson
+        pipx install ninja
+        ${{ runner.arch == 'X64' && 'brew install nasm' || '' }}
     - if: steps.ffmpeg-cache.outputs.cache-hit != 'true' && runner.os == 'Linux'
       shell: bash
       run: |
