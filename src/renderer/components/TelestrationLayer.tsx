@@ -69,7 +69,7 @@ const genId = () =>
 
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 
-export const TelestrationLayer: React.FC<TelestrationLayerProps> = ({
+export const TelestrationLayer: React.FC<TelestrationLayerProps> = React.memo(({
   active,
   videoRef,
   containerRef,
@@ -616,4 +616,4 @@ export const TelestrationLayer: React.FC<TelestrationLayerProps> = ({
       </div>
     </>
   );
-};
+});

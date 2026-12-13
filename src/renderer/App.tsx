@@ -80,7 +80,22 @@ export const App: React.FC = () => {
   const [videoPath, setVideoPath] = useState<string | null>(null);
   const [playerReload, setPlayerReload] = useState(0);
   const [currentProject, setCurrentProject] = useState<any | null>(null);
-  const [currentTime, setCurrentTime] = useState(0);
+  // Playback time lives in a ref + subscriber set rather than App state so
+  // 4Hz video `timeupdate` events don't re-render the entire App, ClipLibrary,
+  // GameBand, modals, and Timeline tables during playback.
+  const currentTimeRef = useRef(0);
+  const getPlaybackTime = useCallback(() => currentTimeRef.current, []);
+  const timeListenersRef = useRef(new Set<(time: number) => void>());
+  const subscribeTime = useCallback((listener: (time: number) => void) => {
+    timeListenersRef.current.add(listener);
+    return () => {
+      timeListenersRef.current.delete(listener);
+    };
+  }, []);
+  const handlePlaybackTimeUpdate = useCallback((time: number) => {
+    currentTimeRef.current = time;
+    timeListenersRef.current.forEach(listener => listener(time));
+  }, []);
   const [showScoreboard, setShowScoreboard] = useState(false);
   // The game as the scoreboard reader read it, for the quarter and game clock of hand-cut clips.
   const [scoreboard, setScoreboard] = useState<{ timeline: GameTimeline; periods: Periods } | null>(null);
@@ -337,8 +352,8 @@ export const App: React.FC = () => {
     if (videoPlayerRef.current && videoPlayerRef.current.seekTo) {
       videoPlayerRef.current.seekTo(time);
     }
-    setCurrentTime(time);
-  }, []);
+    handlePlaybackTimeUpdate(time);
+  }, [handlePlaybackTimeUpdate]);
 
   // Handle bottom panel resizing (timeline)
   const startBottomResize = useCallback(
@@ -471,7 +486,7 @@ export const App: React.FC = () => {
       if (time !== null) handleTimeSeek(time);
       return;
     }
-    setCurrentTime(0);
+    handlePlaybackTimeUpdate(0);
     setDuration(0);
     setMarkInTime(null);
     setMarkOutTime(null);
@@ -576,16 +591,24 @@ export const App: React.FC = () => {
   };
 
   // False when no game in the project has the clip's video.
-  const handleClipSelect = (clip: Clip): boolean => {
+  const switchRecordingRef = useRef(switchRecording);
+  switchRecordingRef.current = switchRecording;
+  const handleClipSelect = useCallback((clip: Clip): boolean => {
     if (videoPath && isSamePath(clip.video_path, videoPath)) {
       handleTimeSeek(clip.start_time);
       return true;
     }
     const recording = recordings.find(video => isSamePath(video.video_path, clip.video_path));
     if (!recording) return false;
-    void switchRecording(recording, clip.start_time);
+    void switchRecordingRef.current(recording, clip.start_time);
     return true;
-  };
+  }, [videoPath, recordings, handleTimeSeek]);
+
+  const handleOpenProjects = useCallback(() => setShowProjectSelector(true), []);
+  const handleOpenScoreboard = useCallback(() => setShowScoreboard(true), []);
+  const handleSwitchRecording = useCallback((recording: ProjectVideo) => {
+    void switchRecordingRef.current(recording);
+  }, []);
 
   const handleAddRecording = async () => {
     if (!currentProject || isLoading) return;
@@ -746,26 +769,24 @@ export const App: React.FC = () => {
   }, [scoreboard, activeRecording, recordings]);
 
   const handleMarkIn = useCallback(() => {
-    setMarkInTime(currentTime);
+    const now = currentTimeRef.current;
+    setMarkInTime(now);
     // The scoreboard says which quarter this is; the coach can still change it.
-    const state = scoreboardStateAt(currentTime);
+    const state = scoreboardStateAt(now);
     const quarter = state && scoreboard ? quarterValue(state.period, scoreboard.periods) : null;
     if (quarter) setCurrentQuarter(quarter);
     // If mark out is before mark in, clear it
-    if (markOutTime !== null && markOutTime <= currentTime) {
-      setMarkOutTime(null);
-    }
-  }, [currentTime, markOutTime, scoreboardStateAt, scoreboard]);
+    setMarkOutTime(prev => (prev !== null && prev <= now ? null : prev));
+  }, [scoreboardStateAt, scoreboard]);
 
   const handleMarkOut = useCallback(() => {
-    setMarkOutTime(currentTime);
+    const now = currentTimeRef.current;
+    setMarkOutTime(now);
     // If mark in is after mark out, clear it
-    if (markInTime !== null && markInTime >= currentTime) {
-      setMarkInTime(null);
-    }
+    setMarkInTime(prev => (prev !== null && prev >= now ? null : prev));
     // Show clip creator modal when user marks out a clip
     setShowClipCreator(true);
-  }, [currentTime, markInTime]);
+  }, []);
 
   const handleClearMarks = useCallback(() => {
     setMarkInTime(null);
@@ -983,9 +1004,9 @@ export const App: React.FC = () => {
                   recordings={recordings}
                   activeId={activeRecording?.id}
                   disabled={isLoading}
-                  onSwitch={(recording) => void switchRecording(recording)}
+                  onSwitch={handleSwitchRecording}
                   onAdd={handleAddRecording}
-                  onReadScoreboard={() => setShowScoreboard(true)}
+                  onReadScoreboard={handleOpenScoreboard}
                 />
               )}
               <VideoPlayer
@@ -996,7 +1017,7 @@ export const App: React.FC = () => {
                 recordingId={activeRecording?.id}
                 firstRecording={activeRecording?.id === recordings[0]?.id}
                 startAt={startAt}
-                onTimeUpdate={setCurrentTime}
+                onTimeUpdate={handlePlaybackTimeUpdate}
                 onDurationChange={setDuration}
                 markInTime={markInTime}
                 markOutTime={markOutTime}
@@ -1008,7 +1029,7 @@ export const App: React.FC = () => {
                 onClipsUpdated={refreshClips}
                 onLocate={locateActiveRecording}
                 onConvert={convertActiveRecording}
-                onOpenProjects={() => setShowProjectSelector(true)}
+                onOpenProjects={handleOpenProjects}
                 reloadToken={playerReload}
               />
             </div>
@@ -1050,7 +1071,8 @@ export const App: React.FC = () => {
                   <Timeline
                     clips={gameClips}
                     categories={categories}
-                    currentTime={currentTime}
+                    getTime={getPlaybackTime}
+                    subscribeTime={subscribeTime}
                     videoDuration={duration}
                     markInTime={markInTime}
                     markOutTime={markOutTime}
@@ -1327,7 +1349,7 @@ export const App: React.FC = () => {
           projectId={currentProject.id}
           recordings={recordings}
           activeRecording={activeRecording}
-          currentTime={currentTime}
+          currentTime={currentTimeRef.current}
           clips={clips}
           categories={categories}
           onClipsCut={refreshClips}

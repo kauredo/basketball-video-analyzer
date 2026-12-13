@@ -139,16 +139,27 @@ export function filterClips<T extends FilterableClip>(
   family: Map<number, Set<number>>,
 ): T[] {
   const term = filters.search.toLowerCase();
+  const hasSearch = term.length > 0;
+  const categoryIds =
+    filters.categoryId === null
+      ? null
+      : family.get(filters.categoryId) ?? new Set([filters.categoryId]);
   return clips.filter(clip => {
-    const matchesSearch =
-      clip.title.toLowerCase().includes(term) ||
-      (clip.notes?.toLowerCase().includes(term) ?? false);
-    const matchesCategory =
-      filters.categoryId === null || clipInCategory(clip, filters.categoryId, family);
-    const matchesPlayer =
-      filters.playerId === null || parseIds(clip.players).includes(filters.playerId);
-    const matchesStatus = filters.status === null || clip.status === filters.status;
-    return matchesSearch && matchesCategory && matchesPlayer && matchesStatus;
+    if (filters.status !== null && clip.status !== filters.status) return false;
+    if (
+      hasSearch &&
+      !clip.title.toLowerCase().includes(term) &&
+      !(clip.notes?.toLowerCase().includes(term) ?? false)
+    ) {
+      return false;
+    }
+    if (categoryIds !== null && !parseIds(clip.categories).some(id => categoryIds.has(id))) {
+      return false;
+    }
+    if (filters.playerId !== null && !parseIds(clip.players).includes(filters.playerId)) {
+      return false;
+    }
+    return true;
   });
 }
 
@@ -157,11 +168,27 @@ export function categoryCounts(
   clips: FilterableClip[],
   categories: CategoryNode[],
 ): Map<number, number> {
-  const family = categoryFamily(categories);
   const counts = new Map<number, number>();
-  family.forEach((_, id) => {
-    counts.set(id, clips.filter(clip => clipInCategory(clip, id, family)).length);
-  });
+  const childToParent = new Map<number, number>();
+  for (const parent of categories) {
+    counts.set(parent.id, 0);
+    for (const child of parent.children ?? []) {
+      counts.set(child.id, 0);
+      childToParent.set(child.id, parent.id);
+    }
+  }
+  const seen = new Set<number>();
+  for (const clip of clips) {
+    seen.clear();
+    for (const id of parseIds(clip.categories)) {
+      if (counts.has(id)) seen.add(id);
+      const parentId = childToParent.get(id);
+      if (parentId !== undefined) seen.add(parentId);
+    }
+    for (const id of seen) {
+      counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+  }
   return counts;
 }
 

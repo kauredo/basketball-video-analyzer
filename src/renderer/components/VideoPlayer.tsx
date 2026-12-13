@@ -220,6 +220,10 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
       : t("app.telestration.replayOff");
 
     const holdTimerRef = useRef<number | null>(null);
+    const cursorTimerRef = useRef<number | null>(null);
+    useEffect(() => () => {
+      if (cursorTimerRef.current !== null) clearTimeout(cursorTimerRef.current);
+    }, []);
     const releaseHold = useCallback(() => {
       if (holdTimerRef.current !== null) {
         clearTimeout(holdTimerRef.current);
@@ -362,12 +366,14 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
       }
     };
 
-    const clearAndPlay = () => {
+    const clearAndPlay = useCallback(() => {
       setShapes([]);
       setDrawMode(false);
       // play() rejects when a pause interrupts it, which is not an error here.
       videoRef.current?.play().catch(() => {});
-    };
+    }, []);
+
+    const closeDrawMode = useCallback(() => setDrawMode(false), []);
 
     const toggleDrawMode = () => {
       setDrawMode(prev => {
@@ -481,6 +487,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
           videoRef.current.pause();
           videoRef.current.currentTime = annotation.timestamp;
           setCurrentTime(annotation.timestamp);
+          onTimeUpdate(annotation.timestamp);
           setIsPlaying(false);
         }
         setShapes(parsed as TelestrationShape[]);
@@ -590,20 +597,23 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
     const frameDuration = 1 / 30;
 
     const stepFrame = (direction: number) => {
-      if (videoRef.current) {
+      const video = videoRef.current;
+      if (video) {
         // Pause the video if it's playing
-        if (isPlaying) {
-          videoRef.current.pause();
+        if (!video.paused) {
+          video.pause();
           setIsPlaying(false);
         }
 
+        const dur = Number.isFinite(video.duration) ? video.duration : duration;
         // Move one frame forward or backward
         const newTime = Math.max(
           0,
-          Math.min(duration, currentTime + direction * frameDuration)
+          Math.min(dur, video.currentTime + direction * frameDuration)
         );
-        videoRef.current.currentTime = newTime;
+        video.currentTime = newTime;
         setCurrentTime(newTime);
+        onTimeUpdate(newTime);
       }
     };
 
@@ -707,14 +717,18 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
       if (videoRef.current) {
         videoRef.current.currentTime = newTime;
         setCurrentTime(newTime);
+        onTimeUpdate(newTime);
       }
     };
 
     const skipTime = (seconds: number) => {
-      if (videoRef.current) {
-        const newTime = Math.max(0, Math.min(duration, currentTime + seconds));
-        videoRef.current.currentTime = newTime;
+      const video = videoRef.current;
+      if (video) {
+        const dur = Number.isFinite(video.duration) ? video.duration : duration;
+        const newTime = Math.max(0, Math.min(dur, video.currentTime + seconds));
+        video.currentTime = newTime;
         setCurrentTime(newTime);
+        onTimeUpdate(newTime);
       }
     };
 
@@ -799,6 +813,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
       if (videoRef.current) {
         videoRef.current.currentTime = targetTime;
         setCurrentTime(targetTime);
+        onTimeUpdate(targetTime);
         setTimeSearchValue(""); // Clear after successful jump
         setTimeSearchError(null);
       }
@@ -814,6 +829,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
       if (videoRef.current) {
         videoRef.current.currentTime = time;
         setCurrentTime(time);
+        onTimeUpdate(time);
       }
     };
 
@@ -890,7 +906,9 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
           onMouseMove={() => {
             if (videoRef.current) {
               videoRef.current.style.cursor = "default";
-              setTimeout(() => {
+              if (cursorTimerRef.current !== null) clearTimeout(cursorTimerRef.current);
+              cursorTimerRef.current = window.setTimeout(() => {
+                cursorTimerRef.current = null;
                 if (videoRef.current && !videoRef.current.paused) {
                   videoRef.current.style.cursor = "none";
                 }
@@ -957,7 +975,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
             onSaveStill={handleSaveStill}
             onSaveAnnotation={projectId ? handleSaveAnnotation : undefined}
             defaultReplaySeconds={replaySeconds}
-            onClose={() => setDrawMode(false)}
+            onClose={closeDrawMode}
             onClearAndPlay={clearAndPlay}
             saving={savingStill}
           />
