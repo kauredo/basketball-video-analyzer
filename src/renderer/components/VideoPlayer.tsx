@@ -642,6 +642,12 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
 
     const handleLoadedMetadata = () => {
       if (videoRef.current) {
+        // Video Chromium can't decode fires no error when the audio plays.
+        if (videoRef.current.videoWidth === 0) {
+          setVideoError(t("app.video.errorVideoFormat"));
+          setReceivedChanged(false);
+          return;
+        }
         videoRef.current.volume = volume;
         videoRef.current.playbackRate = playbackRate;
         const dur = videoRef.current.duration;
@@ -923,7 +929,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                   <FontAwesomeIcon icon={faFilm} /> {videoError}
                 </h3>
                 <p>{t("app.video.pathLabel")} {videoPath}</p>
-                {!receivedChanged ? (
+                {!receivedChanged && (
                   <>
                     <p>{t("app.video.checkVideoFormat")}</p>
                     {onConvert && (
@@ -932,8 +938,14 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
                       </button>
                     )}
                   </>
-                ) : onLocate && (
-                  <button type="button" className={styles.locateButton} onClick={onLocate}>
+                )}
+                {/* A file with no video track can't be copied, only replaced. */}
+                {onLocate && (
+                  <button
+                    type="button"
+                    className={`${styles.locateButton} ${receivedChanged ? "" : styles.locateSecondary}`}
+                    onClick={onLocate}
+                  >
                     <FontAwesomeIcon icon={faFolderOpen} /> {t("app.projects.videoMissingLocate")}
                   </button>
                 )}

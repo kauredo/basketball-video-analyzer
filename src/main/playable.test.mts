@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { convertArgs, parseProbe, playablePlan, progressSeconds } from "./playable.ts";
+import { convertArgs, parseProbe, playablePlan, progressSeconds, hevcPlaysOn, openOrConvert } from "./playable.ts";
 
 // Trimmed `ffmpeg -i` output from the bundled ffmpeg.
 const probe = (container: string, ...streams: string[]) => parseProbe([
@@ -95,4 +95,25 @@ test("a re-encode is H.264 capped at 1080p, with AAC audio", () => {
 test("progress seconds come from ffmpeg's time= field", () => {
   assert.equal(progressSeconds("frame= 100 fps=50 time=01:00:02.50 bitrate=1.0kbits/s"), 3602.5);
   assert.equal(progressSeconds("Press [q] to stop"), null);
+});
+
+test("where the player has no HEVC, it is re-encoded to H.264 and not copied", () => {
+  const hevc = probe(MP4, "Video: hevc (Main) (hvc1 / 0x31637668), yuv420p", AAC);
+  assert.deepEqual(playablePlan(hevc, false, false), { kind: "convert", video: "encode", audio: "copy" });
+  assert.deepEqual(playablePlan(hevc), { kind: "plays" });
+  assert.deepEqual(playablePlan(probe(MP4, H264, AAC), false, false), { kind: "plays" });
+});
+
+test("only Linux is planned as having no HEVC", () => {
+  assert.equal(hevcPlaysOn("linux"), false);
+  assert.equal(hevcPlaysOn("darwin"), true);
+  assert.equal(hevcPlaysOn("win32"), true);
+});
+
+test("a picked video a project already uses is not converted", async () => {
+  const asked: string[] = [];
+  const convert = async (file: string) => { asked.push(file); return "/v/copy.mp4"; };
+  assert.equal(await openOrConvert("/v/game.mp4", ["/v/game.mp4"], convert), "/v/game.mp4");
+  assert.equal(await openOrConvert("/v/new.mp4", ["/v/game.mp4"], convert), "/v/copy.mp4");
+  assert.deepEqual(asked, ["/v/new.mp4"]);
 });

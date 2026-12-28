@@ -55,6 +55,14 @@ export const parseProbe = (stderr: string): ProbedVideo => {
   };
 };
 
+/** Chromium decodes HEVC only in hardware, which it leaves off on Linux. */
+export const hevcPlaysOn = (platform: string) => platform !== "linux";
+
+/** A picked video a project already uses is not converted, so picking it opens that project. */
+export const openOrConvert = async (
+  file: string, projectVideos: string[], convert: (file: string) => Promise<string | null>,
+) => projectVideos.includes(file) ? file : convert(file);
+
 const playerAudio = (codec: string) => PLAYER_AUDIO.includes(codec) || codec.startsWith("pcm_");
 
 /**
@@ -62,15 +70,16 @@ const playerAudio = (codec: string) => PLAYER_AUDIO.includes(codec) || codec.sta
  * playable that the player still refused, such as HEVC on a PC without a
  * hardware decoder, so its video is re-encoded.
  */
-export const playablePlan = (probe: ProbedVideo, force = false): PlayablePlan => {
+export const playablePlan = (probe: ProbedVideo, force = false, hevcPlays = true): PlayablePlan => {
   if (!probe.video) return { kind: "no-video" };
   const container = probe.container.split(",")[0];
-  const plays = PLAYER_CONTAINERS.includes(container) && PLAYER_VIDEO.includes(probe.video) &&
+  const noHevc = !hevcPlays && probe.video === "hevc";
+  const plays = PLAYER_CONTAINERS.includes(container) && PLAYER_VIDEO.includes(probe.video) && !noHevc &&
     (probe.audio === null || playerAudio(probe.audio));
   if (plays && !force) return { kind: "plays" };
   return {
     kind: "convert",
-    video: !force && MP4_VIDEO.includes(probe.video) ? "copy" : "encode",
+    video: !force && !noHevc && MP4_VIDEO.includes(probe.video) ? "copy" : "encode",
     audio: probe.audio === null ? "none" : MP4_AUDIO.includes(probe.audio) ? "copy" : "encode",
   };
 };
