@@ -21,6 +21,7 @@ export interface ReportLabels {
   players: string;
   quarter: string;
   notes: string;
+  statsApp: string;
 }
 
 export interface ReportData {
@@ -40,6 +41,12 @@ export const escapeHtml = (value: unknown): string =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+
+// The PDF gets sent on, so these are fixed here and never come from the renderer.
+const campaign = "?utm_source=basketballvideoanalyzer&utm_medium=app&utm_campaign=scouting-report";
+const SITE_URL = `https://basketballvideoanalyzer.com/${campaign}`;
+const STATS_APP_URL = `https://www.basketballstatsapp.com/${campaign}`;
+const link = (url: string, text: string) => `<a href="${escapeHtml(url)}">${escapeHtml(text)}</a>`;
 
 const safeColor = (color: string) => (/^#[0-9a-fA-F]{3,8}$/.test(color) ? color : "#7F7F7F");
 
@@ -70,14 +77,14 @@ export const scoutingReportHtml = (data: ReportData, labels: ReportLabels, shotC
     .map(([k, v]) => `<div class="card"><div class="value">${escapeHtml(v)}</div><div class="key">${escapeHtml(k)}</div></div>`)
     .join("");
 
-  const clipRows = data.clips
-    .map(
+  const rows = data.clips.map(
       c =>
         `<tr><td class="nowrap">${escapeHtml(c.time)}</td><td>${escapeHtml(c.title)}</td><td>${escapeHtml(
           c.categories
         )}</td><td>${escapeHtml(c.players)}</td><td>${escapeHtml(c.quarter)}</td><td>${escapeHtml(c.notes)}</td></tr>`
-    )
-    .join("");
+    );
+  // The closing line shares a row group with the last clip, so it never starts a page on its own.
+  const lastRows = `${rows.pop() ?? ""}<tr><td class="closing" colspan="6">${link(STATS_APP_URL, `${labels.statsApp} (basketballstatsapp.com)`)}</td></tr>`;
 
   return `<!doctype html>
 <html><head><meta charset="utf-8"><title>${escapeHtml(labels.title)}: ${escapeHtml(data.projectName)}</title>
@@ -104,10 +111,13 @@ export const scoutingReportHtml = (data: ReportData, labels: ReportLabels, shotC
   .clips tr { break-inside: avoid; }
   .nowrap { white-space: nowrap; }
   .muted { color: #5b5b5b; }
+  a { color: inherit; }
+  .clips .keep { break-inside: avoid; }
+  .clips .closing { color: #5b5b5b; border: 0; padding-top: 14px; }
   .page-break { break-before: page; }
 </style></head><body>
 <h1>${escapeHtml(data.projectName)}</h1>
-<p class="sub">${escapeHtml(labels.title)} · ${escapeHtml(data.videoName)} · ${escapeHtml(labels.madeWith)}</p>
+<p class="sub">${escapeHtml(labels.title)} · ${escapeHtml(data.videoName)} · ${link(SITE_URL, labels.madeWith)} · basketballvideoanalyzer.com</p>
 <div class="cards">${summary}</div>
 <h2>${escapeHtml(labels.clipsByCategory)}</h2>
 ${bars(data.byCategory.map(r => ({ label: r.name, count: r.count, color: r.color, extra: r.duration })))}
@@ -121,7 +131,7 @@ ${shotChartSvg ? `<div class="chart">${shotChartSvg}</div>` : `<p class="muted">
     labels.categories
   )}</th><th>${escapeHtml(labels.players)}</th><th>${escapeHtml(labels.quarter)}</th><th>${escapeHtml(
     labels.notes
-  )}</th></tr></thead><tbody>${clipRows}</tbody></table>
+  )}</th></tr></thead><tbody>${rows.join("")}</tbody><tbody class="keep">${lastRows}</tbody></table>
 </body></html>`;
 };
 
@@ -139,7 +149,7 @@ export const normalizeReport = (input: unknown): { data: ReportData; labels: Rep
   const labelKeys: (keyof ReportLabels)[] = [
     "title", "madeWith", "totalClips", "totalDuration", "avgDuration", "categoriesUsed",
     "clipsByCategory", "byQuarter", "byPlayer", "shotChart", "noLocatedClips", "clipList",
-    "time", "clip", "categories", "players", "quarter", "notes",
+    "time", "clip", "categories", "players", "quarter", "notes", "statsApp",
   ];
   const labels = Object.fromEntries(labelKeys.map(k => [k, str(l[k], 200)])) as unknown as ReportLabels;
   const count = (v: unknown) => Number(v) || 0;

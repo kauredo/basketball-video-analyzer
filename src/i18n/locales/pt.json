@@ -700,6 +700,8 @@
       "reportPlayers": "Jogadores",
       "reportSuccess": "Relatório guardado em {{path}}",
       "reportError": "Não foi possível guardar o relatório",
+      "boxScore": "Estes números vêm dos clips que etiquetaste. Para registar as estatísticas durante os jogos, há a <app>Basketball Stats App</app>, do mesmo programador.",
+      "reportStatsApp": "Estatísticas e mapas de lançamentos a partir do banco: Basketball Stats App",
       "title": "Estatísticas",
       "stats": "Estatísticas",
       "noData": "Ainda não há clips. Cria alguns clips para ver estatísticas.",

@@ -698,6 +698,8 @@
       "reportPlayers": "Jugadores",
       "reportSuccess": "Informe guardado en {{path}}",
       "reportError": "No se pudo guardar el informe",
+      "boxScore": "Estos recuentos salen de los clips que has etiquetado. Para llevar las estadísticas durante los partidos está <app>Basketball Stats App</app>, del mismo desarrollador.",
+      "reportStatsApp": "Estadísticas y mapas de tiro desde el banquillo: Basketball Stats App",
       "title": "Estadísticas",
       "stats": "Estadísticas",
       "noData": "Aún no hay clips. Crea algunos clips para ver las estadísticas.",

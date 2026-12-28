@@ -66,7 +66,7 @@ const PROPER_NOUN = /\b(YouTube|GitHub|Basketball Video Analyzer|Sportscode|Goog
 const extraPluralOf = k => k.replace(/_(zero|two|few|many)$/, "_other");
 
 const placeholders = s => [...s.matchAll(/\{\{(\w+)\}\}/g)].map(m => m[1]).sort().join(",");
-const keyTags = (s, tag) => s.split(tag).length - 1;
+const tags = s => (s.match(/<\/?\w+>/g) || []).sort().join("");
 
 const files = readdirSync(DIR).filter(f => f.endsWith(".json")).sort();
 const parsed = Object.fromEntries(files.map(f =>
@@ -93,8 +93,8 @@ for (const [loc, strings] of Object.entries(parsed)) {
     if (en && placeholders(en) !== placeholders(value))
       fail(loc, key, `placeholders differ: en has {${placeholders(en)}}, this has {${placeholders(value)}}`);
 
-    // <key> tags are rendered by <Trans>. A lost tag prints raw markup.
-    if (en && (keyTags(en, "<key>") !== keyTags(value, "<key>") || keyTags(en, "</key>") !== keyTags(value, "</key>")))
+    // Tags are rendered by <Trans>. A lost tag prints raw markup or drops the link.
+    if (en && tags(en) !== tags(value))
       fail(loc, key, "tags differ from en.json");
 
     // Newlines carry list formatting.

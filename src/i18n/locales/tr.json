@@ -699,6 +699,8 @@
       "reportPlayers": "Oyuncular",
       "reportSuccess": "Rapor {{path}} konumuna kaydedildi",
       "reportError": "Rapor kaydedilemedi",
+      "boxScore": "Bu sayılar etiketlediğiniz kliplerden geliyor. Maç sırasında istatistik tutmak için aynı geliştiricinin <app>Basketball Stats App</app> uygulaması var.",
+      "reportStatsApp": "Yedek kulübesinden istatistik ve şut haritası: Basketball Stats App",
       "title": "İstatistik",
       "stats": "İstatistik",
       "noData": "Henüz klip yok. İstatistikleri görmek için klip oluşturun.",

@@ -710,6 +710,8 @@
       "reportPlayers": "Igralci",
       "reportSuccess": "Poročilo shranjeno v {{path}}",
       "reportError": "Poročila ni bilo mogoče shraniti",
+      "boxScore": "Te številke izhajajo iz posnetkov, ki ste jih označili. Za vodenje statistike med tekmami je na voljo <app>Basketball Stats App</app> istega razvijalca.",
+      "reportStatsApp": "Statistika in karte metov s klopi: Basketball Stats App",
       "title": "Statistika",
       "stats": "Statistika",
       "noData": "Še ni posnetkov. Ustvarite posnetke za ogled statistike.",

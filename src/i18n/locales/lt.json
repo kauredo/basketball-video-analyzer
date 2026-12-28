@@ -704,6 +704,8 @@
       "reportPlayers": "Žaidėjai",
       "reportSuccess": "Ataskaita išsaugota į {{path}}",
       "reportError": "Nepavyko išsaugoti ataskaitos",
+      "boxScore": "Šie skaičiai gauti iš jūsų pažymėtų klipų. Statistikai per rungtynes fiksuoti yra <app>Basketball Stats App</app>, sukurta to paties kūrėjo.",
+      "reportStatsApp": "Statistika ir metimų žemėlapiai nuo suolelio: Basketball Stats App",
       "title": "Statistika",
       "stats": "Statistika",
       "noData": "Klipų dar nėra. Sukurkite klipų, kad pamatytumėte statistiką.",

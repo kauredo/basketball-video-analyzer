@@ -142,6 +142,29 @@
   color: var(--text-tertiary);
 }
 
+/* A note under the charts, set as plain text with one link in it. */
+.boxScore {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.boxScoreLink {
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.boxScoreLink:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
 /* Empty state */
 .emptyState {
   display: flex;
