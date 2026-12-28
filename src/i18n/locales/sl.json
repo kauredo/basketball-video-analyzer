@@ -581,6 +581,7 @@
       "youtubeDownload": "Uvozi",
       "youtubeDownloading": "Prenašanje ...",
       "youtubeDownloadError": "Tega videa ni bilo mogoče prenesti. Spletno mesto je morda kaj spremenilo. Poskusite znova pozneje.",
+      "youtubeUpdateError": "Tega videa ni bilo mogoče prenesti. Posodobite aplikacijo na najnovejšo različico. Če jo že imate, poskusite znova pozneje.",
       "youtubeInvalidUrl": "To ni videti kot povezava do videa na YouTubu ali Vimeu. Prilepite celoten URL iz brskalnika.",
       "youtubeDisclaimer": "To je odvisno od YouTuba in Vimea in ne deluje vedno.",
       "noProjectsYet": "Še ni projektov",

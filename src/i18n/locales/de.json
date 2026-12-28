@@ -569,6 +569,7 @@
       "youtubeDownload": "Importieren",
       "youtubeDownloading": "Wird heruntergeladen …",
       "youtubeDownloadError": "Dieses Video konnte nicht heruntergeladen werden. Die Seite hat möglicherweise etwas geändert. Versuche es später erneut.",
+      "youtubeUpdateError": "Dieses Video konnte nicht heruntergeladen werden. Aktualisiere die App auf die neueste Version. Wenn du sie schon hast, versuche es später erneut.",
       "youtubeInvalidUrl": "Das sieht nicht nach einem YouTube- oder Vimeo-Videolink aus. Versuche, die vollständige URL aus deinem Browser einzufügen.",
       "youtubeDisclaimer": "Dies hängt von YouTube und Vimeo ab und funktioniert möglicherweise nicht immer.",
       "noProjectsYet": "Noch keine Projekte",

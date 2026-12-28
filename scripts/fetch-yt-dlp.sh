@@ -9,7 +9,7 @@
 # scripts/third-party-notices.mjs ships them with the app.
 set -euo pipefail
 
-YTDLP_VERSION=2026.08.19
+YTDLP_VERSION=2026.12.12
 DENO_VERSION=v2.9.7
 
 BIN=node_modules/youtube-dl-exec/bin
@@ -25,14 +25,14 @@ verify() {
   fi
 }
 
-# The plain "yt-dlp" asset is a Python zipapp that needs Python 3.10+, which
+# The plain "yt-dlp" asset is a Python zipapp that needs Python 3.11+, which
 # macOS does not ship. These are standalone builds.
 # yt-dlp_macos is a universal binary, so it covers Intel Macs too.
 case "$RUNNER_OS-$RUNNER_ARCH" in
-  Windows-*) YTDLP=yt-dlp.exe; YTDLP_SUM=66674953fe251b89f4d08c5f0e35e0728679bd67ab3d7d05c0562af101dd3e7a; EXE=.exe ;;
-  macOS-*) YTDLP=yt-dlp_macos; YTDLP_SUM=0f192b7ec147ab6288885d6351d9ab67367640029b4377576ef46dd79cf7b202; EXE= ;;
-  Linux-X64) YTDLP=yt-dlp_linux; YTDLP_SUM=58162f9bfdc27458ea47bfcb311cf47028f17d8154a8bf7d689861d46399230a; EXE= ;;
-  Linux-ARM64) YTDLP=yt-dlp_linux_aarch64; YTDLP_SUM=b16e4dab368a816cd05d477d698a605a6ae87ccee1c8ffd38fa21d7254141fcc; EXE= ;;
+  Windows-*) YTDLP=yt-dlp.exe; YTDLP_SUM=4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6; EXE=.exe ;;
+  macOS-*) YTDLP=yt-dlp_macos; YTDLP_SUM=1f5896e8d8f6a29c97ce1b9831923284cbe852d086a52b9d7286065e5bbed619; EXE= ;;
+  Linux-X64) YTDLP=yt-dlp_linux; YTDLP_SUM=57fb976d662123be366065e364f0f4a8924007c2988c7b1ca3b309201333cc7a; EXE= ;;
+  Linux-ARM64) YTDLP=yt-dlp_linux_aarch64; YTDLP_SUM=13bfe554bc33a4c476a57f95484ddc3003a67d57381002ce2193005b84cbb81a; EXE= ;;
   *) echo "No yt-dlp build for $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
 esac
 fetch "https://github.com/yt-dlp/yt-dlp/releases/download/$YTDLP_VERSION/$YTDLP" "$BIN/yt-dlp$EXE"

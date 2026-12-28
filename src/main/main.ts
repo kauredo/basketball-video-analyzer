@@ -76,8 +76,8 @@ import {
 import { RECEIVED_VIDEO_CHANGED, assertReceivedUnchanged, checkReceivedInPlace } from "./bundleFiles";
 import { MEDIA_SCHEME } from "../shared/media";
 import { buildDrawingGraph, selectClipDrawings, MAX_CLIP_DRAWINGS } from "../shared/clipDrawings";
-import { parseVideoLink } from "./videoLink";
-import { LineBuffer, downloadOutcome, lastPrintedPath, progressPercent, templateLiteral } from "./ytdlpOutput";
+import { downloadArgs, parseVideoLink } from "./videoLink";
+import { LineBuffer, downloadOutcome, isOutdatedError, lastPrintedPath, progressPercent, templateLiteral } from "./ytdlpOutput";
 import { ClipCuts } from "./clipProcesses";
 import { clipFileTitle, clipInputError } from "../shared/clipInput";
 import { safeFolderName } from "../shared/safeFolderName";
@@ -3143,23 +3143,13 @@ ipcMain.handle("download-youtube-video", async (event, url: string) => {
   const pathFile = path.join(downloadsDir, `.download-${randomUUID()}.txt`);
 
   return new Promise<{ filePath: string; fileName: string; success: boolean }>((resolve, reject) => {
-    const ytdlp = spawn(ytdlpPath, [
-      // YouTube's best MP4 video is AV1, and the bundled ffmpeg has no software
-      // AV1 decoder, so clips could not be cut from it. H.264 first.
-      // Vimeo often has only HLS streams with audio as ext=mp4, which no m4a
-      // or single-file branch matches, so the last resort merges any pair.
-      "-f", "bv[vcodec^=avc1]+ba[ext=m4a]/bv[vcodec^=avc1]+ba/bv[ext=mp4]+ba[ext=m4a]/bv+ba/b",
-      "--merge-output-format", "mp4",
-      "-o", path.join(downloadsDir, "%(title)s.%(ext)s"),
-      "--no-playlist",
-      "--newline",
-      "--print-to-file", "after_move:filepath", templateLiteral(pathFile),
-      // Merging video and audio needs ffmpeg, and most users have none on PATH.
-      "--ffmpeg-location", ffmpegPath,
-      ...(denoPath ? ["--js-runtimes", `deno:${denoPath}`] : []),
-      "--",
+    const ytdlp = spawn(ytdlpPath, downloadArgs({
       videoUrl,
-    ]);
+      outputTemplate: path.join(downloadsDir, "%(title)s.%(ext)s"),
+      pathFileTemplate: templateLiteral(pathFile),
+      ffmpegPath,
+      denoPath,
+    }));
     const download = { process: ytdlp, cancelled: false };
     activeDownload = download;
 
@@ -3183,8 +3173,11 @@ ipcMain.handle("download-youtube-video", async (event, url: string) => {
       }
     });
 
+    let outdated = false;
+    const errorLines = new LineBuffer();
     ytdlp.stderr.on("data", (data: Buffer) => {
       console.error("yt-dlp stderr:", data.toString());
+      if (errorLines.push(data.toString()).some(isOutdatedError)) outdated = true;
     });
 
     const finish = (error: Error | null) => {
@@ -3204,7 +3197,7 @@ ipcMain.handle("download-youtube-video", async (event, url: string) => {
         fileExists: !!filePath && fs.existsSync(filePath),
       });
       if (outcome === "cancelled") reject(new Error("DOWNLOAD_CANCELLED"));
-      else if (outcome === "failed") reject(new Error("DOWNLOAD_FAILED"));
+      else if (outcome === "failed") reject(new Error(outdated ? "DOWNLOAD_OUTDATED" : "DOWNLOAD_FAILED"));
       else resolve({ filePath: outcome.filePath, fileName: path.basename(outcome.filePath), success: true });
     };
 

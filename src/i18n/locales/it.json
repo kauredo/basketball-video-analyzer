@@ -569,6 +569,7 @@
       "youtubeDownload": "Importa",
       "youtubeDownloading": "Download in corso...",
       "youtubeDownloadError": "Impossibile scaricare questo video. Il sito potrebbe aver cambiato qualcosa. Riprova più tardi.",
+      "youtubeUpdateError": "Impossibile scaricare questo video. Aggiorna l'app all'ultima versione. Se l'hai già, riprova più tardi.",
       "youtubeInvalidUrl": "Questo non sembra un link video di YouTube o Vimeo. Prova a incollare l'URL completo dal browser.",
       "youtubeDisclaimer": "Dipende da YouTube e Vimeo e potrebbe non funzionare sempre.",
       "noProjectsYet": "Nessun progetto",

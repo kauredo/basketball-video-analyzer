@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LineBuffer, progressPercent, lastPrintedPath, templateLiteral, downloadOutcome } from "./ytdlpOutput.ts";
+import { LineBuffer, progressPercent, lastPrintedPath, templateLiteral, downloadOutcome, isOutdatedError } from "./ytdlpOutput.ts";
 
 test("LineBuffer keeps a split line until it is complete", () => {
   const buffer = new LineBuffer();
@@ -34,4 +34,20 @@ test("downloadOutcome puts cancel first, then failure, then the file", () => {
 
 test("templateLiteral doubles percent signs", () => {
   assert.equal(templateLiteral("/tmp/100%/x.txt"), "/tmp/100%%/x.txt");
+});
+
+test("tells an out-of-date yt-dlp from a network or video failure", () => {
+  const report =
+    "please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U";
+  assert.ok(isOutdatedError(`ERROR: [vimeo] 1: Got HTTP Error 403 when using impersonate target "chrome-152:windows-10"; ${report}`));
+  assert.ok(isOutdatedError(`ERROR: [youtube] x: An extractor error has occurred. (caused by KeyError('id')); ${report}`));
+  for (const line of [
+    `ERROR: [youtube] x: Unable to download API page: refused (caused by ProxyError('refused')); ${report}`,
+    `ERROR: [youtube] x: Unable to download API page: timed out (caused by TransportError('timed out')); ${report}`,
+    `WARNING: [youtube] x: Some formats may be missing; ${report}`,
+    "ERROR: [youtube] x: Private video. If the owner of this video has granted you access, please sign in.",
+    "ERROR: [vimeo] 1: Unable to download webpage: HTTP Error 404: Not Found (caused by <HTTPError 404: Not Found>)",
+  ]) {
+    assert.ok(!isOutdatedError(line), line);
+  }
 });

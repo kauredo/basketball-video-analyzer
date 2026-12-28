@@ -15,6 +15,14 @@ export const progressPercent = (line: string): number | null => {
   return match ? parseFloat(match[1]) : null;
 };
 
+// yt-dlp asks for an update on errors it did not expect, which is what a
+// changed site looks like. Some network failures ask for it too, so those are
+// ruled out by their cause.
+export const isOutdatedError = (line: string): boolean =>
+  line.startsWith("ERROR:") &&
+  line.includes("Confirm you are on the latest version") &&
+  !/\(caused by (TransportError|ProxyError|SSLError|CertificateVerifyError|HTTPError|IncompleteRead)/.test(line);
+
 // yt-dlp appends the final file path to a file of our own after it moves the
 // download into place, which also covers "has already been downloaded". The
 // file is UTF-8 whatever the console code page, so titles with accents survive.

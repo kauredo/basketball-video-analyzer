@@ -56,3 +56,34 @@ export const parseVideoLink = (value: string): string | null => {
   if (VIMEO_HOSTS.has(url.hostname)) return vimeoVideo(url);
   return null;
 };
+
+export const downloadArgs = (options: {
+  videoUrl: string; // as parseVideoLink returned it
+  outputTemplate: string;
+  pathFileTemplate: string;
+  ffmpegPath: string;
+  denoPath: string | null;
+}): string[] => [
+  // The person's own yt-dlp configuration must not change what an import does.
+  "--ignore-config",
+  // H.264 first: YouTube's best MP4 video is often AV1, which costs more to
+  // decode when it is played and cut.
+  // Vimeo often has only HLS streams with audio as ext=mp4, which no m4a
+  // or single-file branch matches, so the last resort merges any pair.
+  "-f", "bv[vcodec^=avc1]+ba[ext=m4a]/bv[vcodec^=avc1]+ba/bv[ext=mp4]+ba[ext=m4a]/bv+ba/b",
+  "--merge-output-format", "mp4",
+  "-o", options.outputTemplate,
+  "--no-playlist",
+  "--newline",
+  "--print-to-file", "after_move:filepath", options.pathFileTemplate,
+  // Merging video and audio needs ffmpeg, and most users have none on PATH.
+  "--ffmpeg-location", options.ffmpegPath,
+  // player.vimeo.com answers 403 to yt-dlp when the referer is the player link
+  // itself, which is what yt-dlp sends unless told otherwise.
+  ...(new URL(options.videoUrl).hostname === "player.vimeo.com"
+    ? ["--referer", "https://vimeo.com/"]
+    : []),
+  ...(options.denoPath ? ["--js-runtimes", `deno:${options.denoPath}`] : []),
+  "--",
+  options.videoUrl,
+];

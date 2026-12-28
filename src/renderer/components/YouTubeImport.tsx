@@ -48,6 +48,8 @@ export const YouTubeImport: React.FC<YouTubeImportProps> = ({
         // The user asked for this; nothing to report.
       } else if (code === "INVALID_YOUTUBE_URL") {
         setError(t("app.projects.youtubeInvalidUrl"));
+      } else if (code === "DOWNLOAD_OUTDATED") {
+        setError(t("app.projects.youtubeUpdateError"));
       } else {
         setError(t("app.projects.youtubeDownloadError"));
       }
