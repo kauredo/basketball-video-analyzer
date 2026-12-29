@@ -81,7 +81,7 @@ import { ClipCuts } from "./clipProcesses";
 import { clipFileTitle, clipInputError } from "../shared/clipInput";
 import { safeFolderName } from "../shared/safeFolderName";
 import { hasVideoExtension, PICKER_EXTENSIONS } from "../shared/videoPath";
-import { convertArgs, parseProbe, playablePlan, progressSeconds, ProbedVideo } from "./playable";
+import { convertArgs, parseProbe, playablePlan, progressSeconds, hevcPlaysOn, openOrConvert, ProbedVideo } from "./playable";
 import { isInsideDir } from "./insideDir";
 import { FIELD_KEYS, readFrame } from "../shared/scoreboardGlyphs";
 import { type FieldBoxes, type ScoreboardCrop, type ScoreboardLayout, type StoredSample, cleanLayout, fieldBoxes, layoutError, normBoxError, unionRegion } from "../shared/scoreboardLayout";
@@ -621,7 +621,7 @@ ipcMain.handle("cancel-clip-creation", async (_event, processId: string) => {
 });
 
 // Video file operations
-const selectVideoFile = async () => {
+const selectVideoFile = async (projectVideos: string[] = []) => {
   try {
     const result = await dialog.showOpenDialog(mainWindow, {
       properties: ["openFile"],
@@ -634,7 +634,7 @@ const selectVideoFile = async () => {
     });
 
     if (!result.canceled && result.filePaths.length > 0) {
-      return await ensurePlayable(result.filePaths[0]);
+      return await openOrConvert(result.filePaths[0], projectVideos, ensurePlayable);
     }
     return null;
   } catch (error) {
@@ -647,7 +647,7 @@ const selectVideoFile = async () => {
 const pickedVideos = createPickedPaths(10 * 60_000);
 
 ipcMain.handle("select-video-file", async () => {
-  const file = await selectVideoFile();
+  const file = await selectVideoFile(getProjectVideoPaths());
   if (file) pickedVideos.remember(file);
   return file;
 });
@@ -878,8 +878,9 @@ const planAndConvert = async (inputPath: string, force: boolean): Promise<string
     });
     return null;
   }
-  let plan = playablePlan(probe);
-  if (plan.kind === "plays" && force) plan = playablePlan(probe, true);
+  const hevcPlays = hevcPlaysOn(process.platform);
+  let plan = playablePlan(probe, false, hevcPlays);
+  if (plan.kind === "plays" && force) plan = playablePlan(probe, true, hevcPlays);
   if (plan.kind === "plays") return inputPath;
   const name = path.basename(inputPath);
   if (plan.kind === "no-video") {

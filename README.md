@@ -67,7 +67,7 @@ On an ARM machine, use the `arm64` file instead.
 
 #### Supported Video Formats
 
-- **Plays as is**: MP4, MOV, M4V, MKV and WebM with H.264, HEVC, VP9 or AV1 video
+- **Plays as is**: MP4, MOV, M4V, MKV and WebM with H.264, HEVC, VP9 or AV1 video. On Linux, HEVC is converted first
 - **Converted first**: camera files (.mts, .m2ts), .ts, .mpg, .vob, .3gp, .mxf, AVI, WMV, FLV and ProRes. The app asks, then writes an MP4 copy next to the original and leaves the original as it is. A copy that only repackages the video takes minutes; one that re-encodes can take as long as the game.
 - **Output**: MP4 (H.264 for maximum compatibility)
 

@@ -689,8 +689,16 @@
   gap: var(--spacing-md);
 }
 
+/* The column's gap is the spacing, without the browser's margins on top. */
+.placeholderContent h3,
+.placeholderContent p {
+  margin: 0;
+}
+
 .placeholderContent p {
   color: var(--on-black-text-2);
+  /* A file name with no spaces would spill past the column. */
+  overflow-wrap: anywhere;
 }
 
 .locateButton {
@@ -719,6 +727,16 @@
 .locateButton:focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: 2px;
+}
+
+.locateSecondary,
+.locateSecondary:hover {
+  background: transparent;
+  color: var(--on-black-text);
+}
+
+.locateSecondary:hover {
+  border-color: var(--on-black-text-2);
 }
 
 /* The well is ink in both themes, so the keycaps take the on-black colours. */
