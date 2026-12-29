@@ -62,3 +62,14 @@ test("normalizeReport turns anything into strings and numbers", async () => {
   assert.equal(labels.notes, "");
   assert.deepEqual(normalizeReport(null).data.byCategory, []);
 });
+
+test("the report links back to both sites, with the closing label carried through", async () => {
+  const { normalizeReport } = await import("./scoutingReport.ts");
+  const sent = normalizeReport({ labels: { madeWith: "Made with", statsApp: "[statsApp]" } });
+  const html = scoutingReportHtml(data, sent.labels, null);
+  const campaign = "\\?utm_source=basketballvideoanalyzer&amp;utm_medium=app&amp;utm_campaign=scouting-report";
+  assert.match(html, new RegExp(`<a href="https://basketballvideoanalyzer\\.com/${campaign}">Made with</a> · basketballvideoanalyzer\\.com`));
+  assert.match(html, new RegExp(`<a href="https://www\\.basketballstatsapp\\.com/${campaign}">\\[statsApp\\] \\(basketballstatsapp\\.com\\)</a>`));
+  // Same row group as the last clip, so a page break cannot strand it.
+  assert.match(html, /<tbody class="keep"><tr><td class="nowrap">0:12<\/td>(?:(?!<\/tbody>).)*\[statsApp\]/);
+});

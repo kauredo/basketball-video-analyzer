@@ -3,6 +3,8 @@ import type { ClipStatus } from "../../types/global";
 export const DONATION_URL = "https://ko-fi.com/kauredo";
 export const GITHUB_URL =
   "https://github.com/kauredo/basketball-video-analyzer";
+export const STATS_APP_URL =
+  "https://www.basketballstatsapp.com/?utm_source=basketballvideoanalyzer&utm_medium=app&utm_campaign=stats";
 export const DONATION_NUDGE_THRESHOLD = 25;
 
 /** A category with no colour of its own: a neutral that reads as unset, not as a real category. */

@@ -1,7 +1,7 @@
 import type { ProjectVideo } from "../../main/projectVideos";
 import { isSamePath } from "../../shared/clipDrawings";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilm, faClock, faStopwatch, faTags, faImage, faFilePdf } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/StatsDashboard.module.css";
@@ -12,7 +12,7 @@ import { svgToPng } from "../utils/svgToPng";
 import { withCause } from "../utils/errors";
 import { QUARTERS } from "../../shared/quarters";
 import { formatDuration } from "../utils/format";
-import { DEFAULT_CATEGORY_COLOR } from "../utils/constants";
+import { DEFAULT_CATEGORY_COLOR, STATS_APP_URL } from "../utils/constants";
 import {
   dotCategoryId,
   categoryShapes,
@@ -327,6 +327,7 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
             players: t("app.stats.reportPlayers"),
             quarter: t("app.stats.filterQuarter"),
             notes: t("app.clips.table.columnNotes"),
+            statsApp: t("app.stats.reportStatsApp"),
           },
           data: {
             videoName: t("app.projects.allGames"),
@@ -514,6 +515,21 @@ export const StatsDashboard: React.FC<StatsDashboardProps> = ({
           ))}
         </div>
       </section>}
+
+      <p className={styles.boxScore}>
+        <Trans
+          i18nKey="app.stats.boxScore"
+          components={{
+            app: (
+              <button
+                type="button"
+                className={styles.boxScoreLink}
+                onClick={() => window.electronAPI.openExternal(STATS_APP_URL)}
+              />
+            ),
+          }}
+        />
+      </p>
         </>
       ) : (
         <div className={styles.courtMap}>

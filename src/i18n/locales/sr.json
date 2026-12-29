@@ -704,6 +704,8 @@
       "reportPlayers": "Igrači",
       "reportSuccess": "Izveštaj sačuvan u {{path}}",
       "reportError": "Nije moguće sačuvati izveštaj",
+      "boxScore": "Ovi brojevi potiču iz klipova koje ste označili. Za vođenje statistike tokom utakmica postoji <app>Basketball Stats App</app>, od istog programera.",
+      "reportStatsApp": "Statistika i mape šuteva sa klupe: Basketball Stats App",
       "title": "Statistika",
       "stats": "Statistika",
       "noData": "Još nema klipova. Napravite klipove da vidite statistiku.",

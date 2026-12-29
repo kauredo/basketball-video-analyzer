@@ -680,6 +680,8 @@
       "reportPlayers": "Players",
       "reportSuccess": "Scouting report saved to {{path}}",
       "reportError": "Could not save the scouting report",
+      "boxScore": "These counts come from the clips you tagged. To keep box scores during games, there is <app>Basketball Stats App</app>, from the same developer.",
+      "reportStatsApp": "Box scores and shot charts from the bench: Basketball Stats App",
       "title": "Stats",
       "stats": "Stats",
       "noData": "No clips yet. Create some clips to see statistics.",

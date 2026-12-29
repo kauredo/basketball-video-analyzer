@@ -699,6 +699,8 @@
       "reportPlayers": "Joueurs",
       "reportSuccess": "Rapport enregistré dans {{path}}",
       "reportError": "Impossible d'enregistrer le rapport",
+      "boxScore": "Ces chiffres viennent des clips que vous avez étiquetés. Pour tenir les statistiques pendant les matchs, il y a <app>Basketball Stats App</app>, du même développeur.",
+      "reportStatsApp": "Statistiques et cartes de tirs depuis le banc : Basketball Stats App",
       "title": "Stats",
       "stats": "Stats",
       "noData": "Aucun clip pour le moment. Créez des clips pour voir les statistiques.",

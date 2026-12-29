@@ -1,5 +1,6 @@
 import { buildSession, parseSession, sessionFromLocal, writeSession } from "./sessionData";
 import { isSamePath } from "../shared/clipDrawings";
+import { isAllowedExternalUrl } from "../shared/externalUrls";
 import { app, BrowserWindow, ipcMain, dialog, shell, Menu, protocol } from "electron";
 import path from "path";
 import fs from "fs";
@@ -2019,17 +2020,8 @@ ipcMain.handle("getKeyBindings", async () => {
   return getKeyBindings();
 });
 
-const ALLOWED_EXTERNAL_URLS = [
-  "https://github.com/kauredo/basketball-video-analyzer",
-  "https://basketballvideoanalyzer.com",
-  "https://ko-fi.com/kauredo",
-];
-
 ipcMain.handle("open-external", async (_event, url: string) => {
-  const ok = ALLOWED_EXTERNAL_URLS.some(
-    allowed => url === allowed || url.startsWith(allowed + "/")
-  );
-  if (!ok) throw new Error("URL not allowed");
+  if (!isAllowedExternalUrl(url)) throw new Error("URL not allowed");
   await shell.openExternal(url);
   return true;
 });
