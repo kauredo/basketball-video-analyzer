@@ -16,12 +16,15 @@ interface PresentModeProps {
   clips: Clip[];
   categories: CategoryNode[];
   onClose: () => void;
+  /** The clip's file couldn't be played. */
+  onVideoError?: () => void;
 }
 
 export const PresentMode: React.FC<PresentModeProps> = ({
   clips,
   categories,
   onClose,
+  onVideoError,
 }) => {
   const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -38,6 +41,8 @@ export const PresentMode: React.FC<PresentModeProps> = ({
   const [controlsVisible, setControlsVisible] = useState(true);
 
   const currentClip = clips[displayIndex];
+  // Play on a clip card opens just that clip, which has nothing to step through.
+  const single = clips.length === 1;
 
   useEffect(() => {
     if (currentIndex === displayIndex) {
@@ -92,9 +97,9 @@ export const PresentMode: React.FC<PresentModeProps> = ({
 
   useEffect(() => {
     wake();
-    window.addEventListener("keydown", wake);
+    window.addEventListener("keydown", wake, true);
     return () => {
-      window.removeEventListener("keydown", wake);
+      window.removeEventListener("keydown", wake, true);
       window.clearTimeout(idleTimer.current);
     };
   }, [wake]);
@@ -127,6 +132,9 @@ export const PresentMode: React.FC<PresentModeProps> = ({
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // The game video listens on document: Space would play it underneath, and
+      // M would open the clip form. Tab goes on to the focus trap.
+      if (e.key !== "Tab") e.stopPropagation();
       switch (e.key) {
         case "Escape":
           onClose();
@@ -145,8 +153,8 @@ export const PresentMode: React.FC<PresentModeProps> = ({
           break;
       }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown, true);
+    return () => window.removeEventListener("keydown", handleKeyDown, true);
   }, [onClose, togglePlay, goToNext, goToPrev]);
 
   if (!currentClip) {
@@ -162,6 +170,7 @@ export const PresentMode: React.FC<PresentModeProps> = ({
     current: "{n}",
     total: clips.length,
   }).split("{n}");
+  const exitLabel = t(single ? "app.buttons.close" : "app.present.exit");
   const playLabel = isPlaying ? t("app.buttons.pause") : t("app.buttons.play");
 
   // The clip library sets container-type: inline-size, which makes it the
@@ -186,8 +195,8 @@ export const PresentMode: React.FC<PresentModeProps> = ({
         type="button"
         className={`${styles.iconBtn} ${styles.exitBtn}`}
         onClick={onClose}
-        aria-label={t("app.present.exit")}
-        title={t("app.present.exit")}
+        aria-label={exitLabel}
+        title={exitLabel}
       >
         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M6 6l12 12M18 6L6 18" />
@@ -205,6 +214,7 @@ export const PresentMode: React.FC<PresentModeProps> = ({
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
             onEnded={handleEnded}
+            onError={onVideoError}
             onTimeUpdate={e => {
               const video = e.currentTarget;
               setClipFraction(video.currentTime / video.duration);
@@ -233,11 +243,13 @@ export const PresentMode: React.FC<PresentModeProps> = ({
 
         <div className={styles.caption}>
           <div className={styles.captionLine}>
-            <p className={styles.counter}>
-              {counterBefore}
-              <span className={styles.counterNumber}>{displayIndex + 1}</span>
-              {counterAfter}
-            </p>
+            {!single && (
+              <p className={styles.counter}>
+                {counterBefore}
+                <span className={styles.counterNumber}>{displayIndex + 1}</span>
+                {counterAfter}
+              </p>
+            )}
             {getClipCategories(currentClip).map(category => (
               <span
                 key={category.id}
@@ -252,19 +264,21 @@ export const PresentMode: React.FC<PresentModeProps> = ({
 
           <div className={styles.controlStack}>
             <div className={styles.controls}>
-              <button
-                type="button"
-                className={styles.iconBtn}
-                onClick={goToPrev}
-                disabled={currentIndex === 0}
-                title={t("app.present.previous")}
-                aria-label={t("app.present.previous")}
-              >
-                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-                  <path d="M6 5v14" stroke="currentColor" strokeWidth="2" />
-                  <path d="M19 5.5v13L9 12z" fill="currentColor" />
-                </svg>
-              </button>
+              {!single && (
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={goToPrev}
+                  disabled={currentIndex === 0}
+                  title={t("app.present.previous")}
+                  aria-label={t("app.present.previous")}
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <path d="M6 5v14" stroke="currentColor" strokeWidth="2" />
+                    <path d="M19 5.5v13L9 12z" fill="currentColor" />
+                  </svg>
+                </button>
+              )}
               <button
                 type="button"
                 className={styles.iconBtn}
@@ -283,35 +297,39 @@ export const PresentMode: React.FC<PresentModeProps> = ({
                   </svg>
                 )}
               </button>
+              {!single && (
+                <button
+                  type="button"
+                  className={styles.iconBtn}
+                  onClick={goToNext}
+                  disabled={currentIndex === clips.length - 1}
+                  title={t("app.present.next")}
+                  aria-label={t("app.present.next")}
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                    <path d="M18 5v14" stroke="currentColor" strokeWidth="2" />
+                    <path d="M5 5.5v13L15 12z" fill="currentColor" />
+                  </svg>
+                </button>
+              )}
+            </div>
+            {!single && (
               <button
                 type="button"
-                className={styles.iconBtn}
-                onClick={goToNext}
-                disabled={currentIndex === clips.length - 1}
-                title={t("app.present.next")}
-                aria-label={t("app.present.next")}
+                role="switch"
+                aria-checked={autoAdvance}
+                className={styles.switch}
+                onClick={() => setAutoAdvance(prev => !prev)}
               >
-                <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
-                  <path d="M18 5v14" stroke="currentColor" strokeWidth="2" />
-                  <path d="M5 5.5v13L15 12z" fill="currentColor" />
-                </svg>
+                {t("app.present.autoAdvance")}
+                <span aria-hidden="true" className={styles.switchTrack}>
+                  <span className={styles.switchKnob} />
+                </span>
+                <span aria-hidden="true" className={styles.switchState}>
+                  {t(autoAdvance ? "app.present.on" : "app.present.off")}
+                </span>
               </button>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={autoAdvance}
-              className={styles.switch}
-              onClick={() => setAutoAdvance(prev => !prev)}
-            >
-              {t("app.present.autoAdvance")}
-              <span aria-hidden="true" className={styles.switchTrack}>
-                <span className={styles.switchKnob} />
-              </span>
-              <span aria-hidden="true" className={styles.switchState}>
-                {t(autoAdvance ? "app.present.on" : "app.present.off")}
-              </span>
-            </button>
+            )}
           </div>
         </div>
       </div>

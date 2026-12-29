@@ -140,7 +140,6 @@ export interface ElectronAPI {
     overlayImage: string;
   }) => Promise<{ filePath: string } | null>;
   openClipFolder: () => Promise<void>;
-  playClip: (clipPath: string) => Promise<void>;
   exportClipsByCategory: (params: {
     categoryIds: number[];
     clips: Array<{

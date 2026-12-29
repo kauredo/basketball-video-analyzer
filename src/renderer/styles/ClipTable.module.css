@@ -321,9 +321,14 @@
   line-height: 1;
 }
 
-.playBtn:hover {
+.playBtn:hover:not(:disabled) {
   border-color: var(--border-color-hover);
   background: var(--bg-hover);
+}
+
+.playBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .playBtn:focus-visible {

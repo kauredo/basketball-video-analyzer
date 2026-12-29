@@ -2067,25 +2067,6 @@ ipcMain.handle("delete-clip", async (_event, id: number) => {
   }
 });
 
-ipcMain.handle("play-clip", async (_event, clipPath: string) => {
-  try {
-    if (typeof clipPath !== "string" || !fs.existsSync(clipPath)) return;
-    // openPath launches whatever it is given, so only clip files go through.
-    const resolved = fs.realpathSync(clipPath);
-    const known =
-      isInsideDir(resolved, fs.realpathSync(getClipsDirectory())) ||
-      getClips(undefined).some(
-        clip => !!clip.output_path && path.resolve(clip.output_path) === path.resolve(clipPath)
-      );
-    if (known) {
-      shell.openPath(clipPath);
-    }
-  } catch (error) {
-    console.error("Error playing clip:", error);
-  }
-});
-
-
 ipcMain.handle("reset-database", async () => {
   try {
     // Delete all clip files using the centralized function

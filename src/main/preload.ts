@@ -69,7 +69,6 @@ export interface ElectronAPI {
     overlayImage: string;
   }) => Promise<{ filePath: string } | null>;
   openClipFolder: () => Promise<void>;
-  playClip: (clipPath: string) => Promise<void>;
   exportClipsByCategory: (params: {
     categoryIds: number[];
     clips: Array<{
@@ -252,7 +251,6 @@ const electronAPI: ElectronAPI = {
   exportAnnotatedFrame: params =>
     ipcRenderer.invoke("export-annotated-frame", params),
   openClipFolder: () => ipcRenderer.invoke("open-clip-folder"),
-  playClip: clipPath => ipcRenderer.invoke("play-clip", clipPath),
   exportClipsByCategory: params =>
     ipcRenderer.invoke("export-clips-by-category", params),
 
