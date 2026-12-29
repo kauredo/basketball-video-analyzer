@@ -680,6 +680,7 @@ ipcMain.handle("convert-project-video", async (_event, videoPath: unknown) => {
 // The feedback form sends this with a report. It never holds the file's name or path.
 ipcMain.handle("get-video-format", async (_event, videoPath: unknown) => {
   if (typeof videoPath !== "string" || !getProjectVideoPaths().includes(videoPath)) return null;
+  if (!allowedInputPath(videoPath)) return null;
   const probe = await probeVideo(videoPath);
   return probe && describeFormat(probe);
 });
