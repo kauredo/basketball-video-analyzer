@@ -247,6 +247,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
     [filteredClips, sortBy, sortOrder],
   );
 
+  const showTable = viewMode === "table" && sortedClips.length > 0;
   const withoutFile = clips.filter(clip => !clip.output_path).length;
   const summary = summarize(filteredClips, clips.length);
 
@@ -725,7 +726,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
       </div>
 
       {/* Scrollable Content */}
-      <div className={styles.clipLibraryContent}>
+      <div className={`${styles.clipLibraryContent} ${showTable ? styles.tableView : ""}`}>
         {!currentProject ? (
           <div className={styles.emptyState}>
             <div>
@@ -810,7 +811,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
             )}
 
             {/* Clips, as cards or as the editable table */}
-            {viewMode === "table" && sortedClips.length > 0 ? (
+            {showTable ? (
               <ClipTable
                 clips={sortedClips}
                 categories={categories}

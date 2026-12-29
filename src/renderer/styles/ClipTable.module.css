@@ -5,7 +5,13 @@
 .tableWrapper {
   display: flex;
   flex-direction: column;
-  min-height: 0;
+}
+
+/* Shrinks to the panel, down to about five rows. Two classes, to win over the
+   library's rule that nothing else in there shrinks. */
+.tableWrapper.tableWrapper {
+  flex-shrink: 1;
+  min-height: 12rem;
 }
 
 .tableScroll {

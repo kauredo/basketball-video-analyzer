@@ -178,10 +178,6 @@ and left alone, because each is bigger than a small fix or needs a decision:
   10:07 PM".
 - **Opening a project toasts "Drawings updated in 1 clip"** when a saved
   drawing falls inside a clip, on a plain open with no edit behind it.
-- **The side-panel table's header does not stick.** `.tableScroll` has
-  `overflow: auto` for sideways scrolling, which makes it the sticky ancestor,
-  but the vertical scroll happens in `.clipLibraryContent`, so the header
-  scrolls away with the rows. Fixing it means choosing which element scrolls.
 
 ## Design-audit batch (010-038)
 
