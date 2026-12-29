@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { convertArgs, parseProbe, playablePlan, progressSeconds, hevcPlaysOn, openOrConvert } from "./playable.ts";
+import { convertArgs, describeFormat, parseProbe, playablePlan, progressSeconds, hevcPlaysOn, openOrConvert } from "./playable.ts";
 
 // Trimmed `ffmpeg -i` output from the bundled ffmpeg.
 const probe = (container: string, ...streams: string[]) => parseProbe([
@@ -33,6 +33,12 @@ test("the frame size is the one the player shows", () => {
   ].join("\n"));
   assert.deepEqual([phone.width, phone.height], [1080, 1920]);
   assert.deepEqual([probe(MP4, AAC).width, probe(MP4, AAC).height], [null, null]);
+});
+
+test("the format line names the container, the codecs and the size, and nothing about the file", () => {
+  assert.equal(describeFormat(probe(MP4, H264, AAC)), "mov, h264, aac, 1920x1080");
+  assert.equal(describeFormat(probe("avi", "Video: mpeg4 (Simple Profile), yuv420p")), "avi, mpeg4, no audio");
+  assert.equal(describeFormat(probe(MP4, AAC)), "mov, no video, aac");
 });
 
 test("cover art is not the video stream", () => {

@@ -132,6 +132,10 @@
   line-height: var(--line-height-normal);
 }
 
+.typeHint.emailError {
+  color: var(--color-danger-ink);
+}
+
 .footer {
   display: flex;
   flex-direction: column;

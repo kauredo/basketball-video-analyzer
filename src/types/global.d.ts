@@ -216,6 +216,9 @@ export interface ElectronAPI {
   showSharedProject: () => Promise<void>;
   onShareProgress: (callback: (data: ShareProgress) => void) => void;
 
+  /** Container, codecs and size of a project's video, for the feedback form. */
+  getVideoFormat: (videoPath: string) => Promise<string | null>;
+
   // Video files for clips loaded from an old session
   cutClipFiles: (projectId: number) => Promise<{ cut: number; failed: number; error: string | null }>;
   cancelClipFiles: (projectId: number) => Promise<void>;

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import {
@@ -17,6 +17,8 @@ const DESC_MAX = 2000;
 type FeedbackType = "bug" | "feature" | "feedback";
 
 interface FeedbackModalProps {
+  /** The open video, whose format goes with the report. */
+  videoPath: string | null;
   onClose: () => void;
 }
 
@@ -28,18 +30,38 @@ const SELECTED_CLASS: Record<FeedbackType, string> = {
   feedback: styles.selectedFeedback,
 };
 
-export const FeedbackModal: React.FC<FeedbackModalProps> = ({ onClose }) => {
+export const FeedbackModal: React.FC<FeedbackModalProps> = ({ videoPath, onClose }) => {
   const { t } = useTranslation();
-  const { showSuccess, showError } = useToastContext();
+  const { showSuccess, showError, showWarning } = useToastContext();
   const [type, setType] = useState<FeedbackType>("bug");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [email, setEmail] = useState("");
+  const [emailInvalid, setEmailInvalid] = useState(false);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const [video, setVideo] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const systemInfo = `${navigator.platform} | ${navigator.userAgent.match(/Electron\/[\d.]+/)?.[0] || "Electron"}`;
+  useEffect(() => {
+    if (!videoPath) return;
+    let current = true;
+    window.electronAPI.getVideoFormat(videoPath).then(
+      format => { if (current) setVideo(format); },
+      error => console.error("Could not read the video's format:", error),
+    );
+    return () => { current = false; };
+  }, [videoPath]);
+
+  const electron = navigator.userAgent.match(/Electron\/[\d.]+/)?.[0] || "Electron";
+  const systemInfo = [navigator.platform, electron, video].filter(Boolean).join(" | ");
 
   const handleSubmit = async () => {
     if (!title.trim() || !description.trim()) return;
+    if (emailRef.current && !emailRef.current.checkValidity()) {
+      setEmailInvalid(true);
+      emailRef.current.focus();
+      return;
+    }
 
     setSubmitting(true);
     try {
@@ -55,12 +77,17 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ onClose }) => {
           // Not `process.platform`: `process` is undefined in the renderer, and
           // reading it threw before the request went out.
           platform: window.electronAPI.platform,
+          ...(video && { video }),
+          ...(email && { email }),
         }),
       });
 
       if (!res.ok) throw new Error("Failed");
 
-      showSuccess(t("app.feedback.submitSuccess"));
+      // The worker files the report even when it can't pass the address on.
+      const { emailSent } = await res.json().catch(() => ({}));
+      if (email && !emailSent) showWarning(t("app.feedback.emailNotSent"));
+      else showSuccess(t("app.feedback.submitSuccess"));
       onClose();
     } catch {
       showError(t("app.feedback.submitError"));
@@ -123,6 +150,32 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({ onClose }) => {
       {type === "bug" && (
         <div className={styles.typeHint}>{t("app.feedback.hint_bug")}</div>
       )}
+
+      <div className={styles.formGroup}>
+        <label htmlFor="feedback-email">{t("app.feedback.emailLabel")}</label>
+        <input
+          ref={emailRef}
+          id="feedback-email"
+          type="email"
+          className={styles.titleInput}
+          value={email}
+          onChange={(e) => {
+            // An email input hands over its value already trimmed.
+            setEmail(e.target.value);
+            setEmailInvalid(false);
+          }}
+          maxLength={254}
+          aria-invalid={emailInvalid}
+          aria-describedby="feedback-email-hint"
+        />
+        <div
+          id="feedback-email-hint"
+          className={`${styles.typeHint} ${emailInvalid ? styles.emailError : ""}`}
+          role={emailInvalid ? "alert" : undefined}
+        >
+          {t(emailInvalid ? "app.feedback.emailInvalid" : "app.feedback.emailHint")}
+        </div>
+      </div>
 
       <div className={styles.footer}>
         <div className={styles.systemInfo}>
