@@ -90,6 +90,7 @@ import { RawFrames, SAMPLES_PER_SECOND, cropFilter, cropTimes, cropsPerVideo, sa
 import { RECORDING_ALREADY_IN_PROJECT } from "./relink";
 import { removeProjectVideosDir } from "./projectVideosDir";
 import { createPickedPaths } from "./pickedPaths";
+import { answerPathsExist } from "./pathsExist";
 import { forgetPart, recordPart, sweepParts } from "./pendingParts";
 import { clipRows, clipsCsv, clipsJson } from "./clipsData";
 import { zipEntries } from "./zipEntries";
@@ -685,17 +686,9 @@ ipcMain.handle("received-video-changed", (_event, videoPath: unknown) => {
   }
 });
 
-ipcMain.handle("check-paths-exist", async (_event, paths: string[]) => {
-  const result: Record<string, boolean> = {};
-  for (const p of paths) {
-    try {
-      result[p] = typeof p === "string" && p.length > 0 && fs.existsSync(p);
-    } catch {
-      result[p] = false;
-    }
-  }
-  return result;
-});
+ipcMain.handle("check-paths-exist", (_event, paths: unknown) =>
+  // existsSync answers false for a path it can't read; it never throws.
+  answerPathsExist(paths, new Set(getProjectVideoPaths()), fs.existsSync));
 
 // Largest overlay PNG we'll accept from the renderer (decoded bytes). A 4K
 // drawing is well under this; the cap just bounds a malformed/oversized payload.
