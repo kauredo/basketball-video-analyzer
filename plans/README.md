@@ -176,8 +176,6 @@ and left alone, because each is bigger than a small fix or needs a decision:
 - **Project dates change format after a language round trip.** Switching the
   language away and back turns "27 Nov 2026, 22:07" into "Nov 27, 2026,
   10:07 PM".
-- **Opening a project toasts "Drawings updated in 1 clip"** when a saved
-  drawing falls inside a clip, on a plain open with no edit behind it.
 
 ## Design-audit batch (010-038)
 

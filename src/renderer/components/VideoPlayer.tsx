@@ -288,6 +288,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
       setReplayEnabled(seconds !== null);
       savePref(STORAGE_KEYS.ANNOTATION_REPLAY, seconds !== null);
       if (seconds !== null) {
+        if (seconds !== replaySeconds) drawingsEdited.current = true;
         setReplaySeconds(seconds);
         savePref(STORAGE_KEYS.ANNOTATION_REPLAY_SECONDS, seconds);
       }
@@ -436,10 +437,14 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
       loadAnnotations();
     }, [loadAnnotations]);
 
+    // Clips also catch up with their drawings when a project opens or a file is
+    // cut. That isn't news to the coach, so only their own edits are announced.
+    const drawingsEdited = useRef(false);
+
     const handleClipSyncFinished = useCallback(
-      (updated: number, failed: number) => {
+      (updated: number, failed: number, edited: boolean) => {
         if (updated > 0) {
-          showSuccess(t("app.telestration.clipsUpdated", { count: updated }));
+          if (edited) showSuccess(t("app.telestration.clipsUpdated", { count: updated }));
           onClipsUpdated();
         }
         if (failed > 0) showWarning(t("app.telestration.clipsUpdateFailed", { count: failed }));
@@ -460,6 +465,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
         annotationsFor === `${projectId}|${videoPath}` && metadataVideo === videoPath,
       defaultSeconds: replaySeconds,
       renderDrawing: renderClipDrawing,
+      edited: drawingsEdited,
       onFinished: handleClipSyncFinished,
     });
 
@@ -475,6 +481,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
           data: JSON.stringify(shapes),
           ...timing,
         });
+        drawingsEdited.current = true;
         await loadAnnotations();
         showSuccess(t("app.telestration.savedAnnotation"));
       } catch (error) {
@@ -507,6 +514,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
     ) => {
       try {
         await window.electronAPI.updateAnnotationTiming(id, changes);
+        drawingsEdited.current = true;
         await loadAnnotations();
       } catch (error) {
         console.error("Failed to update annotation:", error);
@@ -517,6 +525,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
     const deleteAnnotationById = async (id: number) => {
       try {
         await window.electronAPI.deleteAnnotation(id);
+        drawingsEdited.current = true;
         await loadAnnotations();
         showSuccess(t("app.telestration.deletedAnnotation"));
       } catch (error) {
