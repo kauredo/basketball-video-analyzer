@@ -177,9 +177,10 @@ export const App: React.FC = () => {
 
   // The court map plays clips with sound; however Stats opens, don't play
   // over the main video.
+  const pauseVideo = useCallback(() => videoPlayerRef.current?.pause?.(), []);
   useEffect(() => {
-    if (showStats) videoPlayerRef.current?.pause?.();
-  }, [showStats]);
+    if (showStats) pauseVideo();
+  }, [showStats, pauseVideo]);
 
   useEffect(() => {
     window.electronAPI.getAppVersion().then(setAppVersion).catch(() => {});
@@ -1123,6 +1124,7 @@ export const App: React.FC = () => {
                 currentProject={currentProject}
                 onClipsChanged={refreshClips}
                 onJumpToSource={handleClipSelect}
+                onPresent={pauseVideo}
                 onRequestWidth={ensureSidePanelWidth}
               />
             </div>

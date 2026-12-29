@@ -321,6 +321,8 @@ export const TelestrationLayer: React.FC<TelestrationLayerProps> = React.memo(({
   useEffect(() => {
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
+      // A clip playing over the window (PresentMode) has its own Space and Escape.
+      if ((e.target as Element).closest?.('[aria-modal="true"]')) return;
       if (e.key === " ") {
         const target = e.target as HTMLElement;
         if (["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(target.tagName)) return;

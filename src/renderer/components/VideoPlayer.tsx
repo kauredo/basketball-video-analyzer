@@ -304,7 +304,11 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
           setCurrentTime(time);
         }
       },
-      pause: () => videoRef.current?.pause(),
+      // A hold on a drawing has already paused the video and would resume it.
+      pause: () => {
+        releaseHold();
+        videoRef.current?.pause();
+      },
       // Current drawing as a native-resolution transparent PNG data URL, or
       // null if nothing is drawn. Used to burn annotations into exported clips.
       getOverlay: (): string | null => {

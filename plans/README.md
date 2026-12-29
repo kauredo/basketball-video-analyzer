@@ -173,9 +173,6 @@ Recorded so nobody re-audits them:
 Seen during the November 2026 UI polish pass (`fix/ui-polish-walkthrough`)
 and left alone, because each is bigger than a small fix or needs a decision:
 
-- **Card Play leaves the app.** The clip card's Play button calls
-  `shell.openPath`, so the clip opens in the system player instead of the
-  app's own.
 - **Project dates change format after a language round trip.** Switching the
   language away and back turns "27 Nov 2026, 22:07" into "Nov 27, 2026,
   10:07 PM".

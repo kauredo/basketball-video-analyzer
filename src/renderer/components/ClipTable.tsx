@@ -38,7 +38,7 @@ interface ClipTableProps {
   sortBy: SortField;
   sortOrder: "asc" | "desc";
   onToggleSort: (field: SortField) => void;
-  onPlay: (outputPath: string) => void;
+  onPlay: (clip: Clip) => void;
   onJumpToSource: (clip: Clip) => void;
   onUpdate: (id: number, updates: Partial<Clip>) => Promise<void>;
   /** One IPC round per entry, reported as a single result. */
@@ -473,7 +473,8 @@ export const ClipTable: React.FC<ClipTableProps> = ({
                     <button
                       type="button"
                       className={styles.playBtn}
-                      onClick={() => onPlay(clip.output_path)}
+                      onClick={() => onPlay(clip)}
+                      disabled={!clip.output_path}
                       aria-label={t("app.clips.playClip")}
                       title={t("app.clips.playClip")}
                     >

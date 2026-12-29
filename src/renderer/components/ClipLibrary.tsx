@@ -88,6 +88,8 @@ interface ClipLibraryProps {
   /** Clips were edited or deleted here, so App's copy (Timeline, Stats) is stale. */
   onClipsChanged: () => void;
   onJumpToSource: (clip: Clip) => void;
+  /** Clips are about to play over the window, so the game video should stop. */
+  onPresent: () => void;
   /** Ask the side panel for at least this many pixels. */
   onRequestWidth?: (minimum: number) => void;
 }
@@ -100,6 +102,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
   currentProject,
   onClipsChanged,
   onJumpToSource,
+  onPresent,
   onRequestWidth,
 }) => {
   const { t } = useTranslation();
@@ -127,7 +130,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">(() => loadPref(STORAGE_KEYS.CLIP_SORT_ORDER, "desc") as "asc" | "desc");
   const [isExporting, setIsExporting] = useState(false);
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
-  const [showPresent, setShowPresent] = useState(false);
+  const [presented, setPresented] = useState<Clip[] | null>(null);
   const [showShare, setShowShare] = useState(false);
   const [showDonationNudge, setShowDonationNudge] = useState(() =>
     nudgeDue(loadPref(STORAGE_KEYS.EXPORTED_CLIPS_TOTAL, 0)),
@@ -264,13 +267,9 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
     return `${minutes}:${seconds.toString().padStart(2, "0")}`;
   };
 
-  const handlePlayClip = async (clipPath: string) => {
-    try {
-      await window.electronAPI.playClip(clipPath);
-    } catch (error) {
-      console.error("Error playing clip:", error);
-      showError(withCause(t("app.clips.errorPlayingClip"), error));
-    }
+  const present = (toPlay: Clip[]) => {
+    onPresent();
+    setPresented(toPlay);
   };
 
   const handleDeleteClip = async (clipId: number) => {
@@ -693,7 +692,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
         <div className={styles.libraryActions}>
           <button
             type="button"
-            onClick={() => setShowPresent(true)}
+            onClick={() => present(sortedClips)}
             disabled={sortedClips.length === 0}
             className={`${styles.textBtn} ${styles.textBtnStrong}`}
           >
@@ -815,7 +814,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
                 sortBy={sortBy}
                 sortOrder={sortOrder}
                 onToggleSort={toggleSort}
-                onPlay={handlePlayClip}
+                onPlay={clip => present([clip])}
                 onJumpToSource={onJumpToSource}
                 onUpdate={handleUpdateClip}
                 onUpdateEach={handleUpdateEach}
@@ -978,7 +977,8 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
                             </button>
                             <button
                               type="button"
-                              onClick={() => handlePlayClip(clip.output_path)}
+                              onClick={() => present([clip])}
+                              disabled={!clip.output_path}
                               className={styles.actionBtn}
                               title={t("app.clips.playClip")}
                               aria-label={t("app.clips.playClip")}
@@ -1021,11 +1021,17 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
         )}
       </div>
 
-      {showPresent && sortedClips.length > 0 && (
+      {presented && (
         <PresentMode
-          clips={sortedClips}
+          clips={presented}
           categories={categories}
-          onClose={() => setShowPresent(false)}
+          onClose={() => setPresented(null)}
+          onVideoError={() => {
+            // One clip has nothing to move on to, and the toast shows under the overlay.
+            if (presented.length > 1) return;
+            setPresented(null);
+            showError(t("app.clips.errorPlayingClip"));
+          }}
         />
       )}
 
