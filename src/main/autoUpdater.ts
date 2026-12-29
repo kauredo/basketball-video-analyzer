@@ -1,7 +1,9 @@
 import { autoUpdater, dialog, BrowserWindow } from "electron";
 import { updateElectronApp, UpdateSourceType } from "update-electron-app";
 import log from "electron-log";
+import os from "os";
 import { nt } from "./nativeStrings";
+import { updateSupport } from "./updateSupport";
 
 // Configure logging
 log.transports.file.level = "info";
@@ -13,8 +15,7 @@ log.transports.file.level = "info";
 // download. This replaces electron-updater, which needs an NSIS build and an
 // app-update.yml that electron-forge never produces (hence the ENOENT on
 // Windows and silently-broken updates on macOS).
-const AUTO_UPDATE_SUPPORTED =
-  process.platform === "win32" || process.platform === "darwin";
+const UPDATE_SUPPORT = updateSupport(process.platform, os.release());
 
 let updatesStarted = false;
 let isManualCheck = false;
@@ -24,8 +25,8 @@ export function setupAutoUpdater(mainWindow: BrowserWindow) {
     console.log("Auto-updater disabled in development");
     return;
   }
-  if (!AUTO_UPDATE_SUPPORTED) {
-    log.info(`Auto-update not supported on platform ${process.platform}`);
+  if (UPDATE_SUPPORT !== "yes") {
+    log.info(`Auto-update not supported on ${process.platform} ${os.release()}`);
     return;
   }
 
@@ -118,11 +119,11 @@ export function checkForUpdates(mainWindow: BrowserWindow) {
     });
     return;
   }
-  if (!AUTO_UPDATE_SUPPORTED || !updatesStarted) {
+  if (UPDATE_SUPPORT !== "yes" || !updatesStarted) {
     dialog.showMessageBox(mainWindow, {
       type: "info",
       title: nt("updatesTitle"),
-      message: nt("updatesUnsupported"),
+      message: nt(UPDATE_SUPPORT === "old-macos" ? "updatesNeedNewerMacos" : "updatesUnsupported"),
       buttons: [nt("ok")],
     });
     return;

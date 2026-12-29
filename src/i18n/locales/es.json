@@ -880,6 +880,7 @@
       "installLater": "Instalar Más Tarde",
       "ok": "OK",
       "updatesTitle": "Actualizaciones",
+      "updatesNeedNewerMacos": "Las versiones nuevas de la aplicación necesitan macOS 13 o posterior. Esta es la última versión para el sistema de este Mac.",
       "updatesUnsupported": "Las actualizaciones automáticas no están disponibles en esta plataforma. La versión más reciente está en el sitio web.",
       "checkingTitle": "Buscando Actualizaciones",
       "checking": "Buscando actualizaciones...",

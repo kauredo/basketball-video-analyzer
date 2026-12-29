@@ -891,6 +891,7 @@
       "installLater": "Įdiegti Vėliau",
       "ok": "Gerai",
       "updatesTitle": "Atnaujinimai",
+      "updatesNeedNewerMacos": "Naujoms programos versijoms reikia macOS 13 ar naujesnės. Tai paskutinė versija šio „Mac“ sistemai.",
       "updatesUnsupported": "Automatiniai atnaujinimai šioje platformoje negalimi. Naujausia versija yra svetainėje.",
       "checkingTitle": "Tikrinami Atnaujinimai",
       "checking": "Tikrinami atnaujinimai...",
