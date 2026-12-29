@@ -3,6 +3,10 @@
 
 <head>
   <meta charset="UTF-8" />
+  <!-- Styles need unsafe-inline for style-loader, the block below and React's
+       style attributes. Scripts load from the app's own files only. -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: clip-media:; media-src 'self' blob: clip-media:; font-src 'self' data:; connect-src 'self' clip-media: https://bva-feedback.kauredo.workers.dev; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Basketball Video Analyzer</title>
   <style>
