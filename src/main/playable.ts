@@ -55,6 +55,15 @@ export const parseProbe = (stderr: string): ProbedVideo => {
   };
 };
 
+/** What a bug report says about the open video: "mov, hevc, aac, 1920x1080". */
+export const describeFormat = (probe: ProbedVideo): string =>
+  [
+    probe.container.split(",")[0],
+    probe.video ?? "no video",
+    probe.audio ?? "no audio",
+    probe.width && probe.height && `${probe.width}x${probe.height}`,
+  ].filter(Boolean).join(", ");
+
 /** Chromium decodes HEVC only in hardware, which it leaves off on Linux. */
 export const hevcPlaysOn = (platform: string) => platform !== "linux";
 

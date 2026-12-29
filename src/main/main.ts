@@ -84,7 +84,7 @@ import { ClipFilesRun, cutWaitingClips } from "./clipFilesRun";
 import { clipFileTitle, clipInputError } from "../shared/clipInput";
 import { safeFolderName } from "../shared/safeFolderName";
 import { hasVideoExtension, PICKER_EXTENSIONS } from "../shared/videoPath";
-import { convertArgs, parseProbe, playablePlan, progressSeconds, hevcPlaysOn, openOrConvert, ProbedVideo } from "./playable";
+import { convertArgs, describeFormat, parseProbe, playablePlan, progressSeconds, hevcPlaysOn, openOrConvert, ProbedVideo } from "./playable";
 import { isInsideDir } from "./insideDir";
 import { FIELD_KEYS, readFrame } from "../shared/scoreboardGlyphs";
 import { type FieldBoxes, type ScoreboardCrop, type ScoreboardLayout, type StoredSample, cleanLayout, fieldBoxes, layoutError, normBoxError, unionRegion } from "../shared/scoreboardLayout";
@@ -675,6 +675,13 @@ ipcMain.handle("convert-project-video", async (_event, videoPath: unknown) => {
   const copy = await ensurePlayable(videoPath, true);
   if (copy) pickedVideos.remember(copy);
   return copy;
+});
+
+// The feedback form sends this with a report. It never holds the file's name or path.
+ipcMain.handle("get-video-format", async (_event, videoPath: unknown) => {
+  if (typeof videoPath !== "string" || !getProjectVideoPaths().includes(videoPath)) return null;
+  const probe = await probeVideo(videoPath);
+  return probe && describeFormat(probe);
 });
 
 // Why a recording didn't play: the media scheme can only answer 403.

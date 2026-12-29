@@ -1449,7 +1449,7 @@ export const App: React.FC = () => {
               </button>
             </div>
             <div className={styles.modalBody}>
-              <FeedbackModal onClose={() => setShowFeedback(false)} />
+              <FeedbackModal videoPath={videoPath} onClose={() => setShowFeedback(false)} />
             </div>
           </div>
         </div>
