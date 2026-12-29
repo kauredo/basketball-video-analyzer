@@ -322,6 +322,10 @@ const createMenu = (mainWindow: BrowserWindow): void => {
   Menu.setApplicationMenu(menu);
 };
 
+// On Windows and Linux the spellchecker downloads its dictionaries from Google,
+// even with `spellcheck: false`. No languages, no download. macOS has its own.
+app.on("session-created", session => session.setSpellCheckerLanguages([]));
+
 const createWindow = (): void => {
   mainWindow = new BrowserWindow({
     height: 1000,
@@ -336,8 +340,6 @@ const createWindow = (): void => {
       nodeIntegration: false,
       contextIsolation: true,
       preload: path.join(__dirname, "preload.js"),
-      // On Windows and Linux the spellchecker downloads dictionaries from Google.
-      spellcheck: process.platform === "darwin",
     },
     titleBarStyle: "default",
     show: false,
