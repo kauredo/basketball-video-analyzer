@@ -53,7 +53,7 @@ On an ARM machine, use the `arm64` file instead.
 
 #### Minimum Requirements
 
-- **OS**: Windows 10, macOS 11 (Apple Silicon or Intel), or Ubuntu 18.04+
+- **OS**: Windows 10, macOS 11 (Apple Silicon or Intel), or Linux with glibc 2.31 or newer (Ubuntu 20.04, Debian 11). YouTube import may not work on macOS 11, because the bundled Deno is built for macOS 12
 - **RAM**: 4GB minimum, 8GB recommended
 - **Storage**: 2GB free space (plus space for video clips)
 - **CPU**: Intel i5 or AMD equivalent
