@@ -4,7 +4,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFilm } from "@fortawesome/free-solid-svg-icons";
 import styles from "../styles/ContextualHint.module.css";
 import { useToastContext } from "../contexts/ToastContext";
-import { withCause } from "../utils/errors";
+import { errorCode, explainError } from "../utils/errors";
 import { PlayheadProgress } from "./PlayheadProgress";
 
 const CAUSES: Record<string, string> = {
@@ -30,13 +30,15 @@ export const MissingClipFiles: React.FC<MissingClipFilesProps> = ({ projectId, c
 
   useEffect(() => {
     window.electronAPI.onClipFilesProgress(data => {
-      setProgress(data);
-      // The clip before this one just got its file.
-      if (data.current !== current.current && data.current > 1) onClipsChanged();
-      current.current = data.current;
+      if (data.projectId !== projectId) return;
+      setProgress(data.progress);
+      const next = data.progress?.current ?? 0;
+      // The clip before this one just got its file, or the run ended.
+      if (next !== current.current && next !== 1) onClipsChanged();
+      current.current = next;
     });
     return () => window.electronAPI.removeAllListeners("clip-files-progress");
-  }, [onClipsChanged]);
+  }, [projectId, onClipsChanged]);
 
   const cutFiles = async () => {
     setProgress({ current: 1, total: count, percent: 0 });
@@ -48,11 +50,11 @@ export const MissingClipFiles: React.FC<MissingClipFilesProps> = ({ projectId, c
         showError([t("app.clips.cutFiles.failed", { count: failed }), cause && t(cause)].filter(Boolean).join(" "));
       }
     } catch (error) {
+      // Coming back to a project that is still being cut: its progress shows up here.
+      if (errorCode(error) === "ERROR_CLIP_FILES_RUNNING") return;
       console.error("Error cutting clip files:", error);
-      showError(withCause(t("app.clips.cutFiles.failed", { count }), error));
-    } finally {
+      showError(explainError(t("app.clips.cutFiles.failed", { count }), error));
       setProgress(null);
-      onClipsChanged();
     }
   };
 
@@ -69,7 +71,7 @@ export const MissingClipFiles: React.FC<MissingClipFilesProps> = ({ projectId, c
         <button
           type="button"
           className={styles.action}
-          onClick={progress ? () => window.electronAPI.cancelClipFiles() : cutFiles}
+          onClick={progress ? () => window.electronAPI.cancelClipFiles(projectId) : cutFiles}
         >
           {progress ? t("app.buttons.cancel") : t("app.clips.cutFiles.action")}
         </button>

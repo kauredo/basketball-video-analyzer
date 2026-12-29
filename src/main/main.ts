@@ -80,6 +80,7 @@ import { buildDrawingGraph, selectClipDrawings, MAX_CLIP_DRAWINGS } from "../sha
 import { downloadArgs, parseVideoLink } from "./videoLink";
 import { LineBuffer, downloadOutcome, isOutdatedError, lastPrintedPath, progressPercent, templateLiteral } from "./ytdlpOutput";
 import { ClipCuts } from "./clipProcesses";
+import { ClipFilesRun, cutWaitingClips } from "./clipFilesRun";
 import { clipFileTitle, clipInputError } from "../shared/clipInput";
 import { safeFolderName } from "../shared/safeFolderName";
 import { hasVideoExtension, PICKER_EXTENSIONS } from "../shared/videoPath";
@@ -1471,69 +1472,54 @@ ipcMain.handle(
   }
 );
 
-// One "Cut video files" run at a time.
-interface ClipFilesRun {
-  cancelled: boolean;
-  processId: string | null;
-}
-let clipFilesRun: ClipFilesRun | null = null;
+// The "Cut video files" runs in progress, by project.
+const clipFilesRuns = new Map<number, ClipFilesRun & { done: Promise<unknown> }>();
+
+const cancelClipFiles = (run: ClipFilesRun) => {
+  run.cancelled = true;
+  if (run.processId) clipCuts.cancel(run.processId);
+};
 
 // Cuts the clips that came from an old session file, which has their times but
 // not their videos. Saved drawings are burned in afterwards by the drawing
 // sync, which re-cuts any clip whose file doesn't have them.
 ipcMain.handle("cut-clip-files", async (event, projectId: unknown) => {
-  if (typeof projectId !== "number" || !Number.isSafeInteger(projectId) || projectId < 1) {
-    throw new Error("ERROR_INVALID_PROJECT");
-  }
-  if (clipFilesRun) throw new Error("ERROR_CLIP_FILES_RUNNING");
-  const run: ClipFilesRun = { cancelled: false, processId: null };
-  clipFilesRun = run;
+  if (!validProjectId(projectId)) throw new Error("ERROR_INVALID_PROJECT");
+  if (clipFilesRuns.has(projectId)) throw new Error("ERROR_CLIP_FILES_RUNNING");
   const waiting = getClips(projectId).filter(clip => !clip.output_path).map(clip => clip.id!);
-  let cut = 0;
-  let failed = 0;
-  let error: string | null = null;
-  try {
-    for (const [index, id] of waiting.entries()) {
-      if (run.cancelled) break;
-      // Deleted, or given a file by a merge, since the run started.
-      const clip = getClipById(id);
-      if (!clip || clip.output_path) continue;
-      const report = (percent: number) => {
-        if (event.sender.isDestroyed()) return;
-        event.sender.send("clip-files-progress", { current: index + 1, total: waiting.length, percent });
-      };
-      report(0);
-      try {
-        const inputPath = allowedInputPath(clip.video_path);
-        if (!inputPath) throw new Error("ERROR_FILE_NOT_FOUND");
-        const files = await cutClipFiles({
-          inputPath,
-          startTime: clip.start_time,
-          duration: clip.end_time - clip.start_time,
-          title: clip.title,
-          drawings: [],
-          onStart: processId => { run.processId = processId; },
-          onProgress: report,
-        });
-        if (setClipFiles(id, files.outputPath, files.thumbnailPath)) cut++;
-        else removeClipFiles(files.outputPath, files.thumbnailPath);
-      } catch (cutError) {
-        if (run.cancelled) break;
-        console.error(`Could not cut the file for clip ${id}:`, cutError);
-        failed++;
-        error ??= (cutError as Error).message;
-      }
-    }
-  } finally {
-    clipFilesRun = null;
-  }
-  return { cut, failed, error };
+  const report = (progress: { current: number; total: number; percent: number } | null) =>
+    sendProgress(event.sender, "clip-files-progress", { projectId, progress });
+  const run: ClipFilesRun = { cancelled: false, processId: null };
+  const done = cutWaitingClips(waiting, run, {
+    getClip: getClipById,
+    cut: async (clip, index) => {
+      const onProgress = (percent: number) => report({ current: index + 1, total: waiting.length, percent });
+      onProgress(0);
+      const inputPath = allowedInputPath(clip.video_path);
+      if (!inputPath) throw new Error("ERROR_FILE_NOT_FOUND");
+      return cutClipFiles({
+        inputPath,
+        startTime: clip.start_time,
+        duration: clip.end_time - clip.start_time,
+        title: clip.title,
+        drawings: [],
+        onStart: processId => { run.processId = processId; },
+        onProgress,
+      });
+    },
+    save: (clip, files) => setClipFiles(clip, files.outputPath, files.thumbnailPath),
+    remove: files => removeClipFiles(files.outputPath, files.thumbnailPath),
+  }).finally(() => {
+    clipFilesRuns.delete(projectId);
+    report(null);
+  });
+  clipFilesRuns.set(projectId, Object.assign(run, { done }));
+  return done;
 });
 
-ipcMain.handle("cancel-clip-files", () => {
-  if (!clipFilesRun) return;
-  clipFilesRun.cancelled = true;
-  if (clipFilesRun.processId) clipCuts.cancel(clipFilesRun.processId);
+ipcMain.handle("cancel-clip-files", (_event, projectId: unknown) => {
+  const run = validProjectId(projectId) && clipFilesRuns.get(projectId);
+  if (run) cancelClipFiles(run);
 });
 
 ipcMain.handle("open-clip-folder", async () => {
@@ -2584,6 +2570,14 @@ app.on("before-quit", event => {
     const { process: child } = conversion;
     child.once("close", () => setImmediate(() => app.quit()));
     cancelConversion();
+    return;
+  }
+  // So would a clip being cut by "Cut video files".
+  if (clipFilesRuns.size > 0) {
+    event.preventDefault();
+    const runs = [...clipFilesRuns.values()];
+    runs.forEach(cancelClipFiles);
+    Promise.allSettled(runs.map(run => run.done)).then(() => app.quit());
     return;
   }
   if (!shareOperations.running) return;

@@ -772,6 +772,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
             </div>
 
             <MissingClipFiles
+              key={currentProject.id}
               projectId={currentProject.id}
               count={withoutFile}
               onClipsChanged={onClipsChanged}

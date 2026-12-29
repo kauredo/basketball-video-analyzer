@@ -1601,10 +1601,12 @@ export const setClipDrawingsKey = (id: number, key: string): void => {
   db.prepare("UPDATE clips SET drawings_key = ? WHERE id = ?").run(key, id);
 };
 
-/** Gives a clip its first files. False when it was deleted or got some meanwhile. */
-export const setClipFiles = (id: number, outputPath: string, thumbnailPath: string): boolean =>
-  db.prepare("UPDATE clips SET output_path = ?, thumbnail_path = ? WHERE id = ? AND output_path = ''")
-    .run(outputPath, thumbnailPath, id).changes > 0;
+/** Gives a clip its first files. False when it was deleted, moved or got some during the cut. */
+export const setClipFiles = (clip: Clip, outputPath: string, thumbnailPath: string): boolean =>
+  db.prepare(
+    `UPDATE clips SET output_path = ?, thumbnail_path = ?
+     WHERE id = ? AND output_path = '' AND video_path = ? AND start_time = ? AND end_time = ?`
+  ).run(outputPath, thumbnailPath, clip.id, clip.video_path, clip.start_time, clip.end_time).changes > 0;
 
 /**
  * Columns a caller may set. `updateClip` interpolates field names into the SQL
