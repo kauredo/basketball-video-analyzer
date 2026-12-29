@@ -39,6 +39,8 @@ interface ClipTableProps {
   sortOrder: "asc" | "desc";
   onToggleSort: (field: SortField) => void;
   onPlay: (clip: Clip) => void;
+  /** The clip last opened. `selected` in here means ticked. */
+  currentClipId: number | null;
   onJumpToSource: (clip: Clip) => void;
   onUpdate: (id: number, updates: Partial<Clip>) => Promise<void>;
   /** One IPC round per entry, reported as a single result. */
@@ -55,6 +57,7 @@ export const ClipTable: React.FC<ClipTableProps> = ({
   sortOrder,
   onToggleSort,
   onPlay,
+  currentClipId,
   onJumpToSource,
   onUpdate,
   onUpdateEach,
@@ -311,6 +314,7 @@ export const ClipTable: React.FC<ClipTableProps> = ({
                   key={clip.id}
                   className={selected.has(clip.id) ? styles.rowSelected : undefined}
                   data-status={clip.status ?? undefined}
+                  aria-current={currentClipId === clip.id ? "true" : undefined}
                 >
                   <td className={styles.selectCell}>
                     <input

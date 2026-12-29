@@ -594,7 +594,9 @@ export const App: React.FC = () => {
   // False when no game in the project has the clip's video.
   const switchRecordingRef = useRef(switchRecording);
   switchRecordingRef.current = switchRecording;
+  const [selectedClipId, setSelectedClipId] = useState<number | null>(null);
   const handleClipSelect = useCallback((clip: Clip): boolean => {
+    setSelectedClipId(clip.id);
     if (videoPath && isSamePath(clip.video_path, videoPath)) {
       handleTimeSeek(clip.start_time);
       return true;
@@ -1078,6 +1080,7 @@ export const App: React.FC = () => {
                     markInTime={markInTime}
                     markOutTime={markOutTime}
                     onTimeSeek={handleTimeSeek}
+                    selectedClipId={selectedClipId}
                     onClipSelect={handleClipSelect}
                     listWidth={bottomListWidth}
                     onListWidthChange={onUserListWidthChange}
@@ -1123,6 +1126,7 @@ export const App: React.FC = () => {
                 onRefresh={refreshTrigger}
                 currentProject={currentProject}
                 onClipsChanged={refreshClips}
+                selectedClipId={selectedClipId}
                 onJumpToSource={handleClipSelect}
                 onPresent={pauseVideo}
                 onRequestWidth={ensureSidePanelWidth}

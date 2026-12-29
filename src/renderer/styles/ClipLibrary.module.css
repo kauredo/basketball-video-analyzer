@@ -122,6 +122,12 @@
   background: var(--bg-tertiary);
 }
 
+/* The clip last opened, marked the way the bottom list marks it. */
+.clipCard.selected {
+  background: var(--bg-quaternary);
+  box-shadow: inset 2px 0 0 var(--text-primary);
+}
+
 .clipThumbnail {
   position: relative;
   flex: none;

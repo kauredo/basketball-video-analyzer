@@ -53,6 +53,8 @@ interface TimelineProps {
   markInTime: number | null;
   markOutTime: number | null;
   onTimeSeek: (time: number) => void;
+  /** The clip last opened, here or in the clip library. */
+  selectedClipId: number | null;
   onClipSelect: (clip: Clip) => void;
   listWidth: ListWidth;
   onListWidthChange: (width: ListWidth) => void;
@@ -67,12 +69,12 @@ export const Timeline: React.FC<TimelineProps> = React.memo(({
   markInTime,
   markOutTime,
   onTimeSeek,
+  selectedClipId,
   onClipSelect,
   listWidth,
   onListWidthChange,
 }) => {
   const { t } = useTranslation();
-  const [selectedClip, setSelectedClip] = useState<Clip | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterCategory, setFilterCategory] = useState<number | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -301,7 +303,6 @@ export const Timeline: React.FC<TimelineProps> = React.memo(({
   // Handle a click on a timeline segment, seeking to the clicked point inside it
   const handleClipClick = (clip: Clip, event: React.MouseEvent) => {
     event.stopPropagation();
-    setSelectedClip(clip);
     onClipSelect(clip);
 
     // Calculate the exact time within the clip based on click position
@@ -334,7 +335,6 @@ export const Timeline: React.FC<TimelineProps> = React.memo(({
   });
 
   const selectFromList = (clip: Clip) => {
-    setSelectedClip(clip);
     onClipSelect(clip); // App seeks to start_time, switching recording if needed
   };
 
@@ -503,11 +503,11 @@ export const Timeline: React.FC<TimelineProps> = React.memo(({
                   {shownClips.map(clip => (
                     <tr
                       key={clip.id}
-                      className={selectedClip?.id === clip.id ? styles.selected : undefined}
+                      className={selectedClipId === clip.id ? styles.selected : undefined}
                       onClick={() => selectFromList(clip)}
                       onKeyDown={e => onRowKey(e, clip)}
                       tabIndex={0}
-                      aria-current={selectedClip?.id === clip.id ? "true" : undefined}
+                      aria-current={selectedClipId === clip.id ? "true" : undefined}
                     >
                       {columns.map(col => <td key={col} className={styles[`col_${col}`]}>{cell(col, clip)}</td>)}
                     </tr>
@@ -702,7 +702,7 @@ export const Timeline: React.FC<TimelineProps> = React.memo(({
                               key={id}
                               className={`${styles.timelineClip} ${
                                 styles[`markerShape${trackIndex % 3}`]
-                              } ${selectedClip?.id === id ? styles.selectedClip : ""} ${
+                              } ${selectedClipId === id ? styles.selectedClip : ""} ${
                                 justCreated === id ? styles.justCreated : ""
                               }`}
                               style={{
@@ -723,7 +723,7 @@ export const Timeline: React.FC<TimelineProps> = React.memo(({
                             <div
                               key={`c${id}`}
                               className={`${styles.timelineClip} ${styles.childTick} ${
-                                selectedClip?.id === id ? styles.selectedClip : ""
+                                selectedClipId === id ? styles.selectedClip : ""
                               }`}
                               style={{
                                 left: `${percentOf(clip.start_time)}%`,
