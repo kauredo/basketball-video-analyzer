@@ -92,6 +92,7 @@ import { RawFrames, SAMPLES_PER_SECOND, cropFilter, cropTimes, cropsPerVideo, sa
 import { RECORDING_ALREADY_IN_PROJECT } from "./relink";
 import { removeProjectVideosDir } from "./projectVideosDir";
 import { createPickedPaths } from "./pickedPaths";
+import { createDialogFolders, type DialogKind } from "./dialogFolders";
 import { answerPathsExist } from "./pathsExist";
 import { forgetPart, recordPart, sweepParts } from "./pendingParts";
 import { clipRows, clipsCsv, clipsJson } from "./clipsData";
@@ -628,10 +629,18 @@ ipcMain.handle("cancel-clip-creation", async (_event, processId: string) => {
   }
 });
 
+const showOpenDialog = async (kind: DialogKind, options: Electron.OpenDialogOptions) => {
+  const folders = createDialogFolders(path.join(app.getPath("userData"), "dialog-folders.json"));
+  const result = await dialog.showOpenDialog(mainWindow, { defaultPath: folders.get(kind), ...options });
+  const picked = result.canceled ? undefined : result.filePaths[0];
+  if (picked) folders.remember(kind, options.properties?.includes("openDirectory") ? picked : path.dirname(picked));
+  return result;
+};
+
 // Video file operations
 const selectVideoFile = async (projectVideos: string[] = []) => {
   try {
-    const result = await dialog.showOpenDialog(mainWindow, {
+    const result = await showOpenDialog("video", {
       properties: ["openFile"],
       filters: [
         {
@@ -1570,7 +1579,7 @@ ipcMain.handle(
     }
   ) => {
     try {
-      const result = await dialog.showOpenDialog(mainWindow, {
+      const result = await showOpenDialog("export", {
         properties: ["openDirectory"],
         title: "Select Export Directory",
       });
@@ -2534,7 +2543,7 @@ ipcMain.handle("save-session", async (_event, projectId: number) => {
 const pickSessionRecording = async (
   name: string, index: number, count: number, taken: string[],
 ): Promise<string | null> => {
-  const videoResult = await dialog.showOpenDialog(mainWindow, {
+  const videoResult = await showOpenDialog("video", {
     title: count > 1
       ? `${index + 1}/${count} · ${name}`
       : name || "Select Video File for This Session",
@@ -2878,7 +2887,7 @@ const shareProject = async (
   checkReceived();
   const plan = await planShareCopies({ recordings, clips: getClips(projectId), includeVideos });
 
-  const picked = await dialog.showOpenDialog(mainWindow, {
+  const picked = await showOpenDialog("share", {
     title: nt("shareDialogTitle"),
     properties: ["openDirectory", "createDirectory"],
   });
@@ -3082,7 +3091,7 @@ const mergeSharedProject = async (
 // project already here goes to the review, anything else imports as new.
 // Every file in the folder goes through resolveBundleFile.
 const openSharedProject = async (sender: Electron.WebContents, signal: AbortSignal) => {
-  const picked = await dialog.showOpenDialog(mainWindow, {
+  const picked = await showOpenDialog("project", {
     title: nt("openSharedDialogTitle"),
     properties: ["openFile"],
     filters: [{ name: nt("sharedProjectFiles"), extensions: ["bvap", "json"] }],
