@@ -91,6 +91,16 @@
   --rail: var(--text-primary);
 }
 
+/* The clip last opened. The status rail is at the row's edge, so this sits on
+   the title cell. */
+.clipTable tbody tr[aria-current] {
+  background: var(--bg-quaternary);
+}
+
+.clipTable tbody tr[aria-current] .titleCell {
+  box-shadow: inset 2px 0 0 var(--text-primary);
+}
+
 .selectCell {
   width: 2rem;
   min-width: 2rem;

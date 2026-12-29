@@ -87,6 +87,8 @@ interface ClipLibraryProps {
   currentProject: any | null;
   /** Clips were edited or deleted here, so App's copy (Timeline, Stats) is stale. */
   onClipsChanged: () => void;
+  /** The clip last opened, here or in the bottom list. */
+  selectedClipId: number | null;
   onJumpToSource: (clip: Clip) => void;
   /** Clips are about to play over the window, so the game video should stop. */
   onPresent: () => void;
@@ -101,6 +103,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
   onRefresh,
   currentProject,
   onClipsChanged,
+  selectedClipId,
   onJumpToSource,
   onPresent,
   onRequestWidth,
@@ -815,6 +818,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
                 sortOrder={sortOrder}
                 onToggleSort={toggleSort}
                 onPlay={clip => present([clip])}
+                currentClipId={selectedClipId}
                 onJumpToSource={onJumpToSource}
                 onUpdate={handleUpdateClip}
                 onUpdateEach={handleUpdateEach}
@@ -851,7 +855,11 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
               ) : (
                 sortedClips.map(clip => {
                   return (
-                    <div key={clip.id} className={styles.clipCard}>
+                    <div
+                      key={clip.id}
+                      className={`${styles.clipCard} ${selectedClipId === clip.id ? styles.selected : ""}`}
+                      aria-current={selectedClipId === clip.id ? "true" : undefined}
+                    >
                       {/* Clip Thumbnail */}
                       <div className={styles.clipThumbnail}>
                         {clip.thumbnail_path ? (
