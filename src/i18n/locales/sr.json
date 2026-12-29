@@ -891,6 +891,7 @@
       "installLater": "Instaliraj Kasnije",
       "ok": "U redu",
       "updatesTitle": "Ažuriranja",
+      "updatesNeedNewerMacos": "Nove verzije aplikacije zahtevaju macOS 13 ili noviji. Ovo je poslednja verzija za sistem ovog Maca.",
       "updatesUnsupported": "Automatska ažuriranja nisu dostupna na ovoj platformi. Najnovija verzija je na veb-sajtu.",
       "checkingTitle": "Provera Ažuriranja",
       "checking": "Provera ažuriranja...",

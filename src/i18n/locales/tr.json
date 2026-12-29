@@ -881,6 +881,7 @@
       "installLater": "Daha Sonra Kur",
       "ok": "Tamam",
       "updatesTitle": "Güncellemeler",
+      "updatesNeedNewerMacos": "Uygulamanın yeni sürümleri macOS 13 veya sonrasını gerektirir. Bu, bu Mac'in sistemi için son sürümdür.",
       "updatesUnsupported": "Otomatik güncellemeler bu platformda kullanılamıyor. En son sürüm web sitesinde.",
       "checkingTitle": "Güncellemeler Denetleniyor",
       "checking": "Güncellemeler denetleniyor...",

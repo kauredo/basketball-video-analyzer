@@ -902,6 +902,7 @@
       "installLater": "Namesti Pozneje",
       "ok": "V redu",
       "updatesTitle": "Posodobitve",
+      "updatesNeedNewerMacos": "Nove različice aplikacije potrebujejo macOS 13 ali novejši. To je zadnja različica za sistem tega Maca.",
       "updatesUnsupported": "Samodejne posodobitve na tej platformi niso na voljo. Najnovejša različica je na spletni strani.",
       "checkingTitle": "Preverjanje Posodobitev",
       "checking": "Preverjanje posodobitev...",
