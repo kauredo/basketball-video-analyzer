@@ -5,6 +5,33 @@ All notable changes to Basketball Video Analyzer will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.21.0] - 2026-12-29
+
+**This is the last version for macOS 11 and 12.** The next one needs macOS 13. If your Mac is on 11 or 12, install this version: it stops updating there, so you won't get a version that can't open.
+
+### Added
+
+- **Cut video files for clips from an old session file.** Those clips have their times but no video. The clip library now shows how many are missing a file, with a button to cut them all.
+- **Leave your email with feedback if you want a reply.** The field is optional. Your title and description still become a public GitHub issue, and your email goes only to the developer. The form also sends the open video's format, never its name.
+- **The clip you last opened is marked in the clip library,** in cards and in the table, as it already was in the bottom list.
+
+### Changed
+
+- **Play on a clip opens it inside the app,** full window, and pauses the game video. Before, it opened your computer's video player. **Open Clips Folder** still takes you to the files.
+- **Open dialogs start in the folder you last used,** with one folder each for videos, projects, exports and shared projects.
+- On Windows and Linux, misspelled words are no longer underlined. The spellchecker downloaded its dictionaries from Google, so it is off there. macOS is unchanged.
+
+### Fixed
+
+- **In Present mode, Space and M no longer reach the game video.** Space started it playing behind the clip, and M opened the clip form.
+- The header of the side panel's clip table stays in view while you scroll.
+- Opening a project no longer says "Drawings updated" when you haven't changed a drawing.
+
+### Security
+
+- The app window runs only its own scripts, connects only to the feedback service, and can't be sent to another page.
+- The window can only ask whether a file exists for recordings that belong to a project.
+
 ## [1.20.1] - 2026-12-29
 
 ### Fixed
