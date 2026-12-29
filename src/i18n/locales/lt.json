@@ -246,6 +246,19 @@
       "saveSessionError": "Nepavyko išsaugoti projekto",
       "quickTagCreated": "Klipas sukurtas: {{category}}",
       "quickTagNoMarks": "Pirma pažymėkite pradžią ir pabaigą",
+      "cutFiles": {
+        "action": "Iškirpti vaizdo failus",
+        "progress": "Kerpamas klipas {{current}} iš {{total}}",
+        "missing_one": "{{count}} klipas dar neturi vaizdo failo",
+        "missing_few": "{{count}} klipai dar neturi vaizdo failo",
+        "missing_other": "Klipų be vaizdo failo: {{count}}",
+        "done_one": "Iškirptas vaizdo failas {{count}} klipui",
+        "done_few": "Iškirpti vaizdo failai {{count}} klipams",
+        "done_other": "Klipų su iškirptais vaizdo failais: {{count}}",
+        "failed_one": "Nepavyko iškirpti {{count}} klipo vaizdo failo.",
+        "failed_few": "Nepavyko iškirpti {{count}} klipų vaizdo failų.",
+        "failed_other": "Nepavyko iškirpti {{count}} klipų vaizdo failų."
+      },
       "creator": {
         "shotLocation": "Vieta aikštėje (nebūtina)",
         "clearLocation": "Išvalyti vietą",

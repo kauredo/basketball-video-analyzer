@@ -216,6 +216,13 @@ export interface ElectronAPI {
   showSharedProject: () => Promise<void>;
   onShareProgress: (callback: (data: ShareProgress) => void) => void;
 
+  // Video files for clips loaded from an old session
+  cutClipFiles: (projectId: number) => Promise<{ cut: number; failed: number; error: string | null }>;
+  cancelClipFiles: (projectId: number) => Promise<void>;
+  onClipFilesProgress: (
+    callback: (data: { projectId: number; progress: { current: number; total: number; percent: number } | null }) => void
+  ) => void;
+
   // Playable copies of videos the player can't open
   convertProjectVideo: (videoPath: string) => Promise<string | null>;
   cancelConvert: () => Promise<void>;

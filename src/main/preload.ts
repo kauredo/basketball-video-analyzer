@@ -180,6 +180,11 @@ export interface ElectronAPI {
 
   // Playable copies of videos the player can't open
   convertProjectVideo: (videoPath: string) => Promise<string | null>;
+  cutClipFiles: (projectId: number) => Promise<{ cut: number; failed: number; error: string | null }>;
+  cancelClipFiles: (projectId: number) => Promise<void>;
+  onClipFilesProgress: (
+    callback: (data: { projectId: number; progress: { current: number; total: number; percent: number } | null }) => void
+  ) => void;
   cancelConvert: () => Promise<void>;
   onConvertProgress: (callback: (data: { name: string; percent: number | null; seconds: number } | null) => void) => void;
 
@@ -338,6 +343,11 @@ const electronAPI: ElectronAPI = {
   },
 
   convertProjectVideo: videoPath => ipcRenderer.invoke("convert-project-video", videoPath),
+  cutClipFiles: projectId => ipcRenderer.invoke("cut-clip-files", projectId),
+  cancelClipFiles: projectId => ipcRenderer.invoke("cancel-clip-files", projectId),
+  onClipFilesProgress: callback => {
+    ipcRenderer.on("clip-files-progress", (_event, data) => callback(data));
+  },
   cancelConvert: () => ipcRenderer.invoke("cancel-convert"),
   onConvertProgress: callback => {
     ipcRenderer.on("convert-progress", (_event, data) => callback(data));

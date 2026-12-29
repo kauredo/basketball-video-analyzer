@@ -246,6 +246,19 @@
       "saveSessionError": "Nije moguće sačuvati projekat",
       "quickTagCreated": "Klip napravljen: {{category}}",
       "quickTagNoMarks": "Prvo postavite početnu i završnu tačku",
+      "cutFiles": {
+        "action": "Iseci video fajlove",
+        "progress": "Sečenje klipa {{current}} od {{total}}",
+        "missing_one": "{{count}} klip još nema video fajl",
+        "missing_few": "{{count}} klipa još nemaju video fajl",
+        "missing_other": "{{count}} klipova još nema video fajl",
+        "done_one": "Video fajl isečen za {{count}} klip",
+        "done_few": "Video fajlovi isečeni za {{count}} klipa",
+        "done_other": "Video fajlovi isečeni za {{count}} klipova",
+        "failed_one": "Nije moguće iseći video fajl za {{count}} klip.",
+        "failed_few": "Nije moguće iseći video fajlove za {{count}} klipa.",
+        "failed_other": "Nije moguće iseći video fajlove za {{count}} klipova."
+      },
       "creator": {
         "shotLocation": "Lokacija na terenu (opciono)",
         "clearLocation": "Obriši lokaciju",

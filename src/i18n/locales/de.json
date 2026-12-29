@@ -246,6 +246,16 @@
       "saveSessionError": "Projekt konnte nicht gespeichert werden",
       "quickTagCreated": "Clip erstellt: {{category}}",
       "quickTagNoMarks": "Zuerst Anfang und Ende setzen",
+      "cutFiles": {
+        "action": "Videodateien schneiden",
+        "progress": "Clip {{current}} von {{total}} wird geschnitten",
+        "missing_one": "{{count}} Clip hat noch keine Videodatei",
+        "missing_other": "{{count}} Clips haben noch keine Videodatei",
+        "done_one": "Videodatei für {{count}} Clip geschnitten",
+        "done_other": "Videodateien für {{count}} Clips geschnitten",
+        "failed_one": "Die Videodatei für {{count}} Clip konnte nicht geschnitten werden.",
+        "failed_other": "Die Videodateien für {{count}} Clips konnten nicht geschnitten werden."
+      },
       "creator": {
         "shotLocation": "Position auf dem Spielfeld (optional)",
         "clearLocation": "Position löschen",

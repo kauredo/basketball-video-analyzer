@@ -22,6 +22,7 @@ import styles from "../styles/ClipLibrary.module.css";
 import { useToastContext } from "../contexts/ToastContext";
 import { useConfirm } from "../contexts/ConfirmContext";
 import { ContextualHint } from "./ContextualHint";
+import { MissingClipFiles } from "./MissingClipFiles";
 import { PresentMode } from "./PresentMode";
 import { ShareProjectModal } from "./ShareProjectModal";
 import { ClipTable } from "./ClipTable";
@@ -240,6 +241,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
     [filteredClips, sortBy, sortOrder],
   );
 
+  const withoutFile = clips.filter(clip => !clip.output_path).length;
   const summary = summarize(filteredClips, clips.length);
 
   const toggleSort = (field: SortField) => {
@@ -769,6 +771,13 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
               </div>
             </div>
 
+            <MissingClipFiles
+              key={currentProject.id}
+              projectId={currentProject.id}
+              count={withoutFile}
+              onClipsChanged={onClipsChanged}
+            />
+
             {/* One hint at a time: the donation nudge takes the band while it shows */}
             {showDonationNudge && (
               <ContextualHint
@@ -791,7 +800,7 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
             )}
 
             {/* Nudge toward exporting once a few clips exist */}
-            {!showDonationNudge && clips.length >= 3 && (
+            {!showDonationNudge && clips.length >= 3 && withoutFile === 0 && (
               <ContextualHint
                 hintId="first-export"
                 message={t("app.hints.firstExport")}

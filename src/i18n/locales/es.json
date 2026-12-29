@@ -246,6 +246,16 @@
       "saveSessionError": "No se pudo guardar el proyecto",
       "quickTagCreated": "Clip creado: {{category}}",
       "quickTagNoMarks": "Marca primero el inicio y el fin",
+      "cutFiles": {
+        "action": "Cortar archivos de vídeo",
+        "progress": "Cortando el clip {{current}} de {{total}}",
+        "missing_one": "{{count}} clip aún no tiene archivo de vídeo",
+        "missing_other": "{{count}} clips aún no tienen archivo de vídeo",
+        "done_one": "Archivo de vídeo cortado para {{count}} clip",
+        "done_other": "Archivos de vídeo cortados para {{count}} clips",
+        "failed_one": "No se pudo cortar el archivo de vídeo de {{count}} clip.",
+        "failed_other": "No se pudieron cortar los archivos de vídeo de {{count}} clips."
+      },
       "creator": {
         "shotLocation": "Ubicación en la pista (opcional)",
         "clearLocation": "Borrar ubicación",

@@ -247,6 +247,16 @@
       "saveSessionError": "Impossible d'enregistrer le projet",
       "quickTagCreated": "Clip créé : {{category}}",
       "quickTagNoMarks": "Définissez d'abord le point d'entrée et de sortie",
+      "cutFiles": {
+        "action": "Couper les fichiers vidéo",
+        "progress": "Découpe du clip {{current}} sur {{total}}",
+        "missing_one": "{{count}} clip n'a pas encore de fichier vidéo",
+        "missing_other": "{{count}} clips n'ont pas encore de fichier vidéo",
+        "done_one": "Fichier vidéo coupé pour {{count}} clip",
+        "done_other": "Fichiers vidéo coupés pour {{count}} clips",
+        "failed_one": "Impossible de couper le fichier vidéo de {{count}} clip.",
+        "failed_other": "Impossible de couper les fichiers vidéo de {{count}} clips."
+      },
       "creator": {
         "shotLocation": "Emplacement sur le terrain (facultatif)",
         "clearLocation": "Effacer l'emplacement",
