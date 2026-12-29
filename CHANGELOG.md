@@ -5,6 +5,26 @@ All notable changes to Basketball Video Analyzer will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.20.0] - 2026-12-29
+
+### Added
+
+- **The scouting report carries the site address.** The "Made with Basketball Video Analyzer" line in the PDF header is now a link, and `basketballvideoanalyzer.com` is printed next to it for paper copies.
+- **Stats and the scouting report point to Basketball Stats App,** for coaches who want box scores during games. Stats has one line under the charts on the Overview tab, and the report has one at the end.
+
+### Fixed
+
+- **A video that plays sound with no picture now says so.** Before, the player stayed black with the sound running. It now shows the "can't play this video's format" screen with **Make a playable copy**, and that screen also has **Locate video** to swap in another file.
+- **On Linux, the app converts HEVC video to H.264 before adding it.** It asks first, and cancelling leaves the file out. macOS and Windows play HEVC as before.
+- Picking a video that a project already uses opens that project without converting it.
+- A very long file name wraps inside the video error screen.
+
+### Changed
+
+- **The bundled yt-dlp is 2026.12.12,** up from 2026.08.19. This brings yt-dlp's security updates from October: a newer certificate bundle and a fix in its brotli decoder.
+- **Imports ignore a `yt-dlp.conf` on your computer.** Before, a proxy or audio-only line in that file changed what an import did. The `HTTPS_PROXY` environment variable still works.
+- When a YouTube or Vimeo import fails in a way yt-dlp did not expect, the app asks you to update it. Network failures, private videos and missing videos keep their old message.
+
 ## [1.19.1] - 2026-12-13
 
 ### Changed
