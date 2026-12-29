@@ -288,8 +288,8 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
       setReplayEnabled(seconds !== null);
       savePref(STORAGE_KEYS.ANNOTATION_REPLAY, seconds !== null);
       if (seconds !== null) {
+        if (seconds !== replaySeconds) drawingsEdited.current = true;
         setReplaySeconds(seconds);
-        drawingsEdited.current = true;
         savePref(STORAGE_KEYS.ANNOTATION_REPLAY_SECONDS, seconds);
       }
       setShowReplayMenu(false);
@@ -440,17 +440,11 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
     // Clips also catch up with their drawings when a project opens or a file is
     // cut. That isn't news to the coach, so only their own edits are announced.
     const drawingsEdited = useRef(false);
-    useEffect(() => {
-      drawingsEdited.current = false;
-    }, [projectId, videoPath]);
 
     const handleClipSyncFinished = useCallback(
-      (updated: number, failed: number) => {
+      (updated: number, failed: number, edited: boolean) => {
         if (updated > 0) {
-          if (drawingsEdited.current) {
-            showSuccess(t("app.telestration.clipsUpdated", { count: updated }));
-            drawingsEdited.current = false;
-          }
+          if (edited) showSuccess(t("app.telestration.clipsUpdated", { count: updated }));
           onClipsUpdated();
         }
         if (failed > 0) showWarning(t("app.telestration.clipsUpdateFailed", { count: failed }));
@@ -471,6 +465,7 @@ export const VideoPlayer = forwardRef<VideoPlayerRef, VideoPlayerProps>(
         annotationsFor === `${projectId}|${videoPath}` && metadataVideo === videoPath,
       defaultSeconds: replaySeconds,
       renderDrawing: renderClipDrawing,
+      edited: drawingsEdited,
       onFinished: handleClipSyncFinished,
     });
 

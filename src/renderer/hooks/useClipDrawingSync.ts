@@ -14,7 +14,9 @@ interface Options {
   ready: boolean;
   defaultSeconds: number;
   renderDrawing: (annotation: Annotation) => ClipDrawingImage | null;
-  onFinished: (updated: number, failed: number) => void;
+  /** Set by the coach's own changes to drawings; each run takes and clears it. */
+  edited: React.MutableRefObject<boolean>;
+  onFinished: (updated: number, failed: number, edited: boolean) => void;
 }
 
 // Re-cuts, one at a time, every clip whose file was made with different saved
@@ -27,6 +29,7 @@ export const useClipDrawingSync = ({
   ready,
   defaultSeconds,
   renderDrawing,
+  edited,
   onFinished,
 }: Options) => {
   const attempted = useRef(new Map<number, string>());
@@ -45,10 +48,15 @@ export const useClipDrawingSync = ({
       if (key === (clip.drawings_key ?? "") || attempted.current.get(clip.id) === key) return [];
       return [{ clip, shown, key }];
     });
-    if (stale.length === 0) return;
+    if (stale.length === 0) {
+      edited.current = false;
+      return;
+    }
 
     const timer = window.setTimeout(async () => {
       running.current = true;
+      const announce = edited.current;
+      edited.current = false;
       const images = new Map<number, ClipDrawingImage | null>();
       const imageFor = (a: Annotation) => {
         if (!images.has(a.id)) images.set(a.id, renderDrawing(a));
@@ -76,10 +84,10 @@ export const useClipDrawingSync = ({
         }
       }
       running.current = false;
-      if (updated > 0 || failed > 0) onFinished(updated, failed);
+      if (updated > 0 || failed > 0) onFinished(updated, failed, announce);
       // Drawings saved during the run are picked up on the next pass.
       setFinishedRuns(n => n + 1);
     }, SETTLE_MS);
     return () => window.clearTimeout(timer);
-  }, [ready, videoPath, clips, annotations, defaultSeconds, renderDrawing, onFinished, finishedRuns]);
+  }, [ready, videoPath, clips, annotations, defaultSeconds, renderDrawing, edited, onFinished, finishedRuns]);
 };
