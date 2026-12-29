@@ -5,6 +5,17 @@ All notable changes to Basketball Video Analyzer will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.20.1] - 2026-12-29
+
+### Fixed
+
+- **On Linux arm64, the app works on Ubuntu 20.04 and 22.04 and on Debian 11 and 12.** Before, it opened there without its database, so you could not create or open a project.
+
+### Changed
+
+- The oldest supported Linux is now Ubuntu 20.04 or Debian 11 (glibc 2.31). The README said Ubuntu 18.04, where the database never opened.
+- The README says YouTube import may not work on macOS 11, because the bundled Deno is built for macOS 12.
+
 ## [1.20.0] - 2026-12-29
 
 ### Added
