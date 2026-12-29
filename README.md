@@ -20,8 +20,9 @@ A powerful desktop application designed specifically for basketball coaches and 
 
 #### macOS
 
-- **[Download BasketballVideoAnalyzer.dmg](https://github.com/kauredo/basketball-video-analyzer/releases/latest/download/BasketballVideoAnalyzer.dmg)** (macOS 11+, Apple Silicon)
-- **[Download BasketballVideoAnalyzer-x64.dmg](https://github.com/kauredo/basketball-video-analyzer/releases/latest/download/BasketballVideoAnalyzer-x64.dmg)** (macOS 11+, Intel)
+- **[Download BasketballVideoAnalyzer.dmg](https://github.com/kauredo/basketball-video-analyzer/releases/latest/download/BasketballVideoAnalyzer.dmg)** (macOS 13+, Apple Silicon)
+- **[Download BasketballVideoAnalyzer-x64.dmg](https://github.com/kauredo/basketball-video-analyzer/releases/latest/download/BasketballVideoAnalyzer-x64.dmg)** (macOS 13+, Intel)
+- On macOS 11 or 12, use [version 1.21.0](https://github.com/kauredo/basketball-video-analyzer/releases/tag/v1.21.0), the last one that runs there
 - Open the .dmg and drag the app to Applications
 - Builds are signed with a Developer ID certificate and notarized by Apple, so it opens with a double-click. No Gatekeeper workaround needed.
 
@@ -53,7 +54,7 @@ On an ARM machine, use the `arm64` file instead.
 
 #### Minimum Requirements
 
-- **OS**: Windows 10, macOS 11 (Apple Silicon or Intel), or Linux with glibc 2.31 or newer (Ubuntu 20.04, Debian 11). YouTube import may not work on macOS 11, because the bundled Deno is built for macOS 12
+- **OS**: Windows 10, macOS 13 (Apple Silicon or Intel), or Linux with glibc 2.31 or newer (Ubuntu 20.04, Debian 11)
 - **RAM**: 4GB minimum, 8GB recommended
 - **Storage**: 2GB free space (plus space for video clips)
 - **CPU**: Intel i5 or AMD equivalent
@@ -347,9 +348,9 @@ The app automatically organizes your files with project-based structure:
 
 #### macOS
 
-- **"App can't be opened"**: Releases are notarized, so this should not happen. If it does, check you are on macOS 11+ and re-download the .dmg; a partial download fails the signature check.
+- **"App can't be opened"**: Releases are notarized, so this should not happen. If it does, check you are on macOS 13+ and re-download the .dmg; a partial download fails the signature check.
 - **Permission denied**: Check System Settings → Privacy & Security
-- **App crashes**: Ensure macOS 11+ and check Console for errors
+- **App crashes**: Ensure macOS 13+ and check Console for errors
 
 #### Linux
 

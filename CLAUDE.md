@@ -1,6 +1,6 @@
 # Basketball Video Analyzer (desktop app)
 
-Electron 28 + React + better-sqlite3. Free and AGPL. One active coach drives most releases by email.
+Electron 45 + React + better-sqlite3. Free and AGPL. One active coach drives most releases by email.
 
 ## Three repos
 - `app/` (this one, `kauredo/basketball-video-analyzer`): the product. `plans/` lives here and covers the website too.

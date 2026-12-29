@@ -39,12 +39,8 @@ top-3-to-5.
 
 Planned at `app` `9a863ed`, `website` `fa4bc39`.
 
-Booting `app/` locally now needs three workarounds, none of which are committed:
-`npm install --allow-git all` (npm 12 blocks the git-sourced `@electron/node-gyp`),
-`npm install-scripts approve better-sqlite3 electron ffmpeg-static`, then
-downloading the electron and ffmpeg binaries by running each package's
-`install.js`. Revert the `allowScripts` block that approval adds to
-`package.json` before committing.
+Booting `app/` locally: `npm ci`, then `npm run dev`. Electron downloads its own
+binary on first use, and SQLite ships ready to run.
 
 ## Execution order & status
 
@@ -90,9 +86,9 @@ downloading the electron and ffmpeg binaries by running each package's
 | 038 | Aphoristic closer, em dashes in four titles, rule of three | website | P3 | S | 015 (coordinate) | DONE (2026-09-07) |
 | 039 | Clips are frozen after the cut: an editable table view | app | P1 | L | — | DONE, [PR #36](https://github.com/kauredo/basketball-video-analyzer/pull/36) squashed to `d9ce7ad` on main, shipped in v1.9.0 (`8b79536`); export gap closed by [#37](https://github.com/kauredo/basketball-video-analyzer/pull/37), CI drift by [#38](https://github.com/kauredo/basketball-video-analyzer/pull/38) |
 | 040 | One video, several projects: drop UNIQUE on `projects.video_path` and add a chooser | app | P1 | M | — | DONE, [PR #55](https://github.com/kauredo/basketball-video-analyzer/pull/55) squashed to `0b7d07b` on main, shipped in v1.13.0 |
-| 041 | Electron 28 to 45 in seven small steps, content security policy first | app | P1 | L | — (Step 4 waits for the Linux build fix in the workflows) | TODO |
-| 042 | Session format v3 (drawings, court position, status), one-transaction load, re-cut loaded clips | app | P2 | L | — | PARTLY DONE: steps 1-3 were already in `main` before 1.16.0, and the sharing stack moved sessions to v4. Step 4 (re-cut clips from old `.json` loads) is still open. |
-| 043 | Feedback form platform field, and `check-paths-exist` answers only for saved projects | app | P2 | S | — | PARTLY DONE: step 1 (the feedback form never sent, because the renderer has no `process`) shipped in [#125](https://github.com/kauredo/basketball-video-analyzer/pull/125), 1.18.0. Step 2 (`check-paths-exist`) is still open. |
+| 041 | Electron 28 to 45 in seven small steps, content security policy first | app | P1 | L | — | PARTLY DONE: steps 1-5 and 7 are done (#153 to #157). Step 6 (manual test list, release) is open. |
+| 042 | Session format v3 (drawings, court position, status), one-transaction load, re-cut loaded clips | app | P2 | L | — | DONE: steps 1-3 were already in `main` before 1.16.0, and the sharing stack moved sessions to v4. Step 4 (re-cut clips from old `.json` loads) is #151. |
+| 043 | Feedback form platform field, and `check-paths-exist` answers only for saved projects | app | P2 | S | — | DONE: step 1 (the feedback form never sent, because the renderer has no `process`) shipped in [#125](https://github.com/kauredo/basketball-video-analyzer/pull/125), 1.18.0. Step 2 (`check-paths-exist`) is #150. |
 | 044 | Edit a clip's title and notes on the card view, and let sidebar edits reach Timeline and Stats | app | P1 | M | — | DONE, [PR #89](https://github.com/kauredo/basketball-video-analyzer/pull/89) squashed to `42ad317` on main, shipped in v1.15.0 |
 | 045 | One Filter button with a popover and removable chips in place of the stacked sidebar filters | app | P1 | M | 044 (stacked) | DONE, [PR #90](https://github.com/kauredo/basketball-video-analyzer/pull/90) squashed to `50e5280` on main, shipped in v1.15.0 |
 | 046 | The bottom clip list widens (Narrow / Wide / Full) and shows whole titles and notes | app | P1 | M | 045 (stacked) | DONE, [PR #91](https://github.com/kauredo/basketball-video-analyzer/pull/91) squashed to `09beffa` on main, shipped in v1.15.0 |

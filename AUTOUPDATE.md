@@ -2,7 +2,7 @@
 
 The packaged app uses [update-electron-app](https://github.com/electron/update-electron-app) with the public Electron update service. Windows uses the Squirrel installer. On macOS the updater uses the architecture-specific ZIP. Linux users update through their package manager or download the latest DEB or RPM.
 
-The app checks for updates on startup and every six hours on Windows and macOS. Help > Check for Updates runs a manual check. Downloads happen in the background, and the app prompts for a restart once the update is ready.
+The app checks for updates on startup and every six hours on Windows and macOS. Help > Check for Updates runs a manual check. Downloads happen in the background, and the app prompts for a restart once the update is ready. On macOS 11 and 12 the check stays off, because the updater installs whatever is newest and the app needs macOS 13 from the Electron 45 release on.
 
 ## Release an app version
 
