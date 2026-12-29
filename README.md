@@ -440,7 +440,7 @@ release. `npm run notices` writes it to
 
 #### Prerequisites
 
-- **Node.js** 20+ and **npm**
+- **Node.js** 22.12+ and **npm**
 - **Git** for cloning the repository
 
 #### Installation

@@ -36,6 +36,7 @@ const osxNotarizeConfig = signMac && process.env.SKIP_NOTARIZE !== "1"
 
 // better-sqlite3 brings a binary for eight platforms and prefers one compiled
 // here, which CI does for older Linux. Only the one the app loads is packaged.
+// shortcut: matches this machine's arch, move to packageAfterCopy to cross-build.
 const compiledSqlite = fs.existsSync(
   path.join(__dirname, "node_modules/better-sqlite3/build/Release/better_sqlite3.node")
 );
