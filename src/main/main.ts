@@ -336,6 +336,8 @@ const createWindow = (): void => {
       nodeIntegration: false,
       contextIsolation: true,
       preload: path.join(__dirname, "preload.js"),
+      // On Windows and Linux the spellchecker downloads dictionaries from Google.
+      spellcheck: process.platform === "darwin",
     },
     titleBarStyle: "default",
     show: false,
