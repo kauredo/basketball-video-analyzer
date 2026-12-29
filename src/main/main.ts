@@ -340,6 +340,10 @@ const createWindow = (): void => {
     show: false,
   });
 
+  // Links open in the browser through open-external, so the window never leaves the app.
+  mainWindow.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  mainWindow.webContents.on("will-navigate", event => event.preventDefault());
+
   mainWindow.loadFile(path.join(__dirname, "../renderer/index.html"));
 
   if (process.env.NODE_ENV === "development") {
