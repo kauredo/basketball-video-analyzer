@@ -551,6 +551,7 @@
       "youtubeDownload": "Import",
       "youtubeDownloading": "Downloading...",
       "youtubeDownloadError": "Couldn't download this video. The site may have changed something, so try again later.",
+      "youtubeUpdateError": "Couldn't download this video. Update the app to the latest version. If you already have it, try again later.",
       "youtubeInvalidUrl": "That doesn't look like a YouTube or Vimeo video link. Try pasting the full URL from your browser.",
       "youtubeDisclaimer": "This relies on YouTube and Vimeo and may not always work.",
       "noProjectsYet": "No projects yet",

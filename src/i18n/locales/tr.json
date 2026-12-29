@@ -570,6 +570,7 @@
       "youtubeDownload": "İçe aktar",
       "youtubeDownloading": "İndiriliyor...",
       "youtubeDownloadError": "Bu video indirilemedi. Site bir şeyi değiştirmiş olabilir. Daha sonra tekrar deneyin.",
+      "youtubeUpdateError": "Bu video indirilemedi. Uygulamayı en son sürüme güncelleyin. Zaten güncelse daha sonra tekrar deneyin.",
       "youtubeInvalidUrl": "Bu bir YouTube veya Vimeo video bağlantısına benzemiyor. Tarayıcınızdaki tam URL'yi yapıştırmayı deneyin.",
       "youtubeDisclaimer": "Bu, YouTube ve Vimeo'ya bağlıdır ve her zaman çalışmayabilir.",
       "noProjectsYet": "Henüz Proje Yok",

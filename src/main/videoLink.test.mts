@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseVideoLink } from "./videoLink.ts";
+import { downloadArgs, parseVideoLink } from "./videoLink.ts";
 
 test("accepts YouTube video links, with or without a scheme", () => {
   for (const link of [
@@ -57,6 +57,10 @@ test("rejects anything that is not an https YouTube or Vimeo video link", () => 
     "https://vimeo.com/1084537/ab12/extra",
     "https://player.vimeo.com/video/",
     "https://vimeo.com.evil.example/1084537",
+    "https://evilvimeo.com/1084537",
+    "https://vimeo.company/1084537",
+    "https://vimeo.com@evil.example/1084537",
+    "https://cdn.vimeo.com/1084537",
     "https://vimeo.com/showcase/1084537",
     "https://vimeo.com/album/1084537",
     "https://vimeo.com/channels/x/y/1084537",
@@ -67,4 +71,26 @@ test("rejects anything that is not an https YouTube or Vimeo video link", () => 
   ]) {
     assert.equal(parseVideoLink(link), null, link);
   }
+});
+
+const argsFor = (link: string) =>
+  downloadArgs({
+    videoUrl: parseVideoLink(link)!,
+    outputTemplate: "/d/%(title)s.%(ext)s",
+    pathFileTemplate: "/d/path.txt",
+    ffmpegPath: "/bin/ffmpeg",
+    denoPath: "/bin/deno",
+  });
+
+test("yt-dlp ignores configuration files and reads the link as a link, never an option", () => {
+  const args = argsFor("https://youtu.be/jNQXAC9IVRw");
+  assert.equal(args[0], "--ignore-config");
+  assert.deepEqual(args.slice(-2), ["--", "https://youtu.be/jNQXAC9IVRw"]);
+});
+
+test("only Vimeo downloads send a referer", () => {
+  const args = argsFor("https://vimeo.com/1084537/ab12");
+  assert.equal(args[args.indexOf("--referer") + 1], "https://vimeo.com/");
+  assert.ok(!argsFor("https://youtu.be/jNQXAC9IVRw").includes("--referer"));
+  assert.ok(!argsFor("https://youtube.com/watch?v=x&u=https://player.vimeo.com/").includes("--referer"));
 });

@@ -575,6 +575,7 @@
       "youtubeDownload": "Uvezi",
       "youtubeDownloading": "Preuzimanje...",
       "youtubeDownloadError": "Nije moguće preuzeti ovaj snimak. Sajt je možda nešto promenio. Pokušajte kasnije.",
+      "youtubeUpdateError": "Nije moguće preuzeti ovaj snimak. Ažurirajte aplikaciju na najnoviju verziju. Ako je već imate, pokušajte kasnije.",
       "youtubeInvalidUrl": "Ovo ne izgleda kao link do YouTube ili Vimeo snimka. Probajte da nalepite punu adresu iz pregledača.",
       "youtubeDisclaimer": "Ovo zavisi od YouTube-a i Vimea i možda neće uvek raditi.",
       "noProjectsYet": "Još nema projekata",
