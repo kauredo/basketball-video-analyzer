@@ -247,6 +247,16 @@
       "saveSessionError": "Proje kaydedilemedi",
       "quickTagCreated": "Klip oluşturuldu: {{category}}",
       "quickTagNoMarks": "Önce başlangıç ve bitiş noktalarını işaretleyin",
+      "cutFiles": {
+        "action": "Video dosyalarını kes",
+        "progress": "Klip kesiliyor: {{current}} / {{total}}",
+        "missing_one": "{{count}} klibin henüz video dosyası yok",
+        "missing_other": "{{count}} klibin henüz video dosyası yok",
+        "done_one": "{{count}} klibin video dosyası kesildi",
+        "done_other": "{{count}} klibin video dosyası kesildi",
+        "failed_one": "{{count}} klibin video dosyası kesilemedi.",
+        "failed_other": "{{count}} klibin video dosyası kesilemedi."
+      },
       "creator": {
         "shotLocation": "Saha konumu (isteğe bağlı)",
         "clearLocation": "Konumu temizle",

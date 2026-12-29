@@ -1601,6 +1601,11 @@ export const setClipDrawingsKey = (id: number, key: string): void => {
   db.prepare("UPDATE clips SET drawings_key = ? WHERE id = ?").run(key, id);
 };
 
+/** Gives a clip its first files. False when it was deleted or got some meanwhile. */
+export const setClipFiles = (id: number, outputPath: string, thumbnailPath: string): boolean =>
+  db.prepare("UPDATE clips SET output_path = ?, thumbnail_path = ? WHERE id = ? AND output_path = ''")
+    .run(outputPath, thumbnailPath, id).changes > 0;
+
 /**
  * Columns a caller may set. `updateClip` interpolates field names into the SQL
  * string, and its `updates` argument arrives over IPC from the renderer, so the

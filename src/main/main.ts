@@ -36,6 +36,7 @@ import {
   deleteClip,
   getClipById,
   setClipDrawingsKey,
+  setClipFiles,
   createProject,
   getProjectsByVideoPath,
   getProjectById,
@@ -1160,6 +1161,200 @@ const encodeClip = async ({
   });
 };
 
+interface CutClipOptions {
+  /** Already through allowedInputPath. */
+  inputPath: string;
+  startTime: number;
+  duration: number;
+  title: string;
+  drawings: EncodeClipOptions["drawings"];
+  overlayImage?: string;
+  onStart: (processId: string) => void;
+  onProgress: (percent: number, timemark: string) => void;
+}
+
+// Writes a clip's video, thumbnail and overlay files. A failed or cancelled cut
+// leaves none of them behind.
+const cutClipFiles = async ({
+  inputPath: normalizedInputPath,
+  startTime,
+  duration,
+  title,
+  drawings,
+  overlayImage,
+  onStart,
+  onProgress,
+}: CutClipOptions): Promise<{ outputPath: string; thumbnailPath: string; overlayPath: string | null }> => {
+  const clipsDir = getClipsDirectory();
+  const normalizedClipsDir = path.normalize(clipsDir);
+
+  // Ensure clips directory exists with proper permissions
+  if (!fs.existsSync(normalizedClipsDir)) {
+    try {
+      fs.mkdirSync(normalizedClipsDir, { recursive: true, mode: 0o755 });
+    } catch (err) {
+      const error = err as Error;
+      console.error("Error creating clips directory:", error);
+      throw new Error("ERROR_NO_WRITE_ACCESS");
+    }
+  }
+
+  // Generate unique filename with Windows-safe characters
+  const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const clipId = randomUUID().slice(0, 8);
+  const safeTitle = clipFileTitle(title);
+  const outputFileName = `${safeTitle}_${timestamp}_${clipId}.mp4`;
+  const thumbnailFileName = `${safeTitle}_${timestamp}_${clipId}_thumb.jpg`;
+  const outputPath = path.join(normalizedClipsDir, outputFileName);
+  const thumbnailPath = path.join(normalizedClipsDir, thumbnailFileName);
+
+  // FFmpeg (via fluent-ffmpeg) requires forward slashes on all platforms
+  // The library handles path conversion internally but needs forward slash input
+  const ffmpegInputPath = normalizedInputPath.replace(/\\/g, "/");
+  const ffmpegOutputPath = outputPath.replace(/\\/g, "/");
+  const ffmpegThumbnailPath = thumbnailPath.replace(/\\/g, "/");
+
+  // Check if we have write access to the clips directory
+  try {
+    fs.accessSync(normalizedClipsDir, fs.constants.W_OK);
+  } catch (error) {
+    console.error("No write access to clips directory:", error);
+    throw new Error("ERROR_NO_WRITE_ACCESS");
+  }
+
+  // Check if there's enough disk space (rough estimate - 2x input file size)
+  let outOfSpace = false;
+  try {
+    const inputStats = fs.statSync(normalizedInputPath);
+    const estimatedSize = inputStats.size * 2; // Conservative estimate
+
+    // Skip disk space check on Windows for now as it's complex
+    if (process.platform !== "win32") {
+      const { free } = require("fs").statfsSync(normalizedClipsDir);
+      outOfSpace = free < estimatedSize;
+    }
+  } catch (error) {
+    console.warn("Could not check disk space:", error);
+    // Continue anyway, FFmpeg will fail if there's not enough space
+  }
+  if (outOfSpace) throw new Error("ERROR_INSUFFICIENT_SPACE");
+
+  console.log("Starting clip creation process...");
+  console.log("Platform:", process.platform);
+  console.log("Input path (native):", normalizedInputPath);
+  console.log("Input path (FFmpeg):", ffmpegInputPath);
+  console.log("Output path (native):", outputPath);
+  console.log("Output path (FFmpeg):", ffmpegOutputPath);
+  console.log("Thumbnail path (native):", thumbnailPath);
+  console.log("Thumbnail path (FFmpeg):", ffmpegThumbnailPath);
+
+  console.log("Using the globally configured FFmpeg path");
+
+  // Generate process ID for cancellation support
+  const processId = randomUUID().slice(0, 8);
+  clipCuts.start(processId);
+  onStart(processId);
+
+  // The live drawing on screen at creation covers the whole clip.
+  // It is kept next to the clip so a re-cut can burn it in again.
+  let overlayPath: string | null = null;
+  if (overlayImage) {
+    try {
+      overlayPath = writePngDataUrl(
+        overlayImage,
+        outputPath.replace(/\.mp4$/, "_overlay.png")
+      );
+    } catch (overlayError) {
+      // A bad overlay shouldn't fail the whole clip — just skip it.
+      console.error("Skipping clip overlay:", overlayError);
+    }
+  }
+
+  // Generate thumbnail and encode clip concurrently to overlap FFmpeg
+  // startup and input seeking. Both processes are tracked by clipCuts so
+  // cancellation or a failure in either terminates the other cleanly.
+  let stepError: Error | null = null;
+  const failOther = (err: Error) => {
+    if (!stepError) {
+      stepError = err;
+      clipCuts.cancel(processId);
+    }
+  };
+
+  const thumbnailPromise = new Promise<void>((resThumb, rejThumb) => {
+    const thumbnailCommand = getFfmpeg()(ffmpegInputPath).inputOptions(FILE_INPUT_ONLY);
+    thumbnailCommand
+      .setStartTime(startTime)
+      .frames(1)
+      .outputOptions([
+        "-y", // Overwrite output files
+        "-q:v",
+        "2", // JPEG quality: 2-5 is high quality (1 is best, 31 is worst)
+      ])
+      .size("320x?") // 320px width, auto height to maintain aspect ratio
+      .output(ffmpegThumbnailPath)
+      .on("start", commandLine => {
+        console.log("Thumbnail FFmpeg command:", commandLine);
+        clipCuts.track(processId, "thumb", thumbnailCommand);
+      })
+      .on("error", error => {
+        clipCuts.untrack(processId, "thumb");
+        if (!clipCuts.isCancelled(processId)) {
+          console.error("Thumbnail creation error:", error);
+          console.error("Thumbnail error message:", error.message);
+          console.error("FFmpeg input path:", ffmpegInputPath);
+          console.error("FFmpeg thumbnail path:", ffmpegThumbnailPath);
+          failOther(new Error("ERROR_THUMBNAIL_FAILED"));
+        }
+        rejThumb(new Error("ERROR_THUMBNAIL_FAILED"));
+      })
+      .on("end", () => {
+        clipCuts.untrack(processId, "thumb");
+        console.log("Thumbnail created successfully");
+        resThumb();
+      })
+      .run();
+  });
+
+  console.log("Starting clip creation...");
+  const encodePromise = encodeClip({
+    inputPath: ffmpegInputPath,
+    outputPath: ffmpegOutputPath,
+    startTime,
+    duration,
+    drawings,
+    overlayPath,
+    onStart: command => clipCuts.track(processId, "encode", command),
+    onProgress,
+  }).catch(error => {
+    if (!clipCuts.isCancelled(processId)) {
+      console.error("FFmpeg clip creation error:", error);
+      console.error("Error stack:", error.stack);
+      console.error("Input path:", normalizedInputPath);
+      console.error("Output path:", outputPath);
+      console.error("Start time:", startTime);
+      console.error("Duration:", duration);
+      failOther(
+        new Error(
+          error.message === RECEIVED_VIDEO_CHANGED
+            ? RECEIVED_VIDEO_CHANGED
+            : "ERROR_FFMPEG_FAILED"
+        )
+      );
+    }
+    throw error;
+  });
+
+  const results = await Promise.allSettled([thumbnailPromise, encodePromise]);
+  const cancelled = clipCuts.isCancelled(processId);
+  clipCuts.finish(processId);
+  if (cancelled || results.some(r => r.status === "rejected")) {
+    removeClipFiles(outputPath, thumbnailPath, overlayPath);
+    throw stepError ?? new Error(cancelled ? "ERROR_CLIP_CANCELLED" : "ERROR_FFMPEG_FAILED");
+  }
+  return { outputPath, thumbnailPath, overlayPath };
+};
+
 ipcMain.handle(
   "cut-video-clip",
   async (
@@ -1186,267 +1381,160 @@ ipcMain.handle(
       drawingsKey?: string;
     }
   ) => {
-    return new Promise((resolve, reject) => {
+    try {
+      const {
+        inputPath,
+        startTime,
+        endTime,
+        title,
+        categories,
+        players,
+        quarter,
+        courtX,
+        courtY,
+        notes,
+        projectId,
+        overlayImage,
+        drawings,
+        drawingsKey,
+      } = params;
+
+      const inputError = clipInputError(startTime, endTime, title);
+      if (inputError) {
+        console.error("Invalid clip input:", inputError, { startTime, endTime });
+        throw new Error(inputError);
+      }
+
+      // Use native path separators for file system operations
+      const normalizedInputPath = allowedInputPath(inputPath);
+      if (!normalizedInputPath) {
+        console.error("Input file is missing or not allowed:", inputPath);
+        throw new Error("ERROR_FILE_NOT_FOUND");
+      }
+      if (!categories || categories.length === 0) {
+        console.error("No categories provided");
+        throw new Error("ERROR_NO_CATEGORIES");
+      }
+
+      const duration = endTime - startTime;
+      const { outputPath, thumbnailPath, overlayPath } = await cutClipFiles({
+        inputPath: normalizedInputPath,
+        startTime,
+        duration,
+        title,
+        drawings: drawings ?? [],
+        overlayImage,
+        onStart: processId => mainWindow.webContents.send("clip-process-id", { processId }),
+        onProgress: (percent, timemark) =>
+          mainWindow.webContents.send("clip-progress", { percent, timemark }),
+      });
+
       try {
-        const {
-          inputPath,
-          startTime,
-          endTime,
-          title,
-          categories,
-          players,
-          quarter,
-          courtX,
-          courtY,
-          notes,
-          projectId,
-          overlayImage,
-          drawings,
-          drawingsKey,
-        } = params;
-
-        const inputError = clipInputError(startTime, endTime, title);
-        if (inputError) {
-          console.error("Invalid clip input:", inputError, { startTime, endTime });
-          reject(new Error(inputError));
-          return;
-        }
-
-        // Use native path separators for file system operations
-        const normalizedInputPath = allowedInputPath(inputPath);
-        if (!normalizedInputPath) {
-          console.error("Input file is missing or not allowed:", inputPath);
-          reject(new Error("ERROR_FILE_NOT_FOUND"));
-          return;
-        }
-        const clipsDir = getClipsDirectory();
-        const normalizedClipsDir = path.normalize(clipsDir);
-
-        // Ensure clips directory exists with proper permissions
-        if (!fs.existsSync(normalizedClipsDir)) {
-          try {
-            fs.mkdirSync(normalizedClipsDir, { recursive: true, mode: 0o755 });
-          } catch (err) {
-            const error = err as Error;
-            console.error("Error creating clips directory:", error);
-            reject(new Error("ERROR_NO_WRITE_ACCESS"));
-            return;
-          }
-        }
-
-        // Generate unique filename with Windows-safe characters
-        const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
-        const clipId = randomUUID().slice(0, 8);
-        const safeTitle = clipFileTitle(title);
-        const outputFileName = `${safeTitle}_${timestamp}_${clipId}.mp4`;
-        const thumbnailFileName = `${safeTitle}_${timestamp}_${clipId}_thumb.jpg`;
-        const outputPath = path.join(normalizedClipsDir, outputFileName);
-        const thumbnailPath = path.join(normalizedClipsDir, thumbnailFileName);
-
-        // FFmpeg (via fluent-ffmpeg) requires forward slashes on all platforms
-        // The library handles path conversion internally but needs forward slash input
-        const ffmpegInputPath = normalizedInputPath.replace(/\\/g, "/");
-        const ffmpegOutputPath = outputPath.replace(/\\/g, "/");
-        const ffmpegThumbnailPath = thumbnailPath.replace(/\\/g, "/");
-
-        const duration = endTime - startTime;
-
-        if (!categories || categories.length === 0) {
-          console.error("No categories provided");
-          reject(new Error("ERROR_NO_CATEGORIES"));
-          return;
-        }
-
-        // Check if we have write access to the clips directory
-        try {
-          fs.accessSync(normalizedClipsDir, fs.constants.W_OK);
-        } catch (error) {
-          console.error("No write access to clips directory:", error);
-          reject(new Error("ERROR_NO_WRITE_ACCESS"));
-          return;
-        }
-
-        // Check if there's enough disk space (rough estimate - 2x input file size)
-        try {
-          const inputStats = fs.statSync(normalizedInputPath);
-          const estimatedSize = inputStats.size * 2; // Conservative estimate
-
-          // Skip disk space check on Windows for now as it's complex
-          if (process.platform !== "win32") {
-            const { free } = require("fs").statfsSync(normalizedClipsDir);
-            if (free < estimatedSize) {
-              reject(new Error("ERROR_INSUFFICIENT_SPACE"));
-              return;
-            }
-          }
-        } catch (error) {
-          console.warn("Could not check disk space:", error);
-          // Continue anyway, FFmpeg will fail if there's not enough space
-        }
-
-        console.log("Starting clip creation process...");
-        console.log("Platform:", process.platform);
-        console.log("Input path (native):", normalizedInputPath);
-        console.log("Input path (FFmpeg):", ffmpegInputPath);
-        console.log("Output path (native):", outputPath);
-        console.log("Output path (FFmpeg):", ffmpegOutputPath);
-        console.log("Thumbnail path (native):", thumbnailPath);
-        console.log("Thumbnail path (FFmpeg):", ffmpegThumbnailPath);
-
-        console.log("Using the globally configured FFmpeg path");
-
-        // Generate process ID for cancellation support
-        const processId = randomUUID().slice(0, 8);
-        clipCuts.start(processId);
-        mainWindow.webContents.send("clip-process-id", { processId });
-
-        // The live drawing on screen at creation covers the whole clip.
-        // It is kept next to the clip so a re-cut can burn it in again.
-        let overlayPath: string | null = null;
-        if (overlayImage) {
-          try {
-            overlayPath = writePngDataUrl(
-              overlayImage,
-              outputPath.replace(/\.mp4$/, "_overlay.png")
-            );
-          } catch (overlayError) {
-            // A bad overlay shouldn't fail the whole clip — just skip it.
-            console.error("Skipping clip overlay:", overlayError);
-          }
-        }
-
-        // Generate thumbnail and encode clip concurrently to overlap FFmpeg
-        // startup and input seeking. Both processes are tracked by clipCuts so
-        // cancellation or a failure in either terminates the other cleanly.
-        let stepError: Error | null = null;
-        const failOther = (err: Error) => {
-          if (!stepError) {
-            stepError = err;
-            clipCuts.cancel(processId);
-          }
+        console.log("Clip created successfully");
+        // Save clip to database with thumbnail path
+        const clipData = {
+          project_id: projectId,
+          video_path: normalizedInputPath,
+          output_path: outputPath,
+          thumbnail_path: thumbnailPath,
+          start_time: startTime,
+          end_time: endTime,
+          duration: duration,
+          title: title,
+          categories: JSON.stringify(categories),
+          players: JSON.stringify(players || []),
+          quarter: quarter || null,
+          court_x: courtX ?? null,
+          court_y: courtY ?? null,
+          notes: notes,
+          drawings_key: drawingsKey ?? null,
+          overlay_path: overlayPath,
         };
 
-        const thumbnailPromise = new Promise<void>((resThumb, rejThumb) => {
-          const thumbnailCommand = getFfmpeg()(ffmpegInputPath).inputOptions(FILE_INPUT_ONLY);
-          thumbnailCommand
-            .setStartTime(startTime)
-            .frames(1)
-            .outputOptions([
-              "-y", // Overwrite output files
-              "-q:v",
-              "2", // JPEG quality: 2-5 is high quality (1 is best, 31 is worst)
-            ])
-            .size("320x?") // 320px width, auto height to maintain aspect ratio
-            .output(ffmpegThumbnailPath)
-            .on("start", commandLine => {
-              console.log("Thumbnail FFmpeg command:", commandLine);
-              clipCuts.track(processId, "thumb", thumbnailCommand);
-            })
-            .on("error", error => {
-              clipCuts.untrack(processId, "thumb");
-              if (!clipCuts.isCancelled(processId)) {
-                console.error("Thumbnail creation error:", error);
-                console.error("Thumbnail error message:", error.message);
-                console.error("FFmpeg input path:", ffmpegInputPath);
-                console.error("FFmpeg thumbnail path:", ffmpegThumbnailPath);
-                failOther(new Error("ERROR_THUMBNAIL_FAILED"));
-              }
-              rejThumb(new Error("ERROR_THUMBNAIL_FAILED"));
-            })
-            .on("end", () => {
-              clipCuts.untrack(processId, "thumb");
-              console.log("Thumbnail created successfully");
-              resThumb();
-            })
-            .run();
-        });
-
-        console.log("Starting clip creation...");
-        const encodePromise = encodeClip({
-          inputPath: ffmpegInputPath,
-          outputPath: ffmpegOutputPath,
-          startTime,
-          duration,
-          drawings: drawings ?? [],
-          overlayPath,
-          onStart: command => clipCuts.track(processId, "encode", command),
-          onProgress: (percent, timemark) =>
-            mainWindow.webContents.send("clip-progress", { percent, timemark }),
-        }).catch(error => {
-          if (!clipCuts.isCancelled(processId)) {
-            console.error("FFmpeg clip creation error:", error);
-            console.error("Error stack:", error.stack);
-            console.error("Input path:", normalizedInputPath);
-            console.error("Output path:", outputPath);
-            console.error("Start time:", startTime);
-            console.error("Duration:", duration);
-            failOther(
-              new Error(
-                error.message === RECEIVED_VIDEO_CHANGED
-                  ? RECEIVED_VIDEO_CHANGED
-                  : "ERROR_FFMPEG_FAILED"
-              )
-            );
-          }
-          throw error;
-        });
-
-        Promise.allSettled([thumbnailPromise, encodePromise]).then(results => {
-          const cancelled = clipCuts.isCancelled(processId);
-          clipCuts.finish(processId);
-          if (stepError) {
-            removeClipFiles(outputPath, thumbnailPath, overlayPath);
-            reject(stepError);
-            return;
-          }
-          if (cancelled || results.some(r => r.status === "rejected")) {
-            removeClipFiles(outputPath, thumbnailPath, overlayPath);
-            reject(new Error(cancelled ? "ERROR_CLIP_CANCELLED" : "ERROR_FFMPEG_FAILED"));
-            return;
-          }
-          try {
-            console.log("Clip created successfully");
-            // Save clip to database with thumbnail path
-            const clipData = {
-              project_id: projectId,
-              video_path: normalizedInputPath,
-              output_path: outputPath,
-              thumbnail_path: thumbnailPath,
-              start_time: startTime,
-              end_time: endTime,
-              duration: duration,
-              title: title,
-              categories: JSON.stringify(categories),
-              players: JSON.stringify(players || []),
-              quarter: quarter || null,
-              court_x: courtX ?? null,
-              court_y: courtY ?? null,
-              notes: notes,
-              drawings_key: drawingsKey ?? null,
-              overlay_path: overlayPath,
-            };
-
-            const savedClip = createClip(clipData);
-            mainWindow.webContents.send("clip-created", savedClip);
-            resolve({
-              success: true,
-              clip: savedClip,
-              outputPath: outputPath,
-              thumbnailPath: thumbnailPath,
-            });
-          } catch (dbError) {
-            console.error("Database error:", dbError);
-            removeClipFiles(outputPath, thumbnailPath, overlayPath);
-            reject(new Error("ERROR_DATABASE_FAILED"));
-          }
-        });
-      } catch (error) {
-        console.error("Error cutting video clip:", error);
-        reject(error);
+        const savedClip = createClip(clipData);
+        mainWindow.webContents.send("clip-created", savedClip);
+        return {
+          success: true,
+          clip: savedClip,
+          outputPath: outputPath,
+          thumbnailPath: thumbnailPath,
+        };
+      } catch (dbError) {
+        console.error("Database error:", dbError);
+        removeClipFiles(outputPath, thumbnailPath, overlayPath);
+        throw new Error("ERROR_DATABASE_FAILED");
       }
-    });
+    } catch (error) {
+      console.error("Error cutting video clip:", error);
+      throw error;
+    }
   }
 );
+
+// One "Cut video files" run at a time.
+interface ClipFilesRun {
+  cancelled: boolean;
+  processId: string | null;
+}
+let clipFilesRun: ClipFilesRun | null = null;
+
+// Cuts the clips that came from an old session file, which has their times but
+// not their videos. Saved drawings are burned in afterwards by the drawing
+// sync, which re-cuts any clip whose file doesn't have them.
+ipcMain.handle("cut-clip-files", async (event, projectId: unknown) => {
+  if (typeof projectId !== "number" || !Number.isSafeInteger(projectId) || projectId < 1) {
+    throw new Error("ERROR_INVALID_PROJECT");
+  }
+  if (clipFilesRun) throw new Error("ERROR_CLIP_FILES_RUNNING");
+  const run: ClipFilesRun = { cancelled: false, processId: null };
+  clipFilesRun = run;
+  const waiting = getClips(projectId).filter(clip => !clip.output_path).map(clip => clip.id!);
+  let cut = 0;
+  let failed = 0;
+  let error: string | null = null;
+  try {
+    for (const [index, id] of waiting.entries()) {
+      if (run.cancelled) break;
+      // Deleted, or given a file by a merge, since the run started.
+      const clip = getClipById(id);
+      if (!clip || clip.output_path) continue;
+      const report = (percent: number) => {
+        if (event.sender.isDestroyed()) return;
+        event.sender.send("clip-files-progress", { current: index + 1, total: waiting.length, percent });
+      };
+      report(0);
+      try {
+        const inputPath = allowedInputPath(clip.video_path);
+        if (!inputPath) throw new Error("ERROR_FILE_NOT_FOUND");
+        const files = await cutClipFiles({
+          inputPath,
+          startTime: clip.start_time,
+          duration: clip.end_time - clip.start_time,
+          title: clip.title,
+          drawings: [],
+          onStart: processId => { run.processId = processId; },
+          onProgress: report,
+        });
+        if (setClipFiles(id, files.outputPath, files.thumbnailPath)) cut++;
+        else removeClipFiles(files.outputPath, files.thumbnailPath);
+      } catch (cutError) {
+        if (run.cancelled) break;
+        console.error(`Could not cut the file for clip ${id}:`, cutError);
+        failed++;
+        error ??= (cutError as Error).message;
+      }
+    }
+  } finally {
+    clipFilesRun = null;
+  }
+  return { cut, failed, error };
+});
+
+ipcMain.handle("cancel-clip-files", () => {
+  if (!clipFilesRun) return;
+  clipFilesRun.cancelled = true;
+  if (clipFilesRun.processId) clipCuts.cancel(clipFilesRun.processId);
+});
 
 ipcMain.handle("open-clip-folder", async () => {
   try {
@@ -1916,7 +2004,7 @@ ipcMain.handle(
       throw new Error("ERROR_INVALID_DRAWINGS");
     }
     const clip = getClipById(params.clipId);
-    if (!clip) throw new Error("ERROR_CLIP_NOT_FOUND");
+    if (!clip?.output_path) throw new Error("ERROR_CLIP_NOT_FOUND");
     if (!fs.existsSync(clip.video_path)) throw new Error("ERROR_FILE_NOT_FOUND");
 
     const tempPath = path.join(

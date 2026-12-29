@@ -38,7 +38,8 @@ export const useClipDrawingSync = ({
   useEffect(() => {
     if (!ready || !videoPath || running.current) return;
     const stale = clips.flatMap(clip => {
-      if (!isSamePath(clip.video_path, videoPath)) return [];
+      // A clip still waiting for its video file has nothing to re-cut.
+      if (!clip.output_path || !isSamePath(clip.video_path, videoPath)) return [];
       const shown = selectSavedDrawings(annotations, clip.start_time, clip.end_time, defaultSeconds);
       const key = savedDrawingsKey(shown, defaultSeconds);
       if (key === (clip.drawings_key ?? "") || attempted.current.get(clip.id) === key) return [];

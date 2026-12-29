@@ -228,6 +228,16 @@
       "saveSessionError": "Could not save the project",
       "quickTagCreated": "Clip created: {{category}}",
       "quickTagNoMarks": "Set mark in and mark out first",
+      "cutFiles": {
+        "action": "Cut video files",
+        "progress": "Cutting clip {{current}} of {{total}}",
+        "missing_one": "{{count}} clip has no video file yet",
+        "missing_other": "{{count}} clips have no video file yet",
+        "done_one": "Cut the video file for {{count}} clip",
+        "done_other": "Cut the video files for {{count}} clips",
+        "failed_one": "Couldn't cut the video file for {{count}} clip.",
+        "failed_other": "Couldn't cut the video files for {{count}} clips."
+      },
       "creator": {
         "shotLocation": "Court location (optional)",
         "clearLocation": "Clear location",

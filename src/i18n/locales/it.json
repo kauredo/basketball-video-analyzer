@@ -246,6 +246,16 @@
       "saveSessionError": "Impossibile salvare il progetto",
       "quickTagCreated": "Clip creata: {{category}}",
       "quickTagNoMarks": "Imposta prima il punto di inizio e di fine",
+      "cutFiles": {
+        "action": "Taglia i file video",
+        "progress": "Taglio della clip {{current}} di {{total}}",
+        "missing_one": "{{count}} clip non ha ancora un file video",
+        "missing_other": "{{count}} clip non hanno ancora un file video",
+        "done_one": "File video tagliato per {{count}} clip",
+        "done_other": "File video tagliati per {{count}} clip",
+        "failed_one": "Impossibile tagliare il file video di {{count}} clip.",
+        "failed_other": "Impossibile tagliare i file video di {{count}} clip."
+      },
       "creator": {
         "shotLocation": "Posizione in campo (facoltativo)",
         "clearLocation": "Cancella posizione",

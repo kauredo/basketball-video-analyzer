@@ -246,6 +246,22 @@
       "saveSessionError": "Projekta ni bilo mogoče shraniti",
       "quickTagCreated": "Posnetek ustvarjen: {{category}}",
       "quickTagNoMarks": "Najprej nastavite začetno in končno oznako",
+      "cutFiles": {
+        "action": "Izreži video datoteke",
+        "progress": "Izrezovanje posnetka {{current}} od {{total}}",
+        "missing_one": "{{count}} posnetek še nima video datoteke",
+        "missing_two": "{{count}} posnetka še nimata video datoteke",
+        "missing_few": "{{count}} posnetki še nimajo video datoteke",
+        "missing_other": "{{count}} posnetkov še nima video datoteke",
+        "done_one": "Video datoteka izrezana za {{count}} posnetek",
+        "done_two": "Video datoteki izrezani za {{count}} posnetka",
+        "done_few": "Video datoteke izrezane za {{count}} posnetke",
+        "done_other": "Video datoteke izrezane za {{count}} posnetkov",
+        "failed_one": "Video datoteke za {{count}} posnetek ni bilo mogoče izrezati.",
+        "failed_two": "Video datotek za {{count}} posnetka ni bilo mogoče izrezati.",
+        "failed_few": "Video datotek za {{count}} posnetke ni bilo mogoče izrezati.",
+        "failed_other": "Video datotek za {{count}} posnetkov ni bilo mogoče izrezati."
+      },
       "creator": {
         "shotLocation": "Lokacija na igrišču (neobvezno)",
         "clearLocation": "Počisti lokacijo",

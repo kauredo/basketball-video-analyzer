@@ -22,6 +22,7 @@ import styles from "../styles/ClipLibrary.module.css";
 import { useToastContext } from "../contexts/ToastContext";
 import { useConfirm } from "../contexts/ConfirmContext";
 import { ContextualHint } from "./ContextualHint";
+import { MissingClipFiles } from "./MissingClipFiles";
 import { PresentMode } from "./PresentMode";
 import { ShareProjectModal } from "./ShareProjectModal";
 import { ClipTable } from "./ClipTable";
@@ -768,6 +769,12 @@ export const ClipLibrary: React.FC<ClipLibraryProps> = React.memo(({
                 </button>
               </div>
             </div>
+
+            <MissingClipFiles
+              projectId={currentProject.id}
+              count={clips.filter(clip => !clip.output_path).length}
+              onClipsChanged={onClipsChanged}
+            />
 
             {/* One hint at a time: the donation nudge takes the band while it shows */}
             {showDonationNudge && (
