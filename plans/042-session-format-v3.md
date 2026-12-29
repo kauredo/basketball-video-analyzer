@@ -26,7 +26,7 @@
 | 1 | Load a session in one transaction, and validate it before writing | [x] |
 | 2 | Write version 3: court position, status, drawings, parent-keyed categories | [x] |
 | 3 | Read version 3, keep reading 1 and 2, refuse anything newer | [x] |
-| 4 | Re-cut loaded clips (`output_path: ""`) from the library | [x] @P42@ |
+| 4 | Re-cut loaded clips (`output_path: ""`) from the library | [x] #151 |
 
 Correction, 27 Nov 2026: steps 1 to 3 were already in `main` at c030f98
 (`save-session` wrote version 3 with drawings, court position, status and

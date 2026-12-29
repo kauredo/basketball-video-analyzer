@@ -32,11 +32,11 @@
 
 | Step | What | Size | Electron | Done |
 |---|---|---|---|---|
-| 1 | Content security policy in `index.html` | S | 28 | @S1@ |
-| 2 | Block in-window navigation and new windows | S | 28 | @S2@ |
-| 3 | Open dialogs remember the last folder | S | 28 | @S3@ |
+| 1 | Content security policy in `index.html` | S | 28 | #153 |
+| 2 | Block in-window navigation and new windows | S | 28 | #154 |
+| 3 | Open dialogs remember the last folder | S | 28 | #155 |
 | 4 | Toolchain: Node 22 in CI, `@electron/rebuild` replaces `electron-rebuild` | S | 28 | Not needed, see the note |
-| 5 | Electron 45, `better-sqlite3` 13, `@types/node` 24 | M | 45 | @S5@ |
+| 5 | Electron 45, `better-sqlite3` 13, `@types/node` 24 | M | 45 | #157 |
 | 6 | Release: requirements, release notes, manual test list, tag | M (mostly the owner's time) | 45 | |
 | 7 | Optional: Electron Forge 8 and `@electron/fuses` 2 | M | 45 | #61 |
 
@@ -50,7 +50,7 @@ As built, 29 Dec 2026:
   exception: its bundled binary needs glibc 2.34, so CI compiles SQLite in
   Debian 11 with `node-gyp`.
 - Step 5 uses 45.8.2.
-- D1 is settled as both options. @S7@ is the guard release: on macOS 11 and 12
+- D1 is settled as both options. #156 is the guard release: on macOS 11 and 12
   it stops updating. Release it as 1.21.0 on Electron 28 before merging step 5.
 
 ## Why this matters
