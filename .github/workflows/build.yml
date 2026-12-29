@@ -74,8 +74,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-electron-
 
-      # npm ci runs postinstall (`electron-rebuild -f -w better-sqlite3`), so
-      # better-sqlite3 is compiled once for Electron's ABI here rather than twice.
       - name: Install dependencies
         env:
           YOUTUBE_DL_SKIP_DOWNLOAD: "1"
@@ -84,15 +82,15 @@ jobs:
           npm_config_registry: "https://registry.npmjs.org/"
         run: npm ci
 
-      # better-sqlite3 has no prebuilt arm64 Linux binary for this Electron, so
-      # npm ci compiles it against the runner's glibc and it won't load on older
-      # distros (#148). Debian 11 has the glibc of Ubuntu 20.04, the oldest we support.
-      - name: Rebuild SQLite for older Linux
+      # The Linux binaries inside better-sqlite3 need glibc 2.34, so they don't load
+      # on older distros (#148). Debian 11 has the glibc of Ubuntu 20.04, the oldest
+      # we support, and better-sqlite3 loads a binary compiled here before its own.
+      - name: Compile SQLite for older Linux
         if: runner.os == 'Linux'
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/app" -w /app \
             node:22-bullseye@sha256:959fa6e5c12f4b08f58808f953c7a6a05f1f72629b57ef3a648b8809362fdad9 \
-            npx --no -- electron-rebuild -f -w better-sqlite3
+            npx --no -- node-gyp rebuild --release --force_build=1 -C node_modules/better-sqlite3
 
       - name: Build FFmpeg and x264
         uses: ./.github/actions/build-ffmpeg
@@ -136,15 +134,15 @@ jobs:
           ELECTRON_BUILDER_CACHE: ${{ runner.temp }}/electron-builder-cache
           ELECTRON_FORGE_MAKERS: '["@electron-forge/maker-deb","@electron-forge/maker-rpm"]'
 
-      # Loads the SQLite binding that went into the packaged app with the
-      # Electron in node_modules, so an ABI mismatch fails here, not on a
-      # user's machine.
+      # Opens a database with the better-sqlite3 that went into the packaged app
+      # and the Electron in node_modules, so a missing or broken binary fails
+      # here, not on a user's machine.
       - name: Check the packaged SQLite module loads in Electron
         shell: bash
         run: |
-          NODE_FILE=$(find out -path '*app.asar.unpacked/node_modules/better-sqlite3/build/Release/better_sqlite3.node' | head -1)
-          test -n "$NODE_FILE"
-          ELECTRON_RUN_AS_NODE=1 npx --no -- electron -e "require(require('path').resolve(process.argv[1])); console.log('Packaged better-sqlite3 loads in Electron', process.versions.electron)" "$NODE_FILE"
+          SQLITE_DIR=$(find out -path '*app.asar.unpacked/node_modules/better-sqlite3' | head -1)
+          test -n "$SQLITE_DIR"
+          ELECTRON_RUN_AS_NODE=1 npx --no -- electron -e "const Database = require(require('path').resolve(process.argv[1])); new Database(':memory:').close(); console.log('Packaged better-sqlite3 loads in Electron', process.versions.electron)" "$SQLITE_DIR"
 
       - name: Verify packaged licences, FFmpeg and Linux binaries
         shell: bash

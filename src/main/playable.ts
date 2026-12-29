@@ -1,5 +1,5 @@
 // What `ffmpeg -i` says about a file, and whether the app's player
-// (Chromium in Electron 28) can open it as it is.
+// (Chromium in Electron 45) can open it as it is.
 
 export interface ProbedVideo {
   /** ffmpeg's demuxer names, e.g. "mov,mp4,m4a,3gp,3g2,mj2" or "mpegts". */
