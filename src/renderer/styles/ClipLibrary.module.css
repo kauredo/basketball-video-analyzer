@@ -634,6 +634,13 @@
   padding: 0;
 }
 
+/* In the table view the rows scroll inside the table, so its header stays put.
+   On a short panel the whole panel scrolls too, and keeps some rows in reach. */
+.tableView {
+  display: flex;
+  flex-direction: column;
+}
+
 /* Export Info */
 .exportInfo {
   margin: var(--spacing-lg) 20px 0;
